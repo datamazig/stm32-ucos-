@@ -1,0 +1,1077 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"os_msg.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c"
+  19              		.section	.text.OS_MsgPoolInit,"ax",%progbits
+  20              		.align	1
+  21              		.global	OS_MsgPoolInit
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	OS_MsgPoolInit:
+  27              	.LVL0:
+  28              	.LFB0:
+   1:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** /*
+   2:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** ***************************************************************************************************
+   3:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *                                              uC/OS-III
+   4:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *                                        The Real-Time Kernel
+   5:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+   6:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *                    Copyright 2009-2020 Silicon Laboratories Inc. www.silabs.com
+   7:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+   8:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *                                 SPDX-License-Identifier: APACHE-2.0
+   9:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+  10:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *               This software is subject to an open source license and is distributed by
+  11:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *                Silicon Laboratories Inc. pursuant to the terms of the Apache License,
+  12:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *                    Version 2.0 available at www.apache.org/licenses/LICENSE-2.0.
+  13:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+  14:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** ***************************************************************************************************
+  15:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** */
+  16:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+  17:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** /*
+  18:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** ***************************************************************************************************
+  19:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *                                       MESSAGE HANDLING SERVICES
+  20:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+  21:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** * File    : os_msg.c
+  22:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** * Version : V3.08.00
+  23:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** ***************************************************************************************************
+  24:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** */
+  25:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+  26:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #define  MICRIUM_SOURCE
+  27:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #include "os.h"
+  28:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+  29:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #ifdef VSC_INCLUDE_SOURCE_FILE_NAMES
+  30:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** const  CPU_CHAR  *os_msg__c = "$Id: $";
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s 			page 2
+
+
+  31:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #endif
+  32:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+  33:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+  34:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #if (OS_MSG_EN > 0u)
+  35:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+  36:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** /*
+  37:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** ***************************************************************************************************
+  38:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *                                            INITIALIZE THE POOL OF 'OS_MSG'
+  39:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+  40:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** * Description: This function is called by OSInit() to initialize the free list of OS_MSGs.
+  41:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+  42:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** * Argument(s): p_err     is a pointer to a variable that will contain an error code returned by thi
+  43:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+  44:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *                            OS_ERR_MSG_POOL_NULL_PTR
+  45:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *                            OS_ERR_MSG_POOL_EMPTY
+  46:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *                            OS_ERR_NONE
+  47:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+  48:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** * Returns    : none
+  49:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+  50:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** * Note(s)    : 1) This function is INTERNAL to uC/OS-III and your application MUST NOT call it.
+  51:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** ***************************************************************************************************
+  52:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** */
+  53:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+  54:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** void  OS_MsgPoolInit (OS_ERR  *p_err)
+  55:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** {
+  29              		.loc 1 55 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  34              		.loc 1 55 1 is_stmt 0 view .LVU1
+  35 0000 70B4     		push	{r4, r5, r6}
+  36              	.LCFI0:
+  37              		.cfi_def_cfa_offset 12
+  38              		.cfi_offset 4, -12
+  39              		.cfi_offset 5, -8
+  40              		.cfi_offset 6, -4
+  56:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     OS_MSG      *p_msg1;
+  41              		.loc 1 56 5 is_stmt 1 view .LVU2
+  57:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     OS_MSG      *p_msg2;
+  42              		.loc 1 57 5 view .LVU3
+  58:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     OS_MSG_QTY   i;
+  43              		.loc 1 58 5 view .LVU4
+  59:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     OS_MSG_QTY   loops;
+  44              		.loc 1 59 5 view .LVU5
+  60:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+  61:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+  62:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #if (OS_CFG_ARG_CHK_EN > 0u)
+  63:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     if (OSCfg_MsgPoolBasePtr == (OS_MSG *)0) {
+  45              		.loc 1 63 5 view .LVU6
+  46              		.loc 1 63 30 is_stmt 0 view .LVU7
+  47 0002 164B     		ldr	r3, .L11
+  48 0004 1D68     		ldr	r5, [r3]
+  49              		.loc 1 63 8 view .LVU8
+  50 0006 ADB1     		cbz	r5, .L8
+  64:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****        *p_err = OS_ERR_MSG_POOL_NULL_PTR;
+  65:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         return;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s 			page 3
+
+
+  66:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     }
+  67:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     if (OSCfg_MsgPoolSize == 0u) {
+  51              		.loc 1 67 5 is_stmt 1 view .LVU9
+  52              		.loc 1 67 27 is_stmt 0 view .LVU10
+  53 0008 154B     		ldr	r3, .L11+4
+  54 000a 1E88     		ldrh	r6, [r3]
+  55              		.loc 1 67 8 view .LVU11
+  56 000c B6B1     		cbz	r6, .L9
+  68:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****        *p_err = OS_ERR_MSG_POOL_EMPTY;
+  69:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         return;
+  70:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     }
+  71:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #endif
+  72:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+  73:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     p_msg1 = OSCfg_MsgPoolBasePtr;
+  57              		.loc 1 73 5 is_stmt 1 view .LVU12
+  58              	.LVL1:
+  74:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     p_msg2 = OSCfg_MsgPoolBasePtr;
+  59              		.loc 1 74 5 view .LVU13
+  75:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     p_msg2++;
+  60              		.loc 1 75 5 view .LVU14
+  61              		.loc 1 75 11 is_stmt 0 view .LVU15
+  62 000e 05F10C01 		add	r1, r5, #12
+  63              	.LVL2:
+  76:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     loops  = OSCfg_MsgPoolSize - 1u;
+  64              		.loc 1 76 5 is_stmt 1 view .LVU16
+  65              		.loc 1 76 12 is_stmt 0 view .LVU17
+  66 0012 06F1FF3C 		add	ip, r6, #-1
+  67 0016 1FFA8CFC 		uxth	ip, ip
+  68              	.LVL3:
+  77:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     for (i = 0u; i < loops; i++) {                              /* Init. list of free OS_MSGs      
+  69              		.loc 1 77 5 is_stmt 1 view .LVU18
+  73:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     p_msg2 = OSCfg_MsgPoolBasePtr;
+  70              		.loc 1 73 12 is_stmt 0 view .LVU19
+  71 001a 2B46     		mov	r3, r5
+  72              		.loc 1 77 12 view .LVU20
+  73 001c 0022     		movs	r2, #0
+  74              	.LVL4:
+  75              	.L5:
+  76              		.loc 1 77 20 is_stmt 1 discriminator 1 view .LVU21
+  77 001e 6245     		cmp	r2, ip
+  78 0020 10D2     		bcs	.L10
+  78:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg1->NextPtr = p_msg2;
+  79              		.loc 1 78 9 view .LVU22
+  80              		.loc 1 78 25 is_stmt 0 view .LVU23
+  81 0022 1960     		str	r1, [r3]
+  79:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg1->MsgPtr  = (void *)0;
+  82              		.loc 1 79 9 is_stmt 1 view .LVU24
+  83              		.loc 1 79 25 is_stmt 0 view .LVU25
+  84 0024 0024     		movs	r4, #0
+  85 0026 5C60     		str	r4, [r3, #4]
+  80:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg1->MsgSize =         0u;
+  86              		.loc 1 80 9 is_stmt 1 view .LVU26
+  87              		.loc 1 80 25 is_stmt 0 view .LVU27
+  88 0028 1C81     		strh	r4, [r3, #8]	@ movhi
+  81:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #if (OS_CFG_TS_EN > 0u)
+  82:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg1->MsgTS   =         0u;
+  83:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #endif
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s 			page 4
+
+
+  84:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg1++;
+  89              		.loc 1 84 9 is_stmt 1 view .LVU28
+  90              		.loc 1 84 15 is_stmt 0 view .LVU29
+  91 002a 0C33     		adds	r3, r3, #12
+  92              	.LVL5:
+  85:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg2++;
+  93              		.loc 1 85 9 is_stmt 1 view .LVU30
+  94              		.loc 1 85 15 is_stmt 0 view .LVU31
+  95 002c 0C31     		adds	r1, r1, #12
+  96              	.LVL6:
+  77:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg1->NextPtr = p_msg2;
+  97              		.loc 1 77 30 is_stmt 1 discriminator 3 view .LVU32
+  98 002e 0132     		adds	r2, r2, #1
+  99              	.LVL7:
+  77:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg1->NextPtr = p_msg2;
+ 100              		.loc 1 77 30 is_stmt 0 discriminator 3 view .LVU33
+ 101 0030 92B2     		uxth	r2, r2
+ 102              	.LVL8:
+  77:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg1->NextPtr = p_msg2;
+ 103              		.loc 1 77 30 discriminator 3 view .LVU34
+ 104 0032 F4E7     		b	.L5
+ 105              	.LVL9:
+ 106              	.L8:
+  64:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         return;
+ 107              		.loc 1 64 8 is_stmt 1 view .LVU35
+  64:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         return;
+ 108              		.loc 1 64 15 is_stmt 0 view .LVU36
+ 109 0034 45F21E73 		movw	r3, #22302
+ 110 0038 0380     		strh	r3, [r0]	@ movhi
+  65:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     }
+ 111              		.loc 1 65 9 is_stmt 1 view .LVU37
+ 112 003a 0CE0     		b	.L1
+ 113              	.L9:
+  68:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         return;
+ 114              		.loc 1 68 8 view .LVU38
+  68:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         return;
+ 115              		.loc 1 68 15 is_stmt 0 view .LVU39
+ 116 003c 45F21D73 		movw	r3, #22301
+ 117 0040 0380     		strh	r3, [r0]	@ movhi
+  69:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     }
+ 118              		.loc 1 69 9 is_stmt 1 view .LVU40
+ 119 0042 08E0     		b	.L1
+ 120              	.LVL10:
+ 121              	.L10:
+  86:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     }
+  87:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     p_msg1->NextPtr = (OS_MSG *)0;                              /* Last OS_MSG                     
+ 122              		.loc 1 87 5 view .LVU41
+ 123              		.loc 1 87 21 is_stmt 0 view .LVU42
+ 124 0044 0022     		movs	r2, #0
+ 125              	.LVL11:
+ 126              		.loc 1 87 21 view .LVU43
+ 127 0046 1A60     		str	r2, [r3]
+  88:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     p_msg1->MsgPtr  = (void   *)0;
+ 128              		.loc 1 88 5 is_stmt 1 view .LVU44
+ 129              		.loc 1 88 21 is_stmt 0 view .LVU45
+ 130 0048 5A60     		str	r2, [r3, #4]
+  89:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     p_msg1->MsgSize =           0u;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s 			page 5
+
+
+ 131              		.loc 1 89 5 is_stmt 1 view .LVU46
+ 132              		.loc 1 89 21 is_stmt 0 view .LVU47
+ 133 004a 1A81     		strh	r2, [r3, #8]	@ movhi
+  90:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #if (OS_CFG_TS_EN > 0u)
+  91:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     p_msg1->MsgTS   =           0u;
+  92:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #endif
+  93:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+  94:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     OSMsgPool.NextPtr    = OSCfg_MsgPoolBasePtr;
+ 134              		.loc 1 94 5 is_stmt 1 view .LVU48
+ 135              		.loc 1 94 26 is_stmt 0 view .LVU49
+ 136 004c 054B     		ldr	r3, .L11+8
+ 137              	.LVL12:
+ 138              		.loc 1 94 26 view .LVU50
+ 139 004e 1D60     		str	r5, [r3]
+  95:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     OSMsgPool.NbrFree    = OSCfg_MsgPoolSize;
+ 140              		.loc 1 95 5 is_stmt 1 view .LVU51
+ 141              		.loc 1 95 26 is_stmt 0 view .LVU52
+ 142 0050 9E80     		strh	r6, [r3, #4]	@ movhi
+  96:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     OSMsgPool.NbrUsed    = 0u;
+ 143              		.loc 1 96 5 is_stmt 1 view .LVU53
+ 144              		.loc 1 96 26 is_stmt 0 view .LVU54
+ 145 0052 DA80     		strh	r2, [r3, #6]	@ movhi
+  97:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #if (OS_CFG_DBG_EN > 0u)
+  98:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     OSMsgPool.NbrUsedMax = 0u;
+  99:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #endif
+ 100:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****    *p_err                = OS_ERR_NONE;
+ 146              		.loc 1 100 4 is_stmt 1 view .LVU55
+ 147              		.loc 1 100 26 is_stmt 0 view .LVU56
+ 148 0054 0280     		strh	r2, [r0]	@ movhi
+ 149              	.LVL13:
+ 150              	.L1:
+ 101:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** }
+ 151              		.loc 1 101 1 view .LVU57
+ 152 0056 70BC     		pop	{r4, r5, r6}
+ 153              	.LCFI1:
+ 154              		.cfi_restore 6
+ 155              		.cfi_restore 5
+ 156              		.cfi_restore 4
+ 157              		.cfi_def_cfa_offset 0
+ 158 0058 7047     		bx	lr
+ 159              	.L12:
+ 160 005a 00BF     		.align	2
+ 161              	.L11:
+ 162 005c 00000000 		.word	OSCfg_MsgPoolBasePtr
+ 163 0060 00000000 		.word	OSCfg_MsgPoolSize
+ 164 0064 00000000 		.word	OSMsgPool
+ 165              		.cfi_endproc
+ 166              	.LFE0:
+ 168              		.section	.text.OS_MsgQFreeAll,"ax",%progbits
+ 169              		.align	1
+ 170              		.global	OS_MsgQFreeAll
+ 171              		.syntax unified
+ 172              		.thumb
+ 173              		.thumb_func
+ 175              	OS_MsgQFreeAll:
+ 176              	.LVL14:
+ 177              	.LFB1:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s 			page 6
+
+
+ 102:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 103:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 104:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** /*
+ 105:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** ***************************************************************************************************
+ 106:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *                                        RELEASE ALL MESSAGE IN MESSAGE QUEUE
+ 107:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 108:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** * Description: This function returns all the messages in a message queue to the free list.
+ 109:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 110:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** * Arguments  : p_msg_q       is a pointer to the OS_MSG_Q structure containing messages to free.
+ 111:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *              -------
+ 112:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 113:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** * Returns    : the number of OS_MSGs returned to the free list
+ 114:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 115:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** * Note(s)    : 1) This function is INTERNAL to uC/OS-III and your application MUST NOT call it.
+ 116:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** ***************************************************************************************************
+ 117:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** */
+ 118:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 119:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** OS_MSG_QTY  OS_MsgQFreeAll (OS_MSG_Q  *p_msg_q)
+ 120:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** {
+ 178              		.loc 1 120 1 is_stmt 1 view -0
+ 179              		.cfi_startproc
+ 180              		@ args = 0, pretend = 0, frame = 0
+ 181              		@ frame_needed = 0, uses_anonymous_args = 0
+ 182              		@ link register save eliminated.
+ 183              		.loc 1 120 1 is_stmt 0 view .LVU59
+ 184 0000 0346     		mov	r3, r0
+ 121:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     OS_MSG      *p_msg;
+ 185              		.loc 1 121 5 is_stmt 1 view .LVU60
+ 122:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     OS_MSG_QTY   qty;
+ 186              		.loc 1 122 5 view .LVU61
+ 123:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 124:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 125:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 126:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     qty = p_msg_q->NbrEntries;                                  /* Get the number of OS_MSGs being 
+ 187              		.loc 1 126 5 view .LVU62
+ 188              		.loc 1 126 9 is_stmt 0 view .LVU63
+ 189 0002 4089     		ldrh	r0, [r0, #10]
+ 190              	.LVL15:
+ 127:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     if (p_msg_q->NbrEntries > 0u) {
+ 191              		.loc 1 127 5 is_stmt 1 view .LVU64
+ 192              		.loc 1 127 8 is_stmt 0 view .LVU65
+ 193 0004 C0B1     		cbz	r0, .L16
+ 120:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     OS_MSG      *p_msg;
+ 194              		.loc 1 120 1 view .LVU66
+ 195 0006 10B4     		push	{r4}
+ 196              	.LCFI2:
+ 197              		.cfi_def_cfa_offset 4
+ 198              		.cfi_offset 4, -4
+ 128:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg                   = p_msg_q->InPtr;               /* Point to end of message chain   
+ 199              		.loc 1 128 9 is_stmt 1 view .LVU67
+ 200              		.loc 1 128 33 is_stmt 0 view .LVU68
+ 201 0008 1968     		ldr	r1, [r3]
+ 202              	.LVL16:
+ 129:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg->NextPtr          = OSMsgPool.NextPtr;
+ 203              		.loc 1 129 9 is_stmt 1 view .LVU69
+ 204              		.loc 1 129 44 is_stmt 0 view .LVU70
+ 205 000a 0C4A     		ldr	r2, .L19
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s 			page 7
+
+
+ 206              		.loc 1 129 33 view .LVU71
+ 207 000c 1468     		ldr	r4, [r2]
+ 208 000e 0C60     		str	r4, [r1]
+ 130:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         OSMsgPool.NextPtr       = p_msg_q->OutPtr;              /* Point to beginning of message ch
+ 209              		.loc 1 130 9 is_stmt 1 view .LVU72
+ 210              		.loc 1 130 42 is_stmt 0 view .LVU73
+ 211 0010 5968     		ldr	r1, [r3, #4]
+ 212              	.LVL17:
+ 213              		.loc 1 130 33 view .LVU74
+ 214 0012 1160     		str	r1, [r2]
+ 131:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         OSMsgPool.NbrUsed      -= p_msg_q->NbrEntries;          /* Update statistics for free list 
+ 215              		.loc 1 131 9 is_stmt 1 view .LVU75
+ 216              		.loc 1 131 18 is_stmt 0 view .LVU76
+ 217 0014 B2F806C0 		ldrh	ip, [r2, #6]
+ 218              		.loc 1 131 42 view .LVU77
+ 219 0018 5989     		ldrh	r1, [r3, #10]
+ 220              		.loc 1 131 32 view .LVU78
+ 221 001a ACEB010C 		sub	ip, ip, r1
+ 222 001e A2F806C0 		strh	ip, [r2, #6]	@ movhi
+ 132:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         OSMsgPool.NbrFree      += p_msg_q->NbrEntries;
+ 223              		.loc 1 132 9 is_stmt 1 view .LVU79
+ 224              		.loc 1 132 18 is_stmt 0 view .LVU80
+ 225 0022 B2F804C0 		ldrh	ip, [r2, #4]
+ 226              		.loc 1 132 32 view .LVU81
+ 227 0026 6144     		add	r1, r1, ip
+ 228 0028 9180     		strh	r1, [r2, #4]	@ movhi
+ 133:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg_q->NbrEntries     =           0u;                 /* Flush the message queue         
+ 229              		.loc 1 133 9 is_stmt 1 view .LVU82
+ 230              		.loc 1 133 33 is_stmt 0 view .LVU83
+ 231 002a 0022     		movs	r2, #0
+ 232 002c 5A81     		strh	r2, [r3, #10]	@ movhi
+ 134:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #if (OS_CFG_DBG_EN > 0u)
+ 135:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg_q->NbrEntriesMax  =           0u;
+ 136:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #endif
+ 137:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg_q->InPtr          = (OS_MSG *)0;
+ 233              		.loc 1 137 9 is_stmt 1 view .LVU84
+ 234              		.loc 1 137 33 is_stmt 0 view .LVU85
+ 235 002e 1A60     		str	r2, [r3]
+ 138:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg_q->OutPtr         = (OS_MSG *)0;
+ 236              		.loc 1 138 9 is_stmt 1 view .LVU86
+ 237              		.loc 1 138 33 is_stmt 0 view .LVU87
+ 238 0030 5A60     		str	r2, [r3, #4]
+ 139:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     }
+ 140:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     return (qty);
+ 239              		.loc 1 140 5 is_stmt 1 view .LVU88
+ 141:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** }
+ 240              		.loc 1 141 1 is_stmt 0 view .LVU89
+ 241 0032 5DF8044B 		ldr	r4, [sp], #4
+ 242              	.LCFI3:
+ 243              		.cfi_restore 4
+ 244              		.cfi_def_cfa_offset 0
+ 245 0036 7047     		bx	lr
+ 246              	.LVL18:
+ 247              	.L16:
+ 140:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** }
+ 248              		.loc 1 140 5 is_stmt 1 view .LVU90
+ 249              		.loc 1 141 1 is_stmt 0 view .LVU91
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s 			page 8
+
+
+ 250 0038 7047     		bx	lr
+ 251              	.L20:
+ 252 003a 00BF     		.align	2
+ 253              	.L19:
+ 254 003c 00000000 		.word	OSMsgPool
+ 255              		.cfi_endproc
+ 256              	.LFE1:
+ 258              		.section	.text.OS_MsgQInit,"ax",%progbits
+ 259              		.align	1
+ 260              		.global	OS_MsgQInit
+ 261              		.syntax unified
+ 262              		.thumb
+ 263              		.thumb_func
+ 265              	OS_MsgQInit:
+ 266              	.LVL19:
+ 267              	.LFB2:
+ 142:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 143:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 144:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** /*
+ 145:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** ***************************************************************************************************
+ 146:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *                                               INITIALIZE A MESSAGE QUEUE
+ 147:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 148:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** * Description: This function is called to initialize a message queue
+ 149:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 150:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** * Arguments  : p_msg_q      is a pointer to the message queue to initialize
+ 151:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *              -------
+ 152:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 153:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *              size          is the maximum number of entries that a message queue can have.
+ 154:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 155:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** * Returns    : none
+ 156:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 157:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** * Note(s)    : 1) This function is INTERNAL to uC/OS-III and your application MUST NOT call it.
+ 158:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** ***************************************************************************************************
+ 159:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** */
+ 160:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 161:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** void  OS_MsgQInit (OS_MSG_Q    *p_msg_q,
+ 162:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****                    OS_MSG_QTY   size)
+ 163:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** {
+ 268              		.loc 1 163 1 is_stmt 1 view -0
+ 269              		.cfi_startproc
+ 270              		@ args = 0, pretend = 0, frame = 0
+ 271              		@ frame_needed = 0, uses_anonymous_args = 0
+ 272              		@ link register save eliminated.
+ 164:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     p_msg_q->NbrEntriesSize = size;
+ 273              		.loc 1 164 5 view .LVU93
+ 274              		.loc 1 164 29 is_stmt 0 view .LVU94
+ 275 0000 0181     		strh	r1, [r0, #8]	@ movhi
+ 165:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     p_msg_q->NbrEntries     =           0u;
+ 276              		.loc 1 165 5 is_stmt 1 view .LVU95
+ 277              		.loc 1 165 29 is_stmt 0 view .LVU96
+ 278 0002 0023     		movs	r3, #0
+ 279 0004 4381     		strh	r3, [r0, #10]	@ movhi
+ 166:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #if (OS_CFG_DBG_EN > 0u)
+ 167:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     p_msg_q->NbrEntriesMax  =           0u;
+ 168:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #endif
+ 169:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     p_msg_q->InPtr          = (OS_MSG *)0;
+ 280              		.loc 1 169 5 is_stmt 1 view .LVU97
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s 			page 9
+
+
+ 281              		.loc 1 169 29 is_stmt 0 view .LVU98
+ 282 0006 0360     		str	r3, [r0]
+ 170:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     p_msg_q->OutPtr         = (OS_MSG *)0;
+ 283              		.loc 1 170 5 is_stmt 1 view .LVU99
+ 284              		.loc 1 170 29 is_stmt 0 view .LVU100
+ 285 0008 4360     		str	r3, [r0, #4]
+ 171:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** }
+ 286              		.loc 1 171 1 view .LVU101
+ 287 000a 7047     		bx	lr
+ 288              		.cfi_endproc
+ 289              	.LFE2:
+ 291              		.section	.text.OS_MsgQGet,"ax",%progbits
+ 292              		.align	1
+ 293              		.global	OS_MsgQGet
+ 294              		.syntax unified
+ 295              		.thumb
+ 296              		.thumb_func
+ 298              	OS_MsgQGet:
+ 299              	.LVL20:
+ 300              	.LFB3:
+ 172:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 173:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 174:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** /*
+ 175:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** ***************************************************************************************************
+ 176:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *                                           RETRIEVE MESSAGE FROM MESSAGE QUEUE
+ 177:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 178:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** * Description: This function retrieves a message from a message queue
+ 179:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 180:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** * Arguments  : p_msg_q     is a pointer to the message queue where we want to extract the message f
+ 181:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *              -------
+ 182:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 183:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *              p_msg_size  is a pointer to where the size (in bytes) of the message will be placed
+ 184:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 185:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *              p_ts        is a pointer to where the time stamp will be placed
+ 186:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 187:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *              p_err       is a pointer to an error code that will be returned from this call.
+ 188:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 189:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *                              OS_ERR_Q_EMPTY
+ 190:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *                              OS_ERR_NONE
+ 191:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 192:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** * Returns    : The message (a pointer)
+ 193:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 194:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** * Note(s)    : 1) This function is INTERNAL to uC/OS-III and your application MUST NOT call it.
+ 195:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** ***************************************************************************************************
+ 196:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** */
+ 197:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 198:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** void  *OS_MsgQGet (OS_MSG_Q     *p_msg_q,
+ 199:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****                    OS_MSG_SIZE  *p_msg_size,
+ 200:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****                    CPU_TS       *p_ts,
+ 201:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****                    OS_ERR       *p_err)
+ 202:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** {
+ 301              		.loc 1 202 1 is_stmt 1 view -0
+ 302              		.cfi_startproc
+ 303              		@ args = 0, pretend = 0, frame = 0
+ 304              		@ frame_needed = 0, uses_anonymous_args = 0
+ 305              		@ link register save eliminated.
+ 306              		.loc 1 202 1 is_stmt 0 view .LVU103
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s 			page 10
+
+
+ 307 0000 0246     		mov	r2, r0
+ 308              	.LVL21:
+ 203:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     OS_MSG  *p_msg;
+ 309              		.loc 1 203 5 is_stmt 1 view .LVU104
+ 204:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     void    *p_void;
+ 310              		.loc 1 204 5 view .LVU105
+ 205:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 206:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 207:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #if (OS_CFG_TS_EN == 0u)
+ 208:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     (void)p_ts;                                                 /* Prevent compiler warning for not
+ 311              		.loc 1 208 5 view .LVU106
+ 209:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #endif
+ 210:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 211:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     if (p_msg_q->NbrEntries == 0u) {                            /* Is the queue empty?             
+ 312              		.loc 1 211 5 view .LVU107
+ 313              		.loc 1 211 16 is_stmt 0 view .LVU108
+ 314 0002 4089     		ldrh	r0, [r0, #10]
+ 315              	.LVL22:
+ 316              		.loc 1 211 8 view .LVU109
+ 317 0004 D8B1     		cbz	r0, .L30
+ 202:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     OS_MSG  *p_msg;
+ 318              		.loc 1 202 1 view .LVU110
+ 319 0006 10B4     		push	{r4}
+ 320              	.LCFI4:
+ 321              		.cfi_def_cfa_offset 4
+ 322              		.cfi_offset 4, -4
+ 212:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****        *p_msg_size = 0u;                                        /* Yes                             
+ 213:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #if (OS_CFG_TS_EN > 0u)
+ 214:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         if (p_ts != (CPU_TS *)0) {
+ 215:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****            *p_ts = 0u;
+ 216:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         }
+ 217:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #endif
+ 218:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****        *p_err = OS_ERR_Q_EMPTY;
+ 219:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         return ((void *)0);
+ 220:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     }
+ 221:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 222:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     p_msg           = p_msg_q->OutPtr;                          /* No, get the next message to extr
+ 323              		.loc 1 222 5 is_stmt 1 view .LVU111
+ 324              		.loc 1 222 21 is_stmt 0 view .LVU112
+ 325 0008 5468     		ldr	r4, [r2, #4]
+ 326              	.LVL23:
+ 223:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     p_void          = p_msg->MsgPtr;
+ 327              		.loc 1 223 5 is_stmt 1 view .LVU113
+ 328              		.loc 1 223 21 is_stmt 0 view .LVU114
+ 329 000a 6068     		ldr	r0, [r4, #4]
+ 330              	.LVL24:
+ 224:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****    *p_msg_size      = p_msg->MsgSize;
+ 331              		.loc 1 224 4 is_stmt 1 view .LVU115
+ 332              		.loc 1 224 28 is_stmt 0 view .LVU116
+ 333 000c B4F808C0 		ldrh	ip, [r4, #8]
+ 334              		.loc 1 224 21 view .LVU117
+ 335 0010 A1F800C0 		strh	ip, [r1]	@ movhi
+ 225:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #if (OS_CFG_TS_EN > 0u)
+ 226:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     if (p_ts != (CPU_TS *)0) {
+ 227:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****        *p_ts = p_msg->MsgTS;
+ 228:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     }
+ 229:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #endif
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s 			page 11
+
+
+ 230:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 231:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     p_msg_q->OutPtr = p_msg->NextPtr;                           /* Point to next message to extract
+ 336              		.loc 1 231 5 is_stmt 1 view .LVU118
+ 337              		.loc 1 231 28 is_stmt 0 view .LVU119
+ 338 0014 2168     		ldr	r1, [r4]
+ 339              	.LVL25:
+ 340              		.loc 1 231 21 view .LVU120
+ 341 0016 5160     		str	r1, [r2, #4]
+ 232:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 233:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     if (p_msg_q->OutPtr == (OS_MSG *)0) {                       /* Are there any more messages in t
+ 342              		.loc 1 233 5 is_stmt 1 view .LVU121
+ 343              		.loc 1 233 8 is_stmt 0 view .LVU122
+ 344 0018 B1B1     		cbz	r1, .L31
+ 234:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg_q->InPtr      = (OS_MSG *)0;                      /* No                              
+ 235:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg_q->NbrEntries =           0u;
+ 236:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     } else {
+ 237:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg_q->NbrEntries--;                                  /* Yes, One less message in the que
+ 345              		.loc 1 237 9 is_stmt 1 view .LVU123
+ 346              		.loc 1 237 16 is_stmt 0 view .LVU124
+ 347 001a 5189     		ldrh	r1, [r2, #10]
+ 348              		.loc 1 237 28 view .LVU125
+ 349 001c 0139     		subs	r1, r1, #1
+ 350 001e 5181     		strh	r1, [r2, #10]	@ movhi
+ 351              	.L26:
+ 238:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     }
+ 239:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 240:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     p_msg->NextPtr    = OSMsgPool.NextPtr;                      /* Return message control block to 
+ 352              		.loc 1 240 5 is_stmt 1 view .LVU126
+ 353              		.loc 1 240 34 is_stmt 0 view .LVU127
+ 354 0020 0B4A     		ldr	r2, .L32
+ 355              	.LVL26:
+ 356              		.loc 1 240 34 view .LVU128
+ 357 0022 1168     		ldr	r1, [r2]
+ 358              		.loc 1 240 23 view .LVU129
+ 359 0024 2160     		str	r1, [r4]
+ 241:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     OSMsgPool.NextPtr = p_msg;
+ 360              		.loc 1 241 5 is_stmt 1 view .LVU130
+ 361              		.loc 1 241 23 is_stmt 0 view .LVU131
+ 362 0026 1460     		str	r4, [r2]
+ 242:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     OSMsgPool.NbrFree++;
+ 363              		.loc 1 242 5 is_stmt 1 view .LVU132
+ 364              		.loc 1 242 14 is_stmt 0 view .LVU133
+ 365 0028 9188     		ldrh	r1, [r2, #4]
+ 366              		.loc 1 242 22 view .LVU134
+ 367 002a 0131     		adds	r1, r1, #1
+ 368 002c 9180     		strh	r1, [r2, #4]	@ movhi
+ 243:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     OSMsgPool.NbrUsed--;
+ 369              		.loc 1 243 5 is_stmt 1 view .LVU135
+ 370              		.loc 1 243 14 is_stmt 0 view .LVU136
+ 371 002e D188     		ldrh	r1, [r2, #6]
+ 372              		.loc 1 243 22 view .LVU137
+ 373 0030 0139     		subs	r1, r1, #1
+ 374 0032 D180     		strh	r1, [r2, #6]	@ movhi
+ 244:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 245:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****    *p_err             = OS_ERR_NONE;
+ 375              		.loc 1 245 4 is_stmt 1 view .LVU138
+ 376              		.loc 1 245 23 is_stmt 0 view .LVU139
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s 			page 12
+
+
+ 377 0034 0022     		movs	r2, #0
+ 378 0036 1A80     		strh	r2, [r3]	@ movhi
+ 246:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     return (p_void);
+ 379              		.loc 1 246 5 is_stmt 1 view .LVU140
+ 247:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** }
+ 380              		.loc 1 247 1 is_stmt 0 view .LVU141
+ 381 0038 5DF8044B 		ldr	r4, [sp], #4
+ 382              	.LCFI5:
+ 383              		.cfi_restore 4
+ 384              		.cfi_def_cfa_offset 0
+ 385              	.LVL27:
+ 386              		.loc 1 247 1 view .LVU142
+ 387 003c 7047     		bx	lr
+ 388              	.LVL28:
+ 389              	.L30:
+ 212:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #if (OS_CFG_TS_EN > 0u)
+ 390              		.loc 1 212 8 is_stmt 1 view .LVU143
+ 212:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #if (OS_CFG_TS_EN > 0u)
+ 391              		.loc 1 212 20 is_stmt 0 view .LVU144
+ 392 003e 0880     		strh	r0, [r1]	@ movhi
+ 218:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         return ((void *)0);
+ 393              		.loc 1 218 8 is_stmt 1 view .LVU145
+ 218:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         return ((void *)0);
+ 394              		.loc 1 218 15 is_stmt 0 view .LVU146
+ 395 0040 46F29252 		movw	r2, #26002
+ 396              	.LVL29:
+ 218:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         return ((void *)0);
+ 397              		.loc 1 218 15 view .LVU147
+ 398 0044 1A80     		strh	r2, [r3]	@ movhi
+ 219:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     }
+ 399              		.loc 1 219 9 is_stmt 1 view .LVU148
+ 400              		.loc 1 247 1 is_stmt 0 view .LVU149
+ 401 0046 7047     		bx	lr
+ 402              	.LVL30:
+ 403              	.L31:
+ 404              	.LCFI6:
+ 405              		.cfi_def_cfa_offset 4
+ 406              		.cfi_offset 4, -4
+ 234:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg_q->NbrEntries =           0u;
+ 407              		.loc 1 234 9 is_stmt 1 view .LVU150
+ 234:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg_q->NbrEntries =           0u;
+ 408              		.loc 1 234 29 is_stmt 0 view .LVU151
+ 409 0048 1160     		str	r1, [r2]
+ 235:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     } else {
+ 410              		.loc 1 235 9 is_stmt 1 view .LVU152
+ 235:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     } else {
+ 411              		.loc 1 235 29 is_stmt 0 view .LVU153
+ 412 004a 5181     		strh	r1, [r2, #10]	@ movhi
+ 413 004c E8E7     		b	.L26
+ 414              	.L33:
+ 415 004e 00BF     		.align	2
+ 416              	.L32:
+ 417 0050 00000000 		.word	OSMsgPool
+ 418              		.cfi_endproc
+ 419              	.LFE3:
+ 421              		.section	.text.OS_MsgQPut,"ax",%progbits
+ 422              		.align	1
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s 			page 13
+
+
+ 423              		.global	OS_MsgQPut
+ 424              		.syntax unified
+ 425              		.thumb
+ 426              		.thumb_func
+ 428              	OS_MsgQPut:
+ 429              	.LVL31:
+ 430              	.LFB4:
+ 248:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 249:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 250:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** /*
+ 251:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** ***************************************************************************************************
+ 252:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *                                           DEPOSIT MESSAGE IN MESSAGE QUEUE
+ 253:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 254:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** * Description: This function places a message in a message queue
+ 255:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 256:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** * Arguments  : p_msg_q     is a pointer to the OS_TCB of the task to post the message to
+ 257:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *              -------
+ 258:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 259:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *              p_void      is a pointer to the message to send.
+ 260:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 261:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *              msg_size    is the size of the message (in bytes)
+ 262:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 263:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *              opt         specifies whether the message will be posted in FIFO or LIFO order
+ 264:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 265:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *                              OS_OPT_POST_FIFO
+ 266:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *                              OS_OPT_POST_LIFO
+ 267:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 268:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *              ts          is a timestamp as to when the message was posted
+ 269:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 270:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *              p_err       is a pointer to a variable that will contain an error code returned by t
+ 271:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 272:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *                              OS_ERR_Q_MAX           if the queue is full
+ 273:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *                              OS_ERR_MSG_POOL_EMPTY  if we no longer have any OS_MSG to use
+ 274:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *                              OS_ERR_NONE            the message was deposited in the queue
+ 275:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 276:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** * Returns    : none
+ 277:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** *
+ 278:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** * Note(s)    : 1) This function is INTERNAL to uC/OS-III and your application MUST NOT call it.
+ 279:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** ***************************************************************************************************
+ 280:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** */
+ 281:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 282:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** void  OS_MsgQPut (OS_MSG_Q     *p_msg_q,
+ 283:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****                   void         *p_void,
+ 284:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****                   OS_MSG_SIZE   msg_size,
+ 285:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****                   OS_OPT        opt,
+ 286:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****                   CPU_TS        ts,
+ 287:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****                   OS_ERR       *p_err)
+ 288:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** {
+ 431              		.loc 1 288 1 is_stmt 1 view -0
+ 432              		.cfi_startproc
+ 433              		@ args = 8, pretend = 0, frame = 0
+ 434              		@ frame_needed = 0, uses_anonymous_args = 0
+ 435              		@ link register save eliminated.
+ 436              		.loc 1 288 1 is_stmt 0 view .LVU155
+ 437 0000 F0B4     		push	{r4, r5, r6, r7}
+ 438              	.LCFI7:
+ 439              		.cfi_def_cfa_offset 16
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s 			page 14
+
+
+ 440              		.cfi_offset 4, -16
+ 441              		.cfi_offset 5, -12
+ 442              		.cfi_offset 6, -8
+ 443              		.cfi_offset 7, -4
+ 289:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     OS_MSG  *p_msg;
+ 444              		.loc 1 289 5 is_stmt 1 view .LVU156
+ 290:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     OS_MSG  *p_msg_in;
+ 445              		.loc 1 290 5 view .LVU157
+ 291:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 292:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 293:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #if (OS_CFG_TS_EN == 0u)
+ 294:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     (void)ts;                                                   /* Prevent compiler warning for not
+ 446              		.loc 1 294 5 view .LVU158
+ 295:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #endif
+ 296:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 297:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     if (p_msg_q->NbrEntries >= p_msg_q->NbrEntriesSize) {
+ 447              		.loc 1 297 5 view .LVU159
+ 448              		.loc 1 297 16 is_stmt 0 view .LVU160
+ 449 0002 4789     		ldrh	r7, [r0, #10]
+ 450              		.loc 1 297 39 view .LVU161
+ 451 0004 0489     		ldrh	r4, [r0, #8]
+ 452              		.loc 1 297 8 view .LVU162
+ 453 0006 A742     		cmp	r7, r4
+ 454 0008 1AD2     		bcs	.L43
+ 455 000a 9C46     		mov	ip, r3
+ 298:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****        *p_err = OS_ERR_Q_MAX;                                   /* Message queue cannot accept any 
+ 299:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         return;
+ 300:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     }
+ 301:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 302:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     if (OSMsgPool.NbrFree == 0u) {
+ 456              		.loc 1 302 5 is_stmt 1 view .LVU163
+ 457              		.loc 1 302 18 is_stmt 0 view .LVU164
+ 458 000c 194C     		ldr	r4, .L45
+ 459 000e A588     		ldrh	r5, [r4, #4]
+ 460              		.loc 1 302 8 view .LVU165
+ 461 0010 DDB1     		cbz	r5, .L44
+ 303:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****        *p_err = OS_ERR_MSG_POOL_EMPTY;                          /* No more OS_MSG to use           
+ 304:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         return;
+ 305:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     }
+ 306:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 307:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     p_msg = OSMsgPool.NextPtr;                                  /* Remove message control block fro
+ 462              		.loc 1 307 5 is_stmt 1 view .LVU166
+ 463              		.loc 1 307 11 is_stmt 0 view .LVU167
+ 464 0012 184E     		ldr	r6, .L45
+ 465 0014 3468     		ldr	r4, [r6]
+ 466              	.LVL32:
+ 308:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     OSMsgPool.NextPtr = p_msg->NextPtr;
+ 467              		.loc 1 308 5 is_stmt 1 view .LVU168
+ 468              		.loc 1 308 23 is_stmt 0 view .LVU169
+ 469 0016 2368     		ldr	r3, [r4]
+ 470              	.LVL33:
+ 471              		.loc 1 308 23 view .LVU170
+ 472 0018 3360     		str	r3, [r6]
+ 309:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     OSMsgPool.NbrFree--;
+ 473              		.loc 1 309 5 is_stmt 1 view .LVU171
+ 474              		.loc 1 309 22 is_stmt 0 view .LVU172
+ 475 001a 013D     		subs	r5, r5, #1
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s 			page 15
+
+
+ 476 001c B580     		strh	r5, [r6, #4]	@ movhi
+ 310:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     OSMsgPool.NbrUsed++;
+ 477              		.loc 1 310 5 is_stmt 1 view .LVU173
+ 478              		.loc 1 310 14 is_stmt 0 view .LVU174
+ 479 001e F588     		ldrh	r5, [r6, #6]
+ 480              		.loc 1 310 22 view .LVU175
+ 481 0020 0135     		adds	r5, r5, #1
+ 482 0022 F580     		strh	r5, [r6, #6]	@ movhi
+ 311:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 312:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #if (OS_CFG_DBG_EN > 0u)
+ 313:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     if (OSMsgPool.NbrUsedMax < OSMsgPool.NbrUsed) {
+ 314:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         OSMsgPool.NbrUsedMax = OSMsgPool.NbrUsed;
+ 315:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     }
+ 316:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #endif
+ 317:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 318:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     if (p_msg_q->NbrEntries == 0u) {                            /* Is this first message placed in 
+ 483              		.loc 1 318 5 is_stmt 1 view .LVU176
+ 484              		.loc 1 318 8 is_stmt 0 view .LVU177
+ 485 0024 B7B9     		cbnz	r7, .L38
+ 319:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg_q->InPtr         = p_msg;                         /* Yes                             
+ 486              		.loc 1 319 9 is_stmt 1 view .LVU178
+ 487              		.loc 1 319 32 is_stmt 0 view .LVU179
+ 488 0026 0460     		str	r4, [r0]
+ 320:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg_q->OutPtr        = p_msg;
+ 489              		.loc 1 320 9 is_stmt 1 view .LVU180
+ 490              		.loc 1 320 32 is_stmt 0 view .LVU181
+ 491 0028 4460     		str	r4, [r0, #4]
+ 321:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg_q->NbrEntries    =           1u;
+ 492              		.loc 1 321 9 is_stmt 1 view .LVU182
+ 493              		.loc 1 321 32 is_stmt 0 view .LVU183
+ 494 002a 0123     		movs	r3, #1
+ 495 002c 4381     		strh	r3, [r0, #10]	@ movhi
+ 322:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg->NextPtr         = (OS_MSG *)0;
+ 496              		.loc 1 322 9 is_stmt 1 view .LVU184
+ 497              		.loc 1 322 32 is_stmt 0 view .LVU185
+ 498 002e 0023     		movs	r3, #0
+ 499 0030 2360     		str	r3, [r4]
+ 500              	.L39:
+ 323:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     } else {                                                    /* No                              
+ 324:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         if ((opt & OS_OPT_POST_LIFO) == OS_OPT_POST_FIFO) {     /* Is it FIFO or LIFO?             
+ 325:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****             p_msg_in           = p_msg_q->InPtr;                /* FIFO, add to the head           
+ 326:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****             p_msg_in->NextPtr  = p_msg;
+ 327:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****             p_msg_q->InPtr     = p_msg;
+ 328:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****             p_msg->NextPtr     = (OS_MSG *)0;
+ 329:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         } else {
+ 330:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****             p_msg->NextPtr     = p_msg_q->OutPtr;               /* LIFO, add to the tail           
+ 331:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****             p_msg_q->OutPtr    = p_msg;
+ 332:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         }
+ 333:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg_q->NbrEntries++;
+ 334:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     }
+ 335:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ 336:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #if (OS_CFG_DBG_EN > 0u)
+ 337:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     if (p_msg_q->NbrEntriesMax < p_msg_q->NbrEntries) {
+ 338:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         p_msg_q->NbrEntriesMax = p_msg_q->NbrEntries;
+ 339:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     }
+ 340:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #endif
+ 341:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s 			page 16
+
+
+ 342:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     p_msg->MsgPtr  = p_void;                                    /* Deposit message in the message q
+ 501              		.loc 1 342 5 is_stmt 1 view .LVU186
+ 502              		.loc 1 342 20 is_stmt 0 view .LVU187
+ 503 0032 6160     		str	r1, [r4, #4]
+ 343:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     p_msg->MsgSize = msg_size;
+ 504              		.loc 1 343 5 is_stmt 1 view .LVU188
+ 505              		.loc 1 343 20 is_stmt 0 view .LVU189
+ 506 0034 2281     		strh	r2, [r4, #8]	@ movhi
+ 344:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #if (OS_CFG_TS_EN > 0u)
+ 345:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     p_msg->MsgTS   = ts;
+ 346:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** #endif
+ 347:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****    *p_err          = OS_ERR_NONE;
+ 507              		.loc 1 347 4 is_stmt 1 view .LVU190
+ 508              		.loc 1 347 20 is_stmt 0 view .LVU191
+ 509 0036 0023     		movs	r3, #0
+ 510 0038 059A     		ldr	r2, [sp, #20]
+ 511              	.LVL34:
+ 512              		.loc 1 347 20 view .LVU192
+ 513 003a 1380     		strh	r3, [r2]	@ movhi
+ 514              	.LVL35:
+ 515              	.L34:
+ 348:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c **** }
+ 516              		.loc 1 348 1 view .LVU193
+ 517 003c F0BC     		pop	{r4, r5, r6, r7}
+ 518              	.LCFI8:
+ 519              		.cfi_remember_state
+ 520              		.cfi_restore 7
+ 521              		.cfi_restore 6
+ 522              		.cfi_restore 5
+ 523              		.cfi_restore 4
+ 524              		.cfi_def_cfa_offset 0
+ 525              	.LVL36:
+ 526              		.loc 1 348 1 view .LVU194
+ 527 003e 7047     		bx	lr
+ 528              	.LVL37:
+ 529              	.L43:
+ 530              	.LCFI9:
+ 531              		.cfi_restore_state
+ 298:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         return;
+ 532              		.loc 1 298 8 is_stmt 1 view .LVU195
+ 298:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         return;
+ 533              		.loc 1 298 15 is_stmt 0 view .LVU196
+ 534 0040 46F29353 		movw	r3, #26003
+ 535              	.LVL38:
+ 298:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         return;
+ 536              		.loc 1 298 15 view .LVU197
+ 537 0044 059A     		ldr	r2, [sp, #20]
+ 538              	.LVL39:
+ 298:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         return;
+ 539              		.loc 1 298 15 view .LVU198
+ 540 0046 1380     		strh	r3, [r2]	@ movhi
+ 299:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     }
+ 541              		.loc 1 299 9 is_stmt 1 view .LVU199
+ 542 0048 F8E7     		b	.L34
+ 543              	.LVL40:
+ 544              	.L44:
+ 303:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         return;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s 			page 17
+
+
+ 545              		.loc 1 303 8 view .LVU200
+ 303:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         return;
+ 546              		.loc 1 303 15 is_stmt 0 view .LVU201
+ 547 004a 45F21D73 		movw	r3, #22301
+ 548              	.LVL41:
+ 303:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         return;
+ 549              		.loc 1 303 15 view .LVU202
+ 550 004e 059A     		ldr	r2, [sp, #20]
+ 551              	.LVL42:
+ 303:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         return;
+ 552              		.loc 1 303 15 view .LVU203
+ 553 0050 1380     		strh	r3, [r2]	@ movhi
+ 304:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     }
+ 554              		.loc 1 304 9 is_stmt 1 view .LVU204
+ 555 0052 F3E7     		b	.L34
+ 556              	.LVL43:
+ 557              	.L38:
+ 324:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****             p_msg_in           = p_msg_q->InPtr;                /* FIFO, add to the head           
+ 558              		.loc 1 324 9 view .LVU205
+ 324:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****             p_msg_in           = p_msg_q->InPtr;                /* FIFO, add to the head           
+ 559              		.loc 1 324 12 is_stmt 0 view .LVU206
+ 560 0054 1CF0100F 		tst	ip, #16
+ 561 0058 08D1     		bne	.L40
+ 325:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****             p_msg_in->NextPtr  = p_msg;
+ 562              		.loc 1 325 13 is_stmt 1 view .LVU207
+ 325:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****             p_msg_in->NextPtr  = p_msg;
+ 563              		.loc 1 325 32 is_stmt 0 view .LVU208
+ 564 005a 0368     		ldr	r3, [r0]
+ 565              	.LVL44:
+ 326:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****             p_msg_q->InPtr     = p_msg;
+ 566              		.loc 1 326 13 is_stmt 1 view .LVU209
+ 326:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****             p_msg_q->InPtr     = p_msg;
+ 567              		.loc 1 326 32 is_stmt 0 view .LVU210
+ 568 005c 1C60     		str	r4, [r3]
+ 327:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****             p_msg->NextPtr     = (OS_MSG *)0;
+ 569              		.loc 1 327 13 is_stmt 1 view .LVU211
+ 327:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****             p_msg->NextPtr     = (OS_MSG *)0;
+ 570              		.loc 1 327 32 is_stmt 0 view .LVU212
+ 571 005e 0460     		str	r4, [r0]
+ 328:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         } else {
+ 572              		.loc 1 328 13 is_stmt 1 view .LVU213
+ 328:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         } else {
+ 573              		.loc 1 328 32 is_stmt 0 view .LVU214
+ 574 0060 0023     		movs	r3, #0
+ 575              	.LVL45:
+ 328:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         } else {
+ 576              		.loc 1 328 32 view .LVU215
+ 577 0062 2360     		str	r3, [r4]
+ 578              	.LVL46:
+ 579              	.L41:
+ 333:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     }
+ 580              		.loc 1 333 9 is_stmt 1 view .LVU216
+ 333:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     }
+ 581              		.loc 1 333 16 is_stmt 0 view .LVU217
+ 582 0064 4389     		ldrh	r3, [r0, #10]
+ 333:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****     }
+ 583              		.loc 1 333 28 view .LVU218
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s 			page 18
+
+
+ 584 0066 0133     		adds	r3, r3, #1
+ 585 0068 4381     		strh	r3, [r0, #10]	@ movhi
+ 586 006a E2E7     		b	.L39
+ 587              	.L40:
+ 330:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****             p_msg_q->OutPtr    = p_msg;
+ 588              		.loc 1 330 13 is_stmt 1 view .LVU219
+ 330:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****             p_msg_q->OutPtr    = p_msg;
+ 589              		.loc 1 330 41 is_stmt 0 view .LVU220
+ 590 006c 4368     		ldr	r3, [r0, #4]
+ 330:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****             p_msg_q->OutPtr    = p_msg;
+ 591              		.loc 1 330 32 view .LVU221
+ 592 006e 2360     		str	r3, [r4]
+ 331:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         }
+ 593              		.loc 1 331 13 is_stmt 1 view .LVU222
+ 331:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_msg.c ****         }
+ 594              		.loc 1 331 32 is_stmt 0 view .LVU223
+ 595 0070 4460     		str	r4, [r0, #4]
+ 596 0072 F7E7     		b	.L41
+ 597              	.L46:
+ 598              		.align	2
+ 599              	.L45:
+ 600 0074 00000000 		.word	OSMsgPool
+ 601              		.cfi_endproc
+ 602              	.LFE4:
+ 604              		.text
+ 605              	.Letext0:
+ 606              		.file 2 "./UserSrc/uCOS_v3.08/uC-CPU/ARM-Cortex-M/ARMv7-M/GNU/cpu.h"
+ 607              		.file 3 "./UserSrc/uCOS_v3.08/uC-CPU/cpu_core.h"
+ 608              		.file 4 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os_type.h"
+ 609              		.file 5 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s 			page 19
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 os_msg.c
+C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s:20     .text.OS_MsgPoolInit:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s:26     .text.OS_MsgPoolInit:00000000 OS_MsgPoolInit
+C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s:162    .text.OS_MsgPoolInit:0000005c $d
+C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s:169    .text.OS_MsgQFreeAll:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s:175    .text.OS_MsgQFreeAll:00000000 OS_MsgQFreeAll
+C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s:254    .text.OS_MsgQFreeAll:0000003c $d
+C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s:259    .text.OS_MsgQInit:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s:265    .text.OS_MsgQInit:00000000 OS_MsgQInit
+C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s:292    .text.OS_MsgQGet:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s:298    .text.OS_MsgQGet:00000000 OS_MsgQGet
+C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s:417    .text.OS_MsgQGet:00000050 $d
+C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s:422    .text.OS_MsgQPut:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s:428    .text.OS_MsgQPut:00000000 OS_MsgQPut
+C:\Users\HP\AppData\Local\Temp\ccRmXU8s.s:600    .text.OS_MsgQPut:00000074 $d
+
+UNDEFINED SYMBOLS
+OSCfg_MsgPoolBasePtr
+OSCfg_MsgPoolSize
+OSMsgPool

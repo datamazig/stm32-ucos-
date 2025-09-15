@@ -1,0 +1,1187 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccPfRoki.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"os_mem.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c"
+  19              		.section	.text.OSMemCreate,"ax",%progbits
+  20              		.align	1
+  21              		.global	OSMemCreate
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	OSMemCreate:
+  27              	.LVL0:
+  28              	.LFB0:
+   1:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** /*
+   2:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** ***************************************************************************************************
+   3:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                                              uC/OS-III
+   4:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                                        The Real-Time Kernel
+   5:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+   6:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                    Copyright 2009-2020 Silicon Laboratories Inc. www.silabs.com
+   7:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+   8:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                                 SPDX-License-Identifier: APACHE-2.0
+   9:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+  10:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *               This software is subject to an open source license and is distributed by
+  11:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                Silicon Laboratories Inc. pursuant to the terms of the Apache License,
+  12:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                    Version 2.0 available at www.apache.org/licenses/LICENSE-2.0.
+  13:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+  14:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** ***************************************************************************************************
+  15:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** */
+  16:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+  17:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** /*
+  18:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** ***************************************************************************************************
+  19:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                                      MEMORY PARTITION MANAGEMENT
+  20:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+  21:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** * File    : os_mem.c
+  22:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** * Version : V3.08.00
+  23:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** ***************************************************************************************************
+  24:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** */
+  25:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+  26:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #define   MICRIUM_SOURCE
+  27:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #include "os.h"
+  28:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+  29:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #ifdef VSC_INCLUDE_SOURCE_FILE_NAMES
+  30:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** const  CPU_CHAR  *os_mem__c = "$Id: $";
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccPfRoki.s 			page 2
+
+
+  31:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #endif
+  32:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+  33:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+  34:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #if (OS_CFG_MEM_EN > 0u)
+  35:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** /*
+  36:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** ***************************************************************************************************
+  37:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                                               CREATE A MEMORY PARTITION
+  38:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+  39:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** * Description : Create a fixed-sized memory partition that will be managed by uC/OS-III.
+  40:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+  41:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** * Arguments   : p_mem    is a pointer to a memory partition control block which is allocated in use
+  42:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+  43:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *               p_name   is a pointer to an ASCII string to provide a name to the memory partition.
+  44:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+  45:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *               p_addr   is the starting address of the memory partition
+  46:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+  47:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *               n_blks   is the number of memory blocks to create from the partition.
+  48:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+  49:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *               blk_size is the size (in bytes) of each block in the memory partition.
+  50:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+  51:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *               p_err    is a pointer to a variable containing an error message which will be set b
+  52:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                        either:
+  53:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+  54:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                            OS_ERR_NONE                    If the memory partition has been create
+  55:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                            OS_ERR_ILLEGAL_CREATE_RUN_TIME If you are trying to create the memory 
+  56:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                                                             called OSSafetyCriticalStart()
+  57:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                            OS_ERR_MEM_CREATE_ISR          If you called this function from an ISR
+  58:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                            OS_ERR_MEM_INVALID_BLKS        User specified an invalid number of blo
+  59:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                            OS_ERR_MEM_INVALID_P_ADDR      If you are specifying an invalid addres
+  60:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                                                           storage of the partition or, the block 
+  61:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                                                           pointer boundary
+  62:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                            OS_ERR_MEM_INVALID_SIZE        User specified an invalid block size
+  63:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                                                             - must be greater than the size of a 
+  64:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                                                             - must be able to hold an integral nu
+  65:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                            OS_ERR_OBJ_CREATED             If the memory partition was already cre
+  66:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** * Returns    : none
+  67:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+  68:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** * Note(s)    : none
+  69:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** ***************************************************************************************************
+  70:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** */
+  71:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+  72:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** void  OSMemCreate (OS_MEM       *p_mem,
+  73:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****                    CPU_CHAR     *p_name,
+  74:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****                    void         *p_addr,
+  75:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****                    OS_MEM_QTY    n_blks,
+  76:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****                    OS_MEM_SIZE   blk_size,
+  77:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****                    OS_ERR       *p_err)
+  78:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** {
+  29              		.loc 1 78 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 8, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		.loc 1 78 1 is_stmt 0 view .LVU1
+  34 0000 F8B5     		push	{r3, r4, r5, r6, r7, lr}
+  35              	.LCFI0:
+  36              		.cfi_def_cfa_offset 24
+  37              		.cfi_offset 3, -24
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccPfRoki.s 			page 3
+
+
+  38              		.cfi_offset 4, -20
+  39              		.cfi_offset 5, -16
+  40              		.cfi_offset 6, -12
+  41              		.cfi_offset 7, -8
+  42              		.cfi_offset 14, -4
+  43 0002 1D46     		mov	r5, r3
+  44 0004 BDF81870 		ldrh	r7, [sp, #24]
+  79:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #if (OS_CFG_ARG_CHK_EN > 0u)
+  80:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     CPU_DATA       align_msk;
+  45              		.loc 1 80 5 is_stmt 1 view .LVU2
+  81:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #endif
+  82:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     OS_MEM_QTY     i;
+  46              		.loc 1 82 5 view .LVU3
+  83:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     OS_MEM_QTY     loops;
+  47              		.loc 1 83 5 view .LVU4
+  84:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     CPU_INT08U    *p_blk;
+  48              		.loc 1 84 5 view .LVU5
+  85:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     void         **p_link;
+  49              		.loc 1 85 5 view .LVU6
+  86:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     CPU_SR_ALLOC();
+  50              		.loc 1 86 5 view .LVU7
+  51              	.LVL1:
+  87:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+  88:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+  89:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+  90:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #ifdef OS_SAFETY_CRITICAL
+  91:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (p_err == (OS_ERR *)0) {
+  92:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_SAFETY_CRITICAL_EXCEPTION();
+  93:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+  94:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+  95:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #endif
+  96:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+  97:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #ifdef OS_SAFETY_CRITICAL_IEC61508
+  98:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (OSSafetyCriticalStartFlag == OS_TRUE) {
+  99:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****        *p_err = OS_ERR_ILLEGAL_CREATE_RUN_TIME;
+ 100:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 101:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 102:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #endif
+ 103:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 104:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #if (OS_CFG_CALLED_FROM_ISR_CHK_EN > 0u)
+ 105:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (OSIntNestingCtr > 0u) {                                 /* Not allowed to call from an ISR 
+  52              		.loc 1 105 5 view .LVU8
+  53              		.loc 1 105 25 is_stmt 0 view .LVU9
+  54 0008 2A4B     		ldr	r3, .L20
+  55              	.LVL2:
+  56              		.loc 1 105 25 view .LVU10
+  57 000a 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  58              		.loc 1 105 8 view .LVU11
+  59 000c 83B9     		cbnz	r3, .L13
+  60 000e 0646     		mov	r6, r0
+  61 0010 1446     		mov	r4, r2
+ 106:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****        *p_err = OS_ERR_MEM_CREATE_ISR;
+ 107:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 108:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 109:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #endif
+ 110:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 111:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #if (OS_CFG_ARG_CHK_EN > 0u)
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccPfRoki.s 			page 4
+
+
+ 112:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (p_addr == (void *)0) {                                  /* Must pass a valid address for th
+  62              		.loc 1 112 5 is_stmt 1 view .LVU12
+  63              		.loc 1 112 8 is_stmt 0 view .LVU13
+  64 0012 92B1     		cbz	r2, .L14
+ 113:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****        *p_err   = OS_ERR_MEM_INVALID_P_ADDR;
+ 114:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 115:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 116:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (n_blks < 2u) {                                          /* Must have at least 2 blocks per 
+  65              		.loc 1 116 5 is_stmt 1 view .LVU14
+  66              		.loc 1 116 8 is_stmt 0 view .LVU15
+  67 0014 012D     		cmp	r5, #1
+  68 0016 15D9     		bls	.L15
+ 117:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****        *p_err = OS_ERR_MEM_INVALID_BLKS;
+ 118:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 119:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 120:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (blk_size < sizeof(void *)) {                            /* Must contain space for at least 
+  69              		.loc 1 120 5 is_stmt 1 view .LVU16
+  70              		.loc 1 120 8 is_stmt 0 view .LVU17
+  71 0018 032F     		cmp	r7, #3
+  72 001a 18D9     		bls	.L16
+ 121:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****        *p_err = OS_ERR_MEM_INVALID_SIZE;
+ 122:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 123:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 124:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     align_msk = sizeof(void *) - 1u;
+  73              		.loc 1 124 5 is_stmt 1 view .LVU18
+  74              	.LVL3:
+ 125:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (align_msk > 0u) {
+  75              		.loc 1 125 5 view .LVU19
+ 126:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         if (((CPU_ADDR)p_addr & align_msk) != 0u){              /* Must be pointer size aligned    
+  76              		.loc 1 126 9 view .LVU20
+  77              		.loc 1 126 12 is_stmt 0 view .LVU21
+  78 001c 12F0030F 		tst	r2, #3
+  79 0020 1AD1     		bne	.L17
+ 127:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****            *p_err = OS_ERR_MEM_INVALID_P_ADDR;
+ 128:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****             return;
+ 129:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         }
+ 130:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         if ((blk_size & align_msk) != 0u) {                     /* Block size must be a multiple ad
+  80              		.loc 1 130 9 is_stmt 1 view .LVU22
+  81              		.loc 1 130 12 is_stmt 0 view .LVU23
+  82 0022 17F00301 		ands	r1, r7, #3
+  83              	.LVL4:
+  84              		.loc 1 130 12 view .LVU24
+  85 0026 1CD1     		bne	.L18
+ 131:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****            *p_err = OS_ERR_MEM_INVALID_SIZE;
+ 132:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****             return;
+ 133:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         }
+ 134:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 135:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #endif
+ 136:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 137:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_link = (void **)p_addr;                                   /* Create linked list of free memor
+  86              		.loc 1 137 5 is_stmt 1 view .LVU25
+  87              	.LVL5:
+ 138:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_blk  = (CPU_INT08U *)p_addr;
+  88              		.loc 1 138 5 view .LVU26
+ 139:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     loops  = n_blks - 1u;
+  89              		.loc 1 139 5 view .LVU27
+  90              		.loc 1 139 12 is_stmt 0 view .LVU28
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccPfRoki.s 			page 5
+
+
+  91 0028 681E     		subs	r0, r5, #1
+  92              	.LVL6:
+  93              		.loc 1 139 12 view .LVU29
+  94 002a 80B2     		uxth	r0, r0
+  95              	.LVL7:
+ 140:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     for (i = 0u; i < loops; i++) {
+  96              		.loc 1 140 5 is_stmt 1 view .LVU30
+ 138:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_blk  = (CPU_INT08U *)p_addr;
+  97              		.loc 1 138 12 is_stmt 0 view .LVU31
+  98 002c 1346     		mov	r3, r2
+  99              		.loc 1 140 5 view .LVU32
+ 100 002e 22E0     		b	.L9
+ 101              	.LVL8:
+ 102              	.L13:
+ 106:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 103              		.loc 1 106 8 is_stmt 1 view .LVU33
+ 106:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 104              		.loc 1 106 15 is_stmt 0 view .LVU34
+ 105 0030 45F2B963 		movw	r3, #22201
+ 106 0034 079A     		ldr	r2, [sp, #28]
+ 107              	.LVL9:
+ 106:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 108              		.loc 1 106 15 view .LVU35
+ 109 0036 1380     		strh	r3, [r2]	@ movhi
+ 107:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 110              		.loc 1 107 9 is_stmt 1 view .LVU36
+ 111              	.LVL10:
+ 112              	.L1:
+ 141:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         p_blk +=  blk_size;
+ 142:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****        *p_link = (void  *)p_blk;                                /* Save pointer to NEXT block in CU
+ 143:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         p_link = (void **)(void *)p_blk;                        /* Position     to NEXT block      
+ 144:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 145:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****    *p_link             = (void *)0;                             /* Last memory block points to NULL
+ 146:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 147:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     CPU_CRITICAL_ENTER();
+ 148:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #if (OS_OBJ_TYPE_REQ > 0u)
+ 149:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (p_mem->Type == OS_OBJ_TYPE_MEM) {
+ 150:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         CPU_CRITICAL_EXIT();
+ 151:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         *p_err = OS_ERR_OBJ_CREATED;
+ 152:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 153:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 154:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->Type        = OS_OBJ_TYPE_MEM;                       /* Set the type of object          
+ 155:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #endif
+ 156:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #if (OS_CFG_DBG_EN > 0u)
+ 157:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->NamePtr     = p_name;                                /* Save name of memory partition   
+ 158:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #else
+ 159:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     (void)p_name;
+ 160:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #endif
+ 161:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->AddrPtr     = p_addr;                                /* Store start address of memory pa
+ 162:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->FreeListPtr = p_addr;                                /* Initialize pointer to pool of fr
+ 163:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->NbrFree     = n_blks;                                /* Store number of free blocks in M
+ 164:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->NbrMax      = n_blks;
+ 165:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->BlkSize     = blk_size;                              /* Store block size of each memory 
+ 166:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 167:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #if (OS_CFG_DBG_EN > 0u)
+ 168:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     OS_MemDbgListAdd(p_mem);
+ 169:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     OSMemQty++;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccPfRoki.s 			page 6
+
+
+ 170:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #endif
+ 171:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 172:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     OS_TRACE_MEM_CREATE(p_mem, p_name);
+ 173:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     CPU_CRITICAL_EXIT();
+ 174:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****    *p_err = OS_ERR_NONE;
+ 175:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** }
+ 113              		.loc 1 175 1 is_stmt 0 view .LVU37
+ 114 0038 F8BD     		pop	{r3, r4, r5, r6, r7, pc}
+ 115              	.LVL11:
+ 116              	.L14:
+ 113:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 117              		.loc 1 113 8 is_stmt 1 view .LVU38
+ 113:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 118              		.loc 1 113 17 is_stmt 0 view .LVU39
+ 119 003a 45F2BB63 		movw	r3, #22203
+ 120 003e 079A     		ldr	r2, [sp, #28]
+ 121              	.LVL12:
+ 113:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 122              		.loc 1 113 17 view .LVU40
+ 123 0040 1380     		strh	r3, [r2]	@ movhi
+ 114:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 124              		.loc 1 114 9 is_stmt 1 view .LVU41
+ 125 0042 F9E7     		b	.L1
+ 126              	.LVL13:
+ 127              	.L15:
+ 117:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 128              		.loc 1 117 8 view .LVU42
+ 117:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 129              		.loc 1 117 15 is_stmt 0 view .LVU43
+ 130 0044 45F2BC63 		movw	r3, #22204
+ 131 0048 079A     		ldr	r2, [sp, #28]
+ 132              	.LVL14:
+ 117:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 133              		.loc 1 117 15 view .LVU44
+ 134 004a 1380     		strh	r3, [r2]	@ movhi
+ 118:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 135              		.loc 1 118 9 is_stmt 1 view .LVU45
+ 136 004c F4E7     		b	.L1
+ 137              	.LVL15:
+ 138              	.L16:
+ 121:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 139              		.loc 1 121 8 view .LVU46
+ 121:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 140              		.loc 1 121 15 is_stmt 0 view .LVU47
+ 141 004e 45F2C163 		movw	r3, #22209
+ 142 0052 079A     		ldr	r2, [sp, #28]
+ 143              	.LVL16:
+ 121:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 144              		.loc 1 121 15 view .LVU48
+ 145 0054 1380     		strh	r3, [r2]	@ movhi
+ 122:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 146              		.loc 1 122 9 is_stmt 1 view .LVU49
+ 147 0056 EFE7     		b	.L1
+ 148              	.LVL17:
+ 149              	.L17:
+ 127:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****             return;
+ 150              		.loc 1 127 12 view .LVU50
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccPfRoki.s 			page 7
+
+
+ 127:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****             return;
+ 151              		.loc 1 127 19 is_stmt 0 view .LVU51
+ 152 0058 45F2BB63 		movw	r3, #22203
+ 153 005c 079A     		ldr	r2, [sp, #28]
+ 154              	.LVL18:
+ 127:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****             return;
+ 155              		.loc 1 127 19 view .LVU52
+ 156 005e 1380     		strh	r3, [r2]	@ movhi
+ 128:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         }
+ 157              		.loc 1 128 13 is_stmt 1 view .LVU53
+ 158 0060 EAE7     		b	.L1
+ 159              	.LVL19:
+ 160              	.L18:
+ 131:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****             return;
+ 161              		.loc 1 131 12 view .LVU54
+ 131:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****             return;
+ 162              		.loc 1 131 19 is_stmt 0 view .LVU55
+ 163 0062 45F2C163 		movw	r3, #22209
+ 164 0066 079A     		ldr	r2, [sp, #28]
+ 165              	.LVL20:
+ 131:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****             return;
+ 166              		.loc 1 131 19 view .LVU56
+ 167 0068 1380     		strh	r3, [r2]	@ movhi
+ 132:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         }
+ 168              		.loc 1 132 13 is_stmt 1 view .LVU57
+ 169 006a E5E7     		b	.L1
+ 170              	.LVL21:
+ 171              	.L10:
+ 141:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****        *p_link = (void  *)p_blk;                                /* Save pointer to NEXT block in CU
+ 172              		.loc 1 141 9 view .LVU58
+ 141:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****        *p_link = (void  *)p_blk;                                /* Save pointer to NEXT block in CU
+ 173              		.loc 1 141 15 is_stmt 0 view .LVU59
+ 174 006c DA19     		adds	r2, r3, r7
+ 175              	.LVL22:
+ 142:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         p_link = (void **)(void *)p_blk;                        /* Position     to NEXT block      
+ 176              		.loc 1 142 8 is_stmt 1 view .LVU60
+ 142:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         p_link = (void **)(void *)p_blk;                        /* Position     to NEXT block      
+ 177              		.loc 1 142 16 is_stmt 0 view .LVU61
+ 178 006e 1A60     		str	r2, [r3]
+ 143:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 179              		.loc 1 143 9 is_stmt 1 view .LVU62
+ 180              	.LVL23:
+ 140:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         p_blk +=  blk_size;
+ 181              		.loc 1 140 30 discriminator 3 view .LVU63
+ 182 0070 0131     		adds	r1, r1, #1
+ 183              	.LVL24:
+ 140:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         p_blk +=  blk_size;
+ 184              		.loc 1 140 30 is_stmt 0 discriminator 3 view .LVU64
+ 185 0072 89B2     		uxth	r1, r1
+ 186              	.LVL25:
+ 141:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****        *p_link = (void  *)p_blk;                                /* Save pointer to NEXT block in CU
+ 187              		.loc 1 141 15 view .LVU65
+ 188 0074 1346     		mov	r3, r2
+ 189              	.LVL26:
+ 190              	.L9:
+ 140:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         p_blk +=  blk_size;
+ 191              		.loc 1 140 20 is_stmt 1 discriminator 1 view .LVU66
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccPfRoki.s 			page 8
+
+
+ 192 0076 8142     		cmp	r1, r0
+ 193 0078 F8D3     		bcc	.L10
+ 145:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 194              		.loc 1 145 4 view .LVU67
+ 145:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 195              		.loc 1 145 24 is_stmt 0 view .LVU68
+ 196 007a 0022     		movs	r2, #0
+ 197              	.LVL27:
+ 145:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 198              		.loc 1 145 24 view .LVU69
+ 199 007c 1A60     		str	r2, [r3]
+ 147:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #if (OS_OBJ_TYPE_REQ > 0u)
+ 200              		.loc 1 147 5 is_stmt 1 view .LVU70
+ 147:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #if (OS_OBJ_TYPE_REQ > 0u)
+ 201              		.loc 1 147 5 view .LVU71
+ 147:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #if (OS_OBJ_TYPE_REQ > 0u)
+ 202              		.loc 1 147 5 view .LVU72
+ 203 007e 4020     		movs	r0, #64
+ 204              	.LVL28:
+ 147:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #if (OS_OBJ_TYPE_REQ > 0u)
+ 205              		.loc 1 147 5 is_stmt 0 view .LVU73
+ 206 0080 FFF7FEFF 		bl	CPU_SR_Save
+ 207              	.LVL29:
+ 147:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #if (OS_OBJ_TYPE_REQ > 0u)
+ 208              		.loc 1 147 5 is_stmt 1 discriminator 1 view .LVU74
+ 147:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #if (OS_OBJ_TYPE_REQ > 0u)
+ 209              		.loc 1 147 5 discriminator 1 view .LVU75
+ 149:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         CPU_CRITICAL_EXIT();
+ 210              		.loc 1 149 5 view .LVU76
+ 149:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         CPU_CRITICAL_EXIT();
+ 211              		.loc 1 149 14 is_stmt 0 view .LVU77
+ 212 0084 3268     		ldr	r2, [r6]
+ 149:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         CPU_CRITICAL_EXIT();
+ 213              		.loc 1 149 8 view .LVU78
+ 214 0086 0C4B     		ldr	r3, .L20+4
+ 215 0088 9A42     		cmp	r2, r3
+ 216 008a 0CD0     		beq	.L19
+ 154:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #endif
+ 217              		.loc 1 154 5 is_stmt 1 view .LVU79
+ 154:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #endif
+ 218              		.loc 1 154 24 is_stmt 0 view .LVU80
+ 219 008c 0A4B     		ldr	r3, .L20+4
+ 220 008e 3360     		str	r3, [r6]
+ 159:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #endif
+ 221              		.loc 1 159 5 is_stmt 1 view .LVU81
+ 161:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->FreeListPtr = p_addr;                                /* Initialize pointer to pool of fr
+ 222              		.loc 1 161 5 view .LVU82
+ 161:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->FreeListPtr = p_addr;                                /* Initialize pointer to pool of fr
+ 223              		.loc 1 161 24 is_stmt 0 view .LVU83
+ 224 0090 7460     		str	r4, [r6, #4]
+ 162:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->NbrFree     = n_blks;                                /* Store number of free blocks in M
+ 225              		.loc 1 162 5 is_stmt 1 view .LVU84
+ 162:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->NbrFree     = n_blks;                                /* Store number of free blocks in M
+ 226              		.loc 1 162 24 is_stmt 0 view .LVU85
+ 227 0092 B460     		str	r4, [r6, #8]
+ 163:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->NbrMax      = n_blks;
+ 228              		.loc 1 163 5 is_stmt 1 view .LVU86
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccPfRoki.s 			page 9
+
+
+ 163:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->NbrMax      = n_blks;
+ 229              		.loc 1 163 24 is_stmt 0 view .LVU87
+ 230 0094 3582     		strh	r5, [r6, #16]	@ movhi
+ 164:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->BlkSize     = blk_size;                              /* Store block size of each memory 
+ 231              		.loc 1 164 5 is_stmt 1 view .LVU88
+ 164:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->BlkSize     = blk_size;                              /* Store block size of each memory 
+ 232              		.loc 1 164 24 is_stmt 0 view .LVU89
+ 233 0096 F581     		strh	r5, [r6, #14]	@ movhi
+ 165:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 234              		.loc 1 165 5 is_stmt 1 view .LVU90
+ 165:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 235              		.loc 1 165 24 is_stmt 0 view .LVU91
+ 236 0098 B781     		strh	r7, [r6, #12]	@ movhi
+ 172:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     CPU_CRITICAL_EXIT();
+ 237              		.loc 1 172 39 is_stmt 1 view .LVU92
+ 173:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****    *p_err = OS_ERR_NONE;
+ 238              		.loc 1 173 5 view .LVU93
+ 173:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****    *p_err = OS_ERR_NONE;
+ 239              		.loc 1 173 5 view .LVU94
+ 173:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****    *p_err = OS_ERR_NONE;
+ 240              		.loc 1 173 5 view .LVU95
+ 241 009a FFF7FEFF 		bl	CPU_SR_Restore
+ 242              	.LVL30:
+ 173:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****    *p_err = OS_ERR_NONE;
+ 243              		.loc 1 173 5 discriminator 1 view .LVU96
+ 173:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****    *p_err = OS_ERR_NONE;
+ 244              		.loc 1 173 5 discriminator 1 view .LVU97
+ 174:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** }
+ 245              		.loc 1 174 4 view .LVU98
+ 174:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** }
+ 246              		.loc 1 174 11 is_stmt 0 view .LVU99
+ 247 009e 0023     		movs	r3, #0
+ 248 00a0 079A     		ldr	r2, [sp, #28]
+ 249 00a2 1380     		strh	r3, [r2]	@ movhi
+ 250 00a4 C8E7     		b	.L1
+ 251              	.LVL31:
+ 252              	.L19:
+ 150:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         *p_err = OS_ERR_OBJ_CREATED;
+ 253              		.loc 1 150 9 is_stmt 1 view .LVU100
+ 150:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         *p_err = OS_ERR_OBJ_CREATED;
+ 254              		.loc 1 150 9 view .LVU101
+ 150:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         *p_err = OS_ERR_OBJ_CREATED;
+ 255              		.loc 1 150 9 view .LVU102
+ 256 00a6 FFF7FEFF 		bl	CPU_SR_Restore
+ 257              	.LVL32:
+ 150:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         *p_err = OS_ERR_OBJ_CREATED;
+ 258              		.loc 1 150 9 discriminator 1 view .LVU103
+ 150:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         *p_err = OS_ERR_OBJ_CREATED;
+ 259              		.loc 1 150 9 discriminator 1 view .LVU104
+ 151:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 260              		.loc 1 151 9 view .LVU105
+ 151:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 261              		.loc 1 151 16 is_stmt 0 view .LVU106
+ 262 00aa 45F6C153 		movw	r3, #24001
+ 263 00ae 079A     		ldr	r2, [sp, #28]
+ 264 00b0 1380     		strh	r3, [r2]	@ movhi
+ 152:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccPfRoki.s 			page 10
+
+
+ 265              		.loc 1 152 9 is_stmt 1 view .LVU107
+ 266 00b2 C1E7     		b	.L1
+ 267              	.L21:
+ 268              		.align	2
+ 269              	.L20:
+ 270 00b4 00000000 		.word	OSIntNestingCtr
+ 271 00b8 4D454D20 		.word	541934925
+ 272              		.cfi_endproc
+ 273              	.LFE0:
+ 275              		.section	.text.OSMemGet,"ax",%progbits
+ 276              		.align	1
+ 277              		.global	OSMemGet
+ 278              		.syntax unified
+ 279              		.thumb
+ 280              		.thumb_func
+ 282              	OSMemGet:
+ 283              	.LVL33:
+ 284              	.LFB1:
+ 176:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 177:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 178:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** /*
+ 179:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** ***************************************************************************************************
+ 180:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                                                  GET A MEMORY BLOCK
+ 181:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+ 182:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** * Description : Get a memory block from a partition.
+ 183:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+ 184:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** * Arguments   : p_mem   is a pointer to the memory partition control block
+ 185:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+ 186:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *               p_err   is a pointer to a variable containing an error message which will be set by
+ 187:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                       either:
+ 188:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+ 189:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                           OS_ERR_NONE               If the memory partition has been created corr
+ 190:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                           OS_ERR_MEM_INVALID_P_MEM  If you passed a NULL pointer for 'p_mem'
+ 191:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                           OS_ERR_MEM_NO_FREE_BLKS   If there are no more free memory blocks to al
+ 192:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                           OS_ERR_OBJ_TYPE           If 'p_mem' is not pointing at a memory partit
+ 193:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+ 194:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** * Returns    : A pointer to a memory block if no error is detected
+ 195:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *              A pointer to NULL if an error is detected
+ 196:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+ 197:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** * Note(s)    : none
+ 198:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** ***************************************************************************************************
+ 199:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** */
+ 200:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 201:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** void  *OSMemGet (OS_MEM  *p_mem,
+ 202:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****                  OS_ERR  *p_err)
+ 203:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** {
+ 285              		.loc 1 203 1 view -0
+ 286              		.cfi_startproc
+ 287              		@ args = 0, pretend = 0, frame = 0
+ 288              		@ frame_needed = 0, uses_anonymous_args = 0
+ 289              		.loc 1 203 1 is_stmt 0 view .LVU109
+ 290 0000 70B5     		push	{r4, r5, r6, lr}
+ 291              	.LCFI1:
+ 292              		.cfi_def_cfa_offset 16
+ 293              		.cfi_offset 4, -16
+ 294              		.cfi_offset 5, -12
+ 295              		.cfi_offset 6, -8
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccPfRoki.s 			page 11
+
+
+ 296              		.cfi_offset 14, -4
+ 297 0002 0D46     		mov	r5, r1
+ 204:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     void    *p_blk;
+ 298              		.loc 1 204 5 is_stmt 1 view .LVU110
+ 205:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     CPU_SR_ALLOC();
+ 299              		.loc 1 205 5 view .LVU111
+ 300              	.LVL34:
+ 206:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 207:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 208:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 209:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #ifdef OS_SAFETY_CRITICAL
+ 210:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (p_err == (OS_ERR *)0) {
+ 211:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_SAFETY_CRITICAL_EXCEPTION();
+ 212:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return ((void *)0);
+ 213:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 214:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #endif
+ 215:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 216:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     OS_TRACE_MEM_GET_ENTER(p_mem);
+ 301              		.loc 1 216 34 view .LVU112
+ 217:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 218:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #if (OS_CFG_ARG_CHK_EN > 0u)
+ 219:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (p_mem == (OS_MEM *)0) {                                 /* Must point to a valid memory par
+ 302              		.loc 1 219 5 view .LVU113
+ 303              		.loc 1 219 8 is_stmt 0 view .LVU114
+ 304 0004 0646     		mov	r6, r0
+ 305 0006 90B1     		cbz	r0, .L28
+ 220:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_GET_FAILED(p_mem);
+ 221:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_GET_EXIT(OS_ERR_MEM_INVALID_P_MEM);
+ 222:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****        *p_err  = OS_ERR_MEM_INVALID_P_MEM;
+ 223:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return ((void *)0);
+ 224:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 225:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #endif
+ 226:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 227:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #if (OS_CFG_OBJ_TYPE_CHK_EN > 0u)
+ 228:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (p_mem->Type != OS_OBJ_TYPE_MEM) {                       /* Make sure the memory block was c
+ 306              		.loc 1 228 5 is_stmt 1 view .LVU115
+ 307              		.loc 1 228 14 is_stmt 0 view .LVU116
+ 308 0008 0268     		ldr	r2, [r0]
+ 309              		.loc 1 228 8 view .LVU117
+ 310 000a 124B     		ldr	r3, .L31
+ 311 000c 9A42     		cmp	r2, r3
+ 312 000e 13D1     		bne	.L29
+ 229:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_GET_EXIT(OS_ERR_OBJ_TYPE);
+ 230:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****        *p_err = OS_ERR_OBJ_TYPE;
+ 231:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return ((void *)0);
+ 232:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 233:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #endif
+ 234:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 235:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 236:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     CPU_CRITICAL_ENTER();
+ 313              		.loc 1 236 5 is_stmt 1 view .LVU118
+ 314              		.loc 1 236 5 view .LVU119
+ 315              		.loc 1 236 5 view .LVU120
+ 316 0010 4020     		movs	r0, #64
+ 317              	.LVL35:
+ 318              		.loc 1 236 5 is_stmt 0 view .LVU121
+ 319 0012 FFF7FEFF 		bl	CPU_SR_Save
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccPfRoki.s 			page 12
+
+
+ 320              	.LVL36:
+ 321              		.loc 1 236 5 is_stmt 1 discriminator 1 view .LVU122
+ 322              		.loc 1 236 5 discriminator 1 view .LVU123
+ 237:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (p_mem->NbrFree == 0u) {                                 /* See if there are any free memory
+ 323              		.loc 1 237 5 view .LVU124
+ 324              		.loc 1 237 14 is_stmt 0 view .LVU125
+ 325 0016 338A     		ldrh	r3, [r6, #16]
+ 326              		.loc 1 237 8 view .LVU126
+ 327 0018 A3B1     		cbz	r3, .L30
+ 238:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         CPU_CRITICAL_EXIT();
+ 239:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_GET_FAILED(p_mem);
+ 240:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_GET_EXIT(OS_ERR_MEM_NO_FREE_BLKS);
+ 241:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****        *p_err = OS_ERR_MEM_NO_FREE_BLKS;                        /* No,  Notify caller of empty memo
+ 242:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return ((void *)0);                                     /* Return NULL pointer to caller   
+ 243:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 244:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_blk              = p_mem->FreeListPtr;                    /* Yes, point to next free memory b
+ 328              		.loc 1 244 5 is_stmt 1 view .LVU127
+ 329              		.loc 1 244 24 is_stmt 0 view .LVU128
+ 330 001a B468     		ldr	r4, [r6, #8]
+ 331              	.LVL37:
+ 245:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->FreeListPtr = *(void **)p_blk;                       /* Adjust pointer to new free list 
+ 332              		.loc 1 245 5 is_stmt 1 view .LVU129
+ 333              		.loc 1 245 26 is_stmt 0 view .LVU130
+ 334 001c 2268     		ldr	r2, [r4]
+ 335              		.loc 1 245 24 view .LVU131
+ 336 001e B260     		str	r2, [r6, #8]
+ 246:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->NbrFree--;                                           /* One less memory block in this pa
+ 337              		.loc 1 246 5 is_stmt 1 view .LVU132
+ 338              		.loc 1 246 19 is_stmt 0 view .LVU133
+ 339 0020 013B     		subs	r3, r3, #1
+ 340 0022 3382     		strh	r3, [r6, #16]	@ movhi
+ 247:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     CPU_CRITICAL_EXIT();
+ 341              		.loc 1 247 5 is_stmt 1 view .LVU134
+ 342              		.loc 1 247 5 view .LVU135
+ 343              		.loc 1 247 5 view .LVU136
+ 344 0024 FFF7FEFF 		bl	CPU_SR_Restore
+ 345              	.LVL38:
+ 346              		.loc 1 247 5 discriminator 1 view .LVU137
+ 347              		.loc 1 247 5 discriminator 1 view .LVU138
+ 248:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     OS_TRACE_MEM_GET(p_mem);
+ 348              		.loc 1 248 28 view .LVU139
+ 249:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     OS_TRACE_MEM_GET_EXIT(OS_ERR_NONE);
+ 349              		.loc 1 249 39 view .LVU140
+ 250:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****    *p_err = OS_ERR_NONE;                                        /* No error                        
+ 350              		.loc 1 250 4 view .LVU141
+ 351              		.loc 1 250 11 is_stmt 0 view .LVU142
+ 352 0028 0023     		movs	r3, #0
+ 353 002a 2B80     		strh	r3, [r5]	@ movhi
+ 251:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     return (p_blk);                                             /* Return memory block to caller   
+ 354              		.loc 1 251 5 is_stmt 1 view .LVU143
+ 355              		.loc 1 251 12 is_stmt 0 view .LVU144
+ 356 002c 08E0     		b	.L22
+ 357              	.LVL39:
+ 358              	.L28:
+ 220:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_GET_EXIT(OS_ERR_MEM_INVALID_P_MEM);
+ 359              		.loc 1 220 39 is_stmt 1 view .LVU145
+ 221:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****        *p_err  = OS_ERR_MEM_INVALID_P_MEM;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccPfRoki.s 			page 13
+
+
+ 360              		.loc 1 221 56 view .LVU146
+ 222:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return ((void *)0);
+ 361              		.loc 1 222 8 view .LVU147
+ 222:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return ((void *)0);
+ 362              		.loc 1 222 16 is_stmt 0 view .LVU148
+ 363 002e 45F2BF63 		movw	r3, #22207
+ 364 0032 0B80     		strh	r3, [r1]	@ movhi
+ 223:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 365              		.loc 1 223 9 is_stmt 1 view .LVU149
+ 223:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 366              		.loc 1 223 16 is_stmt 0 view .LVU150
+ 367 0034 0446     		mov	r4, r0
+ 368 0036 03E0     		b	.L22
+ 369              	.L29:
+ 229:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****        *p_err = OS_ERR_OBJ_TYPE;
+ 370              		.loc 1 229 47 is_stmt 1 view .LVU151
+ 230:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return ((void *)0);
+ 371              		.loc 1 230 8 view .LVU152
+ 230:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return ((void *)0);
+ 372              		.loc 1 230 15 is_stmt 0 view .LVU153
+ 373 0038 45F6C453 		movw	r3, #24004
+ 374 003c 0B80     		strh	r3, [r1]	@ movhi
+ 231:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 375              		.loc 1 231 9 is_stmt 1 view .LVU154
+ 231:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 376              		.loc 1 231 16 is_stmt 0 view .LVU155
+ 377 003e 0024     		movs	r4, #0
+ 378              	.LVL40:
+ 379              	.L22:
+ 252:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** }
+ 380              		.loc 1 252 1 view .LVU156
+ 381 0040 2046     		mov	r0, r4
+ 382 0042 70BD     		pop	{r4, r5, r6, pc}
+ 383              	.LVL41:
+ 384              	.L30:
+ 238:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_GET_FAILED(p_mem);
+ 385              		.loc 1 238 9 is_stmt 1 view .LVU157
+ 238:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_GET_FAILED(p_mem);
+ 386              		.loc 1 238 9 view .LVU158
+ 238:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_GET_FAILED(p_mem);
+ 387              		.loc 1 238 9 view .LVU159
+ 388 0044 FFF7FEFF 		bl	CPU_SR_Restore
+ 389              	.LVL42:
+ 238:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_GET_FAILED(p_mem);
+ 390              		.loc 1 238 9 discriminator 1 view .LVU160
+ 238:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_GET_FAILED(p_mem);
+ 391              		.loc 1 238 9 discriminator 1 view .LVU161
+ 239:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_GET_EXIT(OS_ERR_MEM_NO_FREE_BLKS);
+ 392              		.loc 1 239 39 view .LVU162
+ 240:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****        *p_err = OS_ERR_MEM_NO_FREE_BLKS;                        /* No,  Notify caller of empty memo
+ 393              		.loc 1 240 55 view .LVU163
+ 241:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return ((void *)0);                                     /* Return NULL pointer to caller   
+ 394              		.loc 1 241 8 view .LVU164
+ 241:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return ((void *)0);                                     /* Return NULL pointer to caller   
+ 395              		.loc 1 241 15 is_stmt 0 view .LVU165
+ 396 0048 45F2C263 		movw	r3, #22210
+ 397 004c 2B80     		strh	r3, [r5]	@ movhi
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccPfRoki.s 			page 14
+
+
+ 242:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 398              		.loc 1 242 9 is_stmt 1 view .LVU166
+ 242:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 399              		.loc 1 242 16 is_stmt 0 view .LVU167
+ 400 004e 0024     		movs	r4, #0
+ 401 0050 F6E7     		b	.L22
+ 402              	.L32:
+ 403 0052 00BF     		.align	2
+ 404              	.L31:
+ 405 0054 4D454D20 		.word	541934925
+ 406              		.cfi_endproc
+ 407              	.LFE1:
+ 409              		.section	.text.OSMemPut,"ax",%progbits
+ 410              		.align	1
+ 411              		.global	OSMemPut
+ 412              		.syntax unified
+ 413              		.thumb
+ 414              		.thumb_func
+ 416              	OSMemPut:
+ 417              	.LVL43:
+ 418              	.LFB2:
+ 253:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 254:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 255:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** /*
+ 256:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** ***************************************************************************************************
+ 257:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                                                 RELEASE A MEMORY BLOCK
+ 258:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+ 259:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** * Description : Returns a memory block to a partition.
+ 260:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+ 261:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** * Arguments   : p_mem    is a pointer to the memory partition control block
+ 262:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+ 263:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *               p_blk    is a pointer to the memory block being released.
+ 264:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+ 265:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *               p_err    is a pointer to a variable that will contain an error code returned by thi
+ 266:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+ 267:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                            OS_ERR_NONE               If the memory block was inserted into the pa
+ 268:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                            OS_ERR_MEM_FULL           If you are returning a memory block to an al
+ 269:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                                                      partition (You freed more blocks than you al
+ 270:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                            OS_ERR_MEM_INVALID_P_BLK  If you passed a NULL pointer for the block t
+ 271:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                            OS_ERR_MEM_INVALID_P_MEM  If you passed a NULL pointer for 'p_mem'
+ 272:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                            OS_ERR_OBJ_TYPE           If 'p_mem' is not pointing at a memory parti
+ 273:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+ 274:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** * Returns    : none
+ 275:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+ 276:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** * Note(s)    : none
+ 277:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** ***************************************************************************************************
+ 278:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** */
+ 279:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 280:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** void  OSMemPut (OS_MEM  *p_mem,
+ 281:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****                 void    *p_blk,
+ 282:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****                 OS_ERR  *p_err)
+ 283:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** {
+ 419              		.loc 1 283 1 is_stmt 1 view -0
+ 420              		.cfi_startproc
+ 421              		@ args = 0, pretend = 0, frame = 0
+ 422              		@ frame_needed = 0, uses_anonymous_args = 0
+ 423              		.loc 1 283 1 is_stmt 0 view .LVU169
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccPfRoki.s 			page 15
+
+
+ 424 0000 70B5     		push	{r4, r5, r6, lr}
+ 425              	.LCFI2:
+ 426              		.cfi_def_cfa_offset 16
+ 427              		.cfi_offset 4, -16
+ 428              		.cfi_offset 5, -12
+ 429              		.cfi_offset 6, -8
+ 430              		.cfi_offset 14, -4
+ 431 0002 1646     		mov	r6, r2
+ 284:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     CPU_SR_ALLOC();
+ 432              		.loc 1 284 5 is_stmt 1 view .LVU170
+ 433              	.LVL44:
+ 285:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 286:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 287:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 288:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #ifdef OS_SAFETY_CRITICAL
+ 289:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (p_err == (OS_ERR *)0) {
+ 290:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_SAFETY_CRITICAL_EXCEPTION();
+ 291:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 292:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 293:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #endif
+ 294:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 295:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     OS_TRACE_MEM_PUT_ENTER(p_mem, p_blk);
+ 434              		.loc 1 295 41 view .LVU171
+ 296:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 297:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #if (OS_CFG_ARG_CHK_EN > 0u)
+ 298:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (p_mem == (OS_MEM *)0) {                                 /* Must point to a valid memory par
+ 435              		.loc 1 298 5 view .LVU172
+ 436              		.loc 1 298 8 is_stmt 0 view .LVU173
+ 437 0004 50B1     		cbz	r0, .L40
+ 438 0006 0C46     		mov	r4, r1
+ 439 0008 0546     		mov	r5, r0
+ 299:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_PUT_FAILED(p_mem);
+ 300:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_PUT_EXIT(OS_ERR_MEM_INVALID_P_MEM);
+ 301:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****        *p_err  = OS_ERR_MEM_INVALID_P_MEM;
+ 302:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 303:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 304:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (p_blk == (void *)0) {                                   /* Must release a valid block      
+ 440              		.loc 1 304 5 is_stmt 1 view .LVU174
+ 441              		.loc 1 304 8 is_stmt 0 view .LVU175
+ 442 000a 59B1     		cbz	r1, .L41
+ 305:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_PUT_FAILED(p_mem);
+ 306:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_PUT_EXIT(OS_ERR_MEM_INVALID_P_BLK);
+ 307:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****        *p_err  = OS_ERR_MEM_INVALID_P_BLK;
+ 308:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 309:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 310:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #endif
+ 311:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 312:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #if (OS_CFG_OBJ_TYPE_CHK_EN > 0u)
+ 313:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (p_mem->Type != OS_OBJ_TYPE_MEM) {                       /* Make sure the memory block was c
+ 443              		.loc 1 313 5 is_stmt 1 view .LVU176
+ 444              		.loc 1 313 14 is_stmt 0 view .LVU177
+ 445 000c 0268     		ldr	r2, [r0]
+ 446              	.LVL45:
+ 447              		.loc 1 313 8 view .LVU178
+ 448 000e 134B     		ldr	r3, .L43
+ 449 0010 9A42     		cmp	r2, r3
+ 450 0012 0BD0     		beq	.L37
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccPfRoki.s 			page 16
+
+
+ 314:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_PUT_EXIT(OS_ERR_OBJ_TYPE);
+ 451              		.loc 1 314 47 is_stmt 1 view .LVU179
+ 315:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****        *p_err = OS_ERR_OBJ_TYPE;
+ 452              		.loc 1 315 8 view .LVU180
+ 453              		.loc 1 315 15 is_stmt 0 view .LVU181
+ 454 0014 45F6C453 		movw	r3, #24004
+ 455 0018 3380     		strh	r3, [r6]	@ movhi
+ 316:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 456              		.loc 1 316 9 is_stmt 1 view .LVU182
+ 457              	.LVL46:
+ 458              	.L33:
+ 317:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 318:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #endif
+ 319:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 320:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 321:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     CPU_CRITICAL_ENTER();
+ 322:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (p_mem->NbrFree >= p_mem->NbrMax) {                      /* Make sure all blocks not already
+ 323:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         CPU_CRITICAL_EXIT();
+ 324:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_PUT_FAILED(p_mem);
+ 325:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_PUT_EXIT(OS_ERR_MEM_FULL);
+ 326:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****        *p_err = OS_ERR_MEM_FULL;
+ 327:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 328:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 329:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     *(void **)p_blk    = p_mem->FreeListPtr;                    /* Insert released block into free 
+ 330:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->FreeListPtr = p_blk;
+ 331:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->NbrFree++;                                           /* One more memory block in this pa
+ 332:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     CPU_CRITICAL_EXIT();
+ 333:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     OS_TRACE_MEM_PUT(p_mem);
+ 334:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     OS_TRACE_MEM_PUT_EXIT(OS_ERR_NONE);
+ 335:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****    *p_err              = OS_ERR_NONE;                           /* Notify caller that memory block 
+ 336:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** }
+ 459              		.loc 1 336 1 is_stmt 0 view .LVU183
+ 460 001a 70BD     		pop	{r4, r5, r6, pc}
+ 461              	.LVL47:
+ 462              	.L40:
+ 299:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_PUT_EXIT(OS_ERR_MEM_INVALID_P_MEM);
+ 463              		.loc 1 299 39 is_stmt 1 view .LVU184
+ 300:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****        *p_err  = OS_ERR_MEM_INVALID_P_MEM;
+ 464              		.loc 1 300 56 view .LVU185
+ 301:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 465              		.loc 1 301 8 view .LVU186
+ 301:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 466              		.loc 1 301 16 is_stmt 0 view .LVU187
+ 467 001c 45F2BF63 		movw	r3, #22207
+ 468 0020 1380     		strh	r3, [r2]	@ movhi
+ 302:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 469              		.loc 1 302 9 is_stmt 1 view .LVU188
+ 470 0022 FAE7     		b	.L33
+ 471              	.L41:
+ 305:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_PUT_EXIT(OS_ERR_MEM_INVALID_P_BLK);
+ 472              		.loc 1 305 39 view .LVU189
+ 306:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****        *p_err  = OS_ERR_MEM_INVALID_P_BLK;
+ 473              		.loc 1 306 56 view .LVU190
+ 307:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 474              		.loc 1 307 8 view .LVU191
+ 307:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 475              		.loc 1 307 16 is_stmt 0 view .LVU192
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccPfRoki.s 			page 17
+
+
+ 476 0024 45F2BE63 		movw	r3, #22206
+ 477 0028 1380     		strh	r3, [r2]	@ movhi
+ 308:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 478              		.loc 1 308 9 is_stmt 1 view .LVU193
+ 479 002a F6E7     		b	.L33
+ 480              	.LVL48:
+ 481              	.L37:
+ 321:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (p_mem->NbrFree >= p_mem->NbrMax) {                      /* Make sure all blocks not already
+ 482              		.loc 1 321 5 view .LVU194
+ 321:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (p_mem->NbrFree >= p_mem->NbrMax) {                      /* Make sure all blocks not already
+ 483              		.loc 1 321 5 view .LVU195
+ 321:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (p_mem->NbrFree >= p_mem->NbrMax) {                      /* Make sure all blocks not already
+ 484              		.loc 1 321 5 view .LVU196
+ 485 002c 4020     		movs	r0, #64
+ 486              	.LVL49:
+ 321:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (p_mem->NbrFree >= p_mem->NbrMax) {                      /* Make sure all blocks not already
+ 487              		.loc 1 321 5 is_stmt 0 view .LVU197
+ 488 002e FFF7FEFF 		bl	CPU_SR_Save
+ 489              	.LVL50:
+ 321:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (p_mem->NbrFree >= p_mem->NbrMax) {                      /* Make sure all blocks not already
+ 490              		.loc 1 321 5 is_stmt 1 discriminator 1 view .LVU198
+ 321:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (p_mem->NbrFree >= p_mem->NbrMax) {                      /* Make sure all blocks not already
+ 491              		.loc 1 321 5 discriminator 1 view .LVU199
+ 322:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         CPU_CRITICAL_EXIT();
+ 492              		.loc 1 322 5 view .LVU200
+ 322:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         CPU_CRITICAL_EXIT();
+ 493              		.loc 1 322 14 is_stmt 0 view .LVU201
+ 494 0032 2A8A     		ldrh	r2, [r5, #16]
+ 322:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         CPU_CRITICAL_EXIT();
+ 495              		.loc 1 322 32 view .LVU202
+ 496 0034 EB89     		ldrh	r3, [r5, #14]
+ 322:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         CPU_CRITICAL_EXIT();
+ 497              		.loc 1 322 8 view .LVU203
+ 498 0036 9A42     		cmp	r2, r3
+ 499 0038 0AD2     		bcs	.L42
+ 329:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->FreeListPtr = p_blk;
+ 500              		.loc 1 329 5 is_stmt 1 view .LVU204
+ 329:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->FreeListPtr = p_blk;
+ 501              		.loc 1 329 31 is_stmt 0 view .LVU205
+ 502 003a AB68     		ldr	r3, [r5, #8]
+ 329:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->FreeListPtr = p_blk;
+ 503              		.loc 1 329 24 view .LVU206
+ 504 003c 2360     		str	r3, [r4]
+ 330:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->NbrFree++;                                           /* One more memory block in this pa
+ 505              		.loc 1 330 5 is_stmt 1 view .LVU207
+ 330:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->NbrFree++;                                           /* One more memory block in this pa
+ 506              		.loc 1 330 24 is_stmt 0 view .LVU208
+ 507 003e AC60     		str	r4, [r5, #8]
+ 331:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     CPU_CRITICAL_EXIT();
+ 508              		.loc 1 331 5 is_stmt 1 view .LVU209
+ 331:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     CPU_CRITICAL_EXIT();
+ 509              		.loc 1 331 10 is_stmt 0 view .LVU210
+ 510 0040 2B8A     		ldrh	r3, [r5, #16]
+ 331:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     CPU_CRITICAL_EXIT();
+ 511              		.loc 1 331 19 view .LVU211
+ 512 0042 0133     		adds	r3, r3, #1
+ 513 0044 2B82     		strh	r3, [r5, #16]	@ movhi
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccPfRoki.s 			page 18
+
+
+ 332:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     OS_TRACE_MEM_PUT(p_mem);
+ 514              		.loc 1 332 5 is_stmt 1 view .LVU212
+ 332:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     OS_TRACE_MEM_PUT(p_mem);
+ 515              		.loc 1 332 5 view .LVU213
+ 332:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     OS_TRACE_MEM_PUT(p_mem);
+ 516              		.loc 1 332 5 view .LVU214
+ 517 0046 FFF7FEFF 		bl	CPU_SR_Restore
+ 518              	.LVL51:
+ 332:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     OS_TRACE_MEM_PUT(p_mem);
+ 519              		.loc 1 332 5 discriminator 1 view .LVU215
+ 332:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     OS_TRACE_MEM_PUT(p_mem);
+ 520              		.loc 1 332 5 discriminator 1 view .LVU216
+ 333:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     OS_TRACE_MEM_PUT_EXIT(OS_ERR_NONE);
+ 521              		.loc 1 333 28 view .LVU217
+ 334:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****    *p_err              = OS_ERR_NONE;                           /* Notify caller that memory block 
+ 522              		.loc 1 334 39 view .LVU218
+ 335:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** }
+ 523              		.loc 1 335 4 view .LVU219
+ 335:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** }
+ 524              		.loc 1 335 24 is_stmt 0 view .LVU220
+ 525 004a 0023     		movs	r3, #0
+ 526 004c 3380     		strh	r3, [r6]	@ movhi
+ 527 004e E4E7     		b	.L33
+ 528              	.LVL52:
+ 529              	.L42:
+ 323:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_PUT_FAILED(p_mem);
+ 530              		.loc 1 323 9 is_stmt 1 view .LVU221
+ 323:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_PUT_FAILED(p_mem);
+ 531              		.loc 1 323 9 view .LVU222
+ 323:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_PUT_FAILED(p_mem);
+ 532              		.loc 1 323 9 view .LVU223
+ 533 0050 FFF7FEFF 		bl	CPU_SR_Restore
+ 534              	.LVL53:
+ 323:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_PUT_FAILED(p_mem);
+ 535              		.loc 1 323 9 discriminator 1 view .LVU224
+ 323:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_PUT_FAILED(p_mem);
+ 536              		.loc 1 323 9 discriminator 1 view .LVU225
+ 324:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OS_TRACE_MEM_PUT_EXIT(OS_ERR_MEM_FULL);
+ 537              		.loc 1 324 39 view .LVU226
+ 325:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****        *p_err = OS_ERR_MEM_FULL;
+ 538              		.loc 1 325 47 view .LVU227
+ 326:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 539              		.loc 1 326 8 view .LVU228
+ 326:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         return;
+ 540              		.loc 1 326 15 is_stmt 0 view .LVU229
+ 541 0054 45F2BA63 		movw	r3, #22202
+ 542 0058 3380     		strh	r3, [r6]	@ movhi
+ 327:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 543              		.loc 1 327 9 is_stmt 1 view .LVU230
+ 544 005a DEE7     		b	.L33
+ 545              	.L44:
+ 546              		.align	2
+ 547              	.L43:
+ 548 005c 4D454D20 		.word	541934925
+ 549              		.cfi_endproc
+ 550              	.LFE2:
+ 552              		.section	.text.OS_MemInit,"ax",%progbits
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccPfRoki.s 			page 19
+
+
+ 553              		.align	1
+ 554              		.global	OS_MemInit
+ 555              		.syntax unified
+ 556              		.thumb
+ 557              		.thumb_func
+ 559              	OS_MemInit:
+ 560              	.LVL54:
+ 561              	.LFB3:
+ 337:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 338:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 339:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** /*
+ 340:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** ***************************************************************************************************
+ 341:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                                           ADD MEMORY PARTITION TO DEBUG LIST
+ 342:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+ 343:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** * Description : This function is called by OSMemCreate() to add the memory partition to the debug t
+ 344:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+ 345:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** * Arguments   : p_mem    Is a pointer to the memory partition
+ 346:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+ 347:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** * Returns     : none
+ 348:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+ 349:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** * Note(s)    : This function is INTERNAL to uC/OS-III and your application should not call it.
+ 350:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** ***************************************************************************************************
+ 351:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** */
+ 352:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 353:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #if (OS_CFG_DBG_EN > 0u)
+ 354:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** void  OS_MemDbgListAdd (OS_MEM  *p_mem)
+ 355:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** {
+ 356:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     p_mem->DbgPrevPtr               = (OS_MEM *)0;
+ 357:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     if (OSMemDbgListPtr == (OS_MEM *)0) {
+ 358:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         p_mem->DbgNextPtr           = (OS_MEM *)0;
+ 359:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     } else {
+ 360:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         p_mem->DbgNextPtr           =  OSMemDbgListPtr;
+ 361:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****         OSMemDbgListPtr->DbgPrevPtr =  p_mem;
+ 362:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     }
+ 363:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     OSMemDbgListPtr                 =  p_mem;
+ 364:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** }
+ 365:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #endif
+ 366:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 367:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 368:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** /*
+ 369:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** ***************************************************************************************************
+ 370:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *                                           INITIALIZE MEMORY PARTITION MANAGER
+ 371:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+ 372:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** * Description : This function is called by uC/OS-III to initialize the memory partition manager.  Y
+ 373:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *               application MUST NOT call this function.
+ 374:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+ 375:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** * Arguments   : none
+ 376:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+ 377:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** * Returns     : none
+ 378:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** *
+ 379:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** * Note(s)    : This function is INTERNAL to uC/OS-III and your application should not call it.
+ 380:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** ***************************************************************************************************
+ 381:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** */
+ 382:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** 
+ 383:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** void  OS_MemInit (OS_ERR  *p_err)
+ 384:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** {
+ 562              		.loc 1 384 1 view -0
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccPfRoki.s 			page 20
+
+
+ 563              		.cfi_startproc
+ 564              		@ args = 0, pretend = 0, frame = 0
+ 565              		@ frame_needed = 0, uses_anonymous_args = 0
+ 566              		@ link register save eliminated.
+ 385:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #if (OS_CFG_DBG_EN > 0u)
+ 386:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     OSMemDbgListPtr = (OS_MEM *)0;
+ 387:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****     OSMemQty        = 0u;
+ 388:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** #endif
+ 389:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c ****    *p_err           = OS_ERR_NONE;
+ 567              		.loc 1 389 4 view .LVU232
+ 568              		.loc 1 389 21 is_stmt 0 view .LVU233
+ 569 0000 0023     		movs	r3, #0
+ 570 0002 0380     		strh	r3, [r0]	@ movhi
+ 390:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_mem.c **** }
+ 571              		.loc 1 390 1 view .LVU234
+ 572 0004 7047     		bx	lr
+ 573              		.cfi_endproc
+ 574              	.LFE3:
+ 576              		.text
+ 577              	.Letext0:
+ 578              		.file 2 "./UserSrc/uCOS_v3.08/uC-CPU/ARM-Cortex-M/ARMv7-M/GNU/cpu.h"
+ 579              		.file 3 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os_type.h"
+ 580              		.file 4 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccPfRoki.s 			page 21
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 os_mem.c
+C:\Users\HP\AppData\Local\Temp\ccPfRoki.s:20     .text.OSMemCreate:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccPfRoki.s:26     .text.OSMemCreate:00000000 OSMemCreate
+C:\Users\HP\AppData\Local\Temp\ccPfRoki.s:270    .text.OSMemCreate:000000b4 $d
+C:\Users\HP\AppData\Local\Temp\ccPfRoki.s:276    .text.OSMemGet:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccPfRoki.s:282    .text.OSMemGet:00000000 OSMemGet
+C:\Users\HP\AppData\Local\Temp\ccPfRoki.s:405    .text.OSMemGet:00000054 $d
+C:\Users\HP\AppData\Local\Temp\ccPfRoki.s:410    .text.OSMemPut:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccPfRoki.s:416    .text.OSMemPut:00000000 OSMemPut
+C:\Users\HP\AppData\Local\Temp\ccPfRoki.s:548    .text.OSMemPut:0000005c $d
+C:\Users\HP\AppData\Local\Temp\ccPfRoki.s:553    .text.OS_MemInit:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccPfRoki.s:559    .text.OS_MemInit:00000000 OS_MemInit
+
+UNDEFINED SYMBOLS
+CPU_SR_Save
+CPU_SR_Restore
+OSIntNestingCtr

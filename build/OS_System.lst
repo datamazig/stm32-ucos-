@@ -1,0 +1,319 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccDiIeK2.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"OS_System.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/uCOS_v3.08/OS_System.c"
+  19              		.section	.text.TaskStartup,"ax",%progbits
+  20              		.align	1
+  21              		.syntax unified
+  22              		.thumb
+  23              		.thumb_func
+  25              	TaskStartup:
+  26              	.LVL0:
+  27              	.LFB5:
+   1:./UserSrc/uCOS_v3.08/OS_System.c **** 
+   2:./UserSrc/uCOS_v3.08/OS_System.c **** #include "OS_System.h"
+   3:./UserSrc/uCOS_v3.08/OS_System.c **** #include "debug.h"
+   4:./UserSrc/uCOS_v3.08/OS_System.c **** 
+   5:./UserSrc/uCOS_v3.08/OS_System.c **** #define UCOS_START_TASK_STACK_SIZE  64u
+   6:./UserSrc/uCOS_v3.08/OS_System.c **** #define UCOS_START_TASK_PRIO        3u
+   7:./UserSrc/uCOS_v3.08/OS_System.c **** static  OS_TCB                      TCBTaskStartup;
+   8:./UserSrc/uCOS_v3.08/OS_System.c **** static  CPU_STK                     StkTaskStartup[UCOS_START_TASK_STACK_SIZE];
+   9:./UserSrc/uCOS_v3.08/OS_System.c **** static  void                        TaskStartup(void *p_arg);
+  10:./UserSrc/uCOS_v3.08/OS_System.c **** 
+  11:./UserSrc/uCOS_v3.08/OS_System.c **** CPU_BOOLEAN UCOSStartup(CPU_FNCT_PTR initial_func)
+  12:./UserSrc/uCOS_v3.08/OS_System.c **** {
+  13:./UserSrc/uCOS_v3.08/OS_System.c ****     OS_ERR err;
+  14:./UserSrc/uCOS_v3.08/OS_System.c ****     CPU_SR_ALLOC();
+  15:./UserSrc/uCOS_v3.08/OS_System.c **** 
+  16:./UserSrc/uCOS_v3.08/OS_System.c ****     OSInit(&err);
+  17:./UserSrc/uCOS_v3.08/OS_System.c **** 
+  18:./UserSrc/uCOS_v3.08/OS_System.c ****     CPU_CRITICAL_ENTER();
+  19:./UserSrc/uCOS_v3.08/OS_System.c ****     OSTaskCreate(&TCBTaskStartup,
+  20:./UserSrc/uCOS_v3.08/OS_System.c ****             "Main Task",
+  21:./UserSrc/uCOS_v3.08/OS_System.c ****             TaskStartup,
+  22:./UserSrc/uCOS_v3.08/OS_System.c ****             (void *)initial_func,
+  23:./UserSrc/uCOS_v3.08/OS_System.c ****             UCOS_START_TASK_PRIO,
+  24:./UserSrc/uCOS_v3.08/OS_System.c ****             &StkTaskStartup[0],
+  25:./UserSrc/uCOS_v3.08/OS_System.c ****             UCOS_START_TASK_STACK_SIZE/10,
+  26:./UserSrc/uCOS_v3.08/OS_System.c ****             UCOS_START_TASK_STACK_SIZE,
+  27:./UserSrc/uCOS_v3.08/OS_System.c ****             0,
+  28:./UserSrc/uCOS_v3.08/OS_System.c ****             0,
+  29:./UserSrc/uCOS_v3.08/OS_System.c ****             DEF_NULL,
+  30:./UserSrc/uCOS_v3.08/OS_System.c ****             (OS_OPT_TASK_STK_CHK | OS_OPT_TASK_STK_CLR),
+  31:./UserSrc/uCOS_v3.08/OS_System.c ****             &err);
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccDiIeK2.s 			page 2
+
+
+  32:./UserSrc/uCOS_v3.08/OS_System.c ****     CPU_CRITICAL_EXIT();
+  33:./UserSrc/uCOS_v3.08/OS_System.c ****     OSStart(&err);
+  34:./UserSrc/uCOS_v3.08/OS_System.c ****     return DEF_OK;
+  35:./UserSrc/uCOS_v3.08/OS_System.c **** }
+  36:./UserSrc/uCOS_v3.08/OS_System.c **** 
+  37:./UserSrc/uCOS_v3.08/OS_System.c **** static void TaskStartup(void *p_arg)
+  38:./UserSrc/uCOS_v3.08/OS_System.c **** {
+  28              		.loc 1 38 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 8
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32              		.loc 1 38 1 is_stmt 0 view .LVU1
+  33 0000 30B5     		push	{r4, r5, lr}
+  34              	.LCFI0:
+  35              		.cfi_def_cfa_offset 12
+  36              		.cfi_offset 4, -12
+  37              		.cfi_offset 5, -8
+  38              		.cfi_offset 14, -4
+  39 0002 83B0     		sub	sp, sp, #12
+  40              	.LCFI1:
+  41              		.cfi_def_cfa_offset 24
+  42 0004 0446     		mov	r4, r0
+  39:./UserSrc/uCOS_v3.08/OS_System.c ****     OS_ERR err;
+  43              		.loc 1 39 5 is_stmt 1 view .LVU2
+  40:./UserSrc/uCOS_v3.08/OS_System.c **** 
+  41:./UserSrc/uCOS_v3.08/OS_System.c ****     CPU_Init();
+  44              		.loc 1 41 5 view .LVU3
+  45 0006 FFF7FEFF 		bl	CPU_Init
+  46              	.LVL1:
+  42:./UserSrc/uCOS_v3.08/OS_System.c ****     //Mem_Init();
+  43:./UserSrc/uCOS_v3.08/OS_System.c ****     
+  44:./UserSrc/uCOS_v3.08/OS_System.c ****     #if OS_CFG_STAT_TASK_EN > 0u
+  45:./UserSrc/uCOS_v3.08/OS_System.c ****     OSStatTaskCPUUsageInit(&err);
+  46:./UserSrc/uCOS_v3.08/OS_System.c ****     #endif 
+  47:./UserSrc/uCOS_v3.08/OS_System.c ****         
+  48:./UserSrc/uCOS_v3.08/OS_System.c ****     #ifdef CPU_CFG_INT_DIS_MEAS_EN
+  49:./UserSrc/uCOS_v3.08/OS_System.c ****     CPU_IntDisMeasMaxCurReset();
+  50:./UserSrc/uCOS_v3.08/OS_System.c ****     #endif
+  51:./UserSrc/uCOS_v3.08/OS_System.c ****         
+  52:./UserSrc/uCOS_v3.08/OS_System.c ****     #if	OS_CFG_SCHED_ROUND_ROBIN_EN
+  53:./UserSrc/uCOS_v3.08/OS_System.c ****     OSSchedRoundRobinCfg(DEF_ENABLED, 1, &err);  
+  47              		.loc 1 53 5 view .LVU4
+  48 000a 0DF10605 		add	r5, sp, #6
+  49 000e 2A46     		mov	r2, r5
+  50 0010 0121     		movs	r1, #1
+  51 0012 0846     		mov	r0, r1
+  52 0014 FFF7FEFF 		bl	OSSchedRoundRobinCfg
+  53              	.LVL2:
+  54:./UserSrc/uCOS_v3.08/OS_System.c ****     #endif
+  55:./UserSrc/uCOS_v3.08/OS_System.c **** 
+  56:./UserSrc/uCOS_v3.08/OS_System.c ****     (*((CPU_FNCT_PTR)(p_arg)))(DEF_NULL);
+  54              		.loc 1 56 5 view .LVU5
+  55              		.loc 1 56 6 is_stmt 0 view .LVU6
+  56 0018 0020     		movs	r0, #0
+  57 001a A047     		blx	r4
+  58              	.LVL3:
+  57:./UserSrc/uCOS_v3.08/OS_System.c **** 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccDiIeK2.s 			page 3
+
+
+  58:./UserSrc/uCOS_v3.08/OS_System.c ****     OSTaskDel(NULL,&err);
+  59              		.loc 1 58 5 is_stmt 1 view .LVU7
+  60 001c 2946     		mov	r1, r5
+  61 001e 0020     		movs	r0, #0
+  62 0020 FFF7FEFF 		bl	OSTaskDel
+  63              	.LVL4:
+  59:./UserSrc/uCOS_v3.08/OS_System.c **** }
+  64              		.loc 1 59 1 is_stmt 0 view .LVU8
+  65 0024 03B0     		add	sp, sp, #12
+  66              	.LCFI2:
+  67              		.cfi_def_cfa_offset 12
+  68              		@ sp needed
+  69 0026 30BD     		pop	{r4, r5, pc}
+  70              		.loc 1 59 1 view .LVU9
+  71              		.cfi_endproc
+  72              	.LFE5:
+  74              		.section	.rodata.UCOSStartup.str1.4,"aMS",%progbits,1
+  75              		.align	2
+  76              	.LC0:
+  77 0000 4D61696E 		.ascii	"Main Task\000"
+  77      20546173 
+  77      6B00
+  78              		.section	.text.UCOSStartup,"ax",%progbits
+  79              		.align	1
+  80              		.global	UCOSStartup
+  81              		.syntax unified
+  82              		.thumb
+  83              		.thumb_func
+  85              	UCOSStartup:
+  86              	.LVL5:
+  87              	.LFB4:
+  12:./UserSrc/uCOS_v3.08/OS_System.c ****     OS_ERR err;
+  88              		.loc 1 12 1 is_stmt 1 view -0
+  89              		.cfi_startproc
+  90              		@ args = 0, pretend = 0, frame = 8
+  91              		@ frame_needed = 0, uses_anonymous_args = 0
+  12:./UserSrc/uCOS_v3.08/OS_System.c ****     OS_ERR err;
+  92              		.loc 1 12 1 is_stmt 0 view .LVU11
+  93 0000 70B5     		push	{r4, r5, r6, lr}
+  94              	.LCFI3:
+  95              		.cfi_def_cfa_offset 16
+  96              		.cfi_offset 4, -16
+  97              		.cfi_offset 5, -12
+  98              		.cfi_offset 6, -8
+  99              		.cfi_offset 14, -4
+ 100 0002 8CB0     		sub	sp, sp, #48
+ 101              	.LCFI4:
+ 102              		.cfi_def_cfa_offset 64
+ 103 0004 0646     		mov	r6, r0
+  13:./UserSrc/uCOS_v3.08/OS_System.c ****     CPU_SR_ALLOC();
+ 104              		.loc 1 13 5 is_stmt 1 view .LVU12
+  14:./UserSrc/uCOS_v3.08/OS_System.c **** 
+ 105              		.loc 1 14 5 view .LVU13
+ 106              	.LVL6:
+  16:./UserSrc/uCOS_v3.08/OS_System.c **** 
+ 107              		.loc 1 16 5 view .LVU14
+ 108 0006 0DF12E04 		add	r4, sp, #46
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccDiIeK2.s 			page 4
+
+
+ 109 000a 2046     		mov	r0, r4
+ 110              	.LVL7:
+  16:./UserSrc/uCOS_v3.08/OS_System.c **** 
+ 111              		.loc 1 16 5 is_stmt 0 view .LVU15
+ 112 000c FFF7FEFF 		bl	OSInit
+ 113              	.LVL8:
+  18:./UserSrc/uCOS_v3.08/OS_System.c ****     OSTaskCreate(&TCBTaskStartup,
+ 114              		.loc 1 18 5 is_stmt 1 view .LVU16
+  18:./UserSrc/uCOS_v3.08/OS_System.c ****     OSTaskCreate(&TCBTaskStartup,
+ 115              		.loc 1 18 5 view .LVU17
+  18:./UserSrc/uCOS_v3.08/OS_System.c ****     OSTaskCreate(&TCBTaskStartup,
+ 116              		.loc 1 18 5 view .LVU18
+ 117 0010 4020     		movs	r0, #64
+ 118 0012 FFF7FEFF 		bl	CPU_SR_Save
+ 119              	.LVL9:
+ 120 0016 0546     		mov	r5, r0
+ 121              	.LVL10:
+  18:./UserSrc/uCOS_v3.08/OS_System.c ****     OSTaskCreate(&TCBTaskStartup,
+ 122              		.loc 1 18 5 discriminator 1 view .LVU19
+  18:./UserSrc/uCOS_v3.08/OS_System.c ****     OSTaskCreate(&TCBTaskStartup,
+ 123              		.loc 1 18 5 discriminator 1 view .LVU20
+  19:./UserSrc/uCOS_v3.08/OS_System.c ****             "Main Task",
+ 124              		.loc 1 19 5 view .LVU21
+ 125 0018 0894     		str	r4, [sp, #32]
+ 126 001a 0322     		movs	r2, #3
+ 127 001c 0792     		str	r2, [sp, #28]
+ 128 001e 0023     		movs	r3, #0
+ 129 0020 0693     		str	r3, [sp, #24]
+ 130 0022 0593     		str	r3, [sp, #20]
+ 131 0024 0493     		str	r3, [sp, #16]
+ 132 0026 4023     		movs	r3, #64
+ 133 0028 0393     		str	r3, [sp, #12]
+ 134 002a 0623     		movs	r3, #6
+ 135 002c 0293     		str	r3, [sp, #8]
+ 136 002e 094B     		ldr	r3, .L5
+ 137 0030 0193     		str	r3, [sp, #4]
+ 138 0032 0092     		str	r2, [sp]
+ 139 0034 3346     		mov	r3, r6
+ 140 0036 084A     		ldr	r2, .L5+4
+ 141 0038 0849     		ldr	r1, .L5+8
+ 142 003a 0948     		ldr	r0, .L5+12
+ 143              	.LVL11:
+  19:./UserSrc/uCOS_v3.08/OS_System.c ****             "Main Task",
+ 144              		.loc 1 19 5 is_stmt 0 view .LVU22
+ 145 003c FFF7FEFF 		bl	OSTaskCreate
+ 146              	.LVL12:
+  32:./UserSrc/uCOS_v3.08/OS_System.c ****     OSStart(&err);
+ 147              		.loc 1 32 5 is_stmt 1 view .LVU23
+  32:./UserSrc/uCOS_v3.08/OS_System.c ****     OSStart(&err);
+ 148              		.loc 1 32 5 view .LVU24
+  32:./UserSrc/uCOS_v3.08/OS_System.c ****     OSStart(&err);
+ 149              		.loc 1 32 5 view .LVU25
+ 150 0040 2846     		mov	r0, r5
+ 151 0042 FFF7FEFF 		bl	CPU_SR_Restore
+ 152              	.LVL13:
+  32:./UserSrc/uCOS_v3.08/OS_System.c ****     OSStart(&err);
+ 153              		.loc 1 32 5 discriminator 1 view .LVU26
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccDiIeK2.s 			page 5
+
+
+  32:./UserSrc/uCOS_v3.08/OS_System.c ****     OSStart(&err);
+ 154              		.loc 1 32 5 discriminator 1 view .LVU27
+  33:./UserSrc/uCOS_v3.08/OS_System.c ****     return DEF_OK;
+ 155              		.loc 1 33 5 view .LVU28
+ 156 0046 2046     		mov	r0, r4
+ 157 0048 FFF7FEFF 		bl	OSStart
+ 158              	.LVL14:
+  34:./UserSrc/uCOS_v3.08/OS_System.c **** }
+ 159              		.loc 1 34 5 view .LVU29
+  35:./UserSrc/uCOS_v3.08/OS_System.c **** 
+ 160              		.loc 1 35 1 is_stmt 0 view .LVU30
+ 161 004c 0120     		movs	r0, #1
+ 162 004e 0CB0     		add	sp, sp, #48
+ 163              	.LCFI5:
+ 164              		.cfi_def_cfa_offset 16
+ 165              		@ sp needed
+ 166 0050 70BD     		pop	{r4, r5, r6, pc}
+ 167              	.LVL15:
+ 168              	.L6:
+  35:./UserSrc/uCOS_v3.08/OS_System.c **** 
+ 169              		.loc 1 35 1 view .LVU31
+ 170 0052 00BF     		.align	2
+ 171              	.L5:
+ 172 0054 00000000 		.word	StkTaskStartup
+ 173 0058 00000000 		.word	TaskStartup
+ 174 005c 00000000 		.word	.LC0
+ 175 0060 00000000 		.word	TCBTaskStartup
+ 176              		.cfi_endproc
+ 177              	.LFE4:
+ 179              		.section	.bss.StkTaskStartup,"aw",%nobits
+ 180              		.align	2
+ 183              	StkTaskStartup:
+ 184 0000 00000000 		.space	256
+ 184      00000000 
+ 184      00000000 
+ 184      00000000 
+ 184      00000000 
+ 185              		.section	.bss.TCBTaskStartup,"aw",%nobits
+ 186              		.align	2
+ 189              	TCBTaskStartup:
+ 190 0000 00000000 		.space	112
+ 190      00000000 
+ 190      00000000 
+ 190      00000000 
+ 190      00000000 
+ 191              		.text
+ 192              	.Letext0:
+ 193              		.file 2 "./UserSrc/uCOS_v3.08/uC-CPU/ARM-Cortex-M/ARMv7-M/GNU/cpu.h"
+ 194              		.file 3 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os_type.h"
+ 195              		.file 4 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os.h"
+ 196              		.file 5 "./UserSrc/uCOS_v3.08/uC-CPU/cpu_core.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccDiIeK2.s 			page 6
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 OS_System.c
+C:\Users\HP\AppData\Local\Temp\ccDiIeK2.s:20     .text.TaskStartup:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccDiIeK2.s:25     .text.TaskStartup:00000000 TaskStartup
+C:\Users\HP\AppData\Local\Temp\ccDiIeK2.s:75     .rodata.UCOSStartup.str1.4:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDiIeK2.s:79     .text.UCOSStartup:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccDiIeK2.s:85     .text.UCOSStartup:00000000 UCOSStartup
+C:\Users\HP\AppData\Local\Temp\ccDiIeK2.s:172    .text.UCOSStartup:00000054 $d
+C:\Users\HP\AppData\Local\Temp\ccDiIeK2.s:183    .bss.StkTaskStartup:00000000 StkTaskStartup
+C:\Users\HP\AppData\Local\Temp\ccDiIeK2.s:189    .bss.TCBTaskStartup:00000000 TCBTaskStartup
+C:\Users\HP\AppData\Local\Temp\ccDiIeK2.s:180    .bss.StkTaskStartup:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDiIeK2.s:186    .bss.TCBTaskStartup:00000000 $d
+
+UNDEFINED SYMBOLS
+CPU_Init
+OSSchedRoundRobinCfg
+OSTaskDel
+OSInit
+CPU_SR_Save
+OSTaskCreate
+CPU_SR_Restore
+OSStart

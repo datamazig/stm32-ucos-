@@ -1,0 +1,665 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"drv_uart.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/BSP/drv_uart.c"
+  19              		.section	.text.BSP_UART_Init,"ax",%progbits
+  20              		.align	1
+  21              		.global	BSP_UART_Init
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	BSP_UART_Init:
+  27              	.LFB144:
+   1:./UserSrc/BSP/drv_uart.c **** #include "bsp.h"
+   2:./UserSrc/BSP/drv_uart.c **** #include "stm32h7xx_hal_uart.h"
+   3:./UserSrc/BSP/drv_uart.c **** /*****************************************************************************
+   4:./UserSrc/BSP/drv_uart.c ****  * PRIVATE DEFINE
+   5:./UserSrc/BSP/drv_uart.c ****  * ***************************************************************************/
+   6:./UserSrc/BSP/drv_uart.c **** typedef struct
+   7:./UserSrc/BSP/drv_uart.c **** {
+   8:./UserSrc/BSP/drv_uart.c **** 	BSP_ISR_IndcateFunc_t  rxIndicate;
+   9:./UserSrc/BSP/drv_uart.c ****     uint8_t          *data_ptr;
+  10:./UserSrc/BSP/drv_uart.c **** 	const uint32_t   buf_max_size;
+  11:./UserSrc/BSP/drv_uart.c ****     uint32_t         read_index, put_index;
+  12:./UserSrc/BSP/drv_uart.c **** } UART_RxMode_t;
+  13:./UserSrc/BSP/drv_uart.c **** 
+  14:./UserSrc/BSP/drv_uart.c **** extern UART_HandleTypeDef huart1;
+  15:./UserSrc/BSP/drv_uart.c **** 
+  16:./UserSrc/BSP/drv_uart.c **** 
+  17:./UserSrc/BSP/drv_uart.c **** #define USART_RCV_BUFFER_SIZE           128
+  18:./UserSrc/BSP/drv_uart.c **** #define USART_TX_TIMEOUT                1000
+  19:./UserSrc/BSP/drv_uart.c **** 
+  20:./UserSrc/BSP/drv_uart.c **** #define HW_USART_CONSOLE_HANDLE         huart1
+  21:./UserSrc/BSP/drv_uart.c **** #define HW_USART_CONSOLE_ID             USART1
+  22:./UserSrc/BSP/drv_uart.c **** 
+  23:./UserSrc/BSP/drv_uart.c **** 
+  24:./UserSrc/BSP/drv_uart.c **** /*****************************************************************************
+  25:./UserSrc/BSP/drv_uart.c ****  * PRIVATE STATIC RESOURCE
+  26:./UserSrc/BSP/drv_uart.c ****  * ***************************************************************************/
+  27:./UserSrc/BSP/drv_uart.c **** uint8_t UART_ConsoleRcv_Buf[USART_RCV_BUFFER_SIZE];
+  28:./UserSrc/BSP/drv_uart.c **** uint8_t uartConsoleByteRcv;
+  29:./UserSrc/BSP/drv_uart.c **** UART_RxMode_t UART_ConsoleRcv = {
+  30:./UserSrc/BSP/drv_uart.c **** 	.rxIndicate = NULL,
+  31:./UserSrc/BSP/drv_uart.c **** 	.data_ptr = UART_ConsoleRcv_Buf,
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s 			page 2
+
+
+  32:./UserSrc/BSP/drv_uart.c **** 	.buf_max_size = USART_RCV_BUFFER_SIZE,
+  33:./UserSrc/BSP/drv_uart.c **** 	.read_index = 0,
+  34:./UserSrc/BSP/drv_uart.c **** 	.put_index = 0,
+  35:./UserSrc/BSP/drv_uart.c **** };
+  36:./UserSrc/BSP/drv_uart.c **** 
+  37:./UserSrc/BSP/drv_uart.c **** uint8_t UART_CommRcv_Buf[USART_RCV_BUFFER_SIZE];
+  38:./UserSrc/BSP/drv_uart.c **** uint8_t uartCommByteRcv;
+  39:./UserSrc/BSP/drv_uart.c **** UART_RxMode_t UART_CommRcv = {
+  40:./UserSrc/BSP/drv_uart.c **** 	.rxIndicate = NULL,
+  41:./UserSrc/BSP/drv_uart.c **** 	.data_ptr = UART_CommRcv_Buf,
+  42:./UserSrc/BSP/drv_uart.c **** 	.buf_max_size = USART_RCV_BUFFER_SIZE,
+  43:./UserSrc/BSP/drv_uart.c **** 	.read_index = 0,
+  44:./UserSrc/BSP/drv_uart.c **** 	.put_index = 0,
+  45:./UserSrc/BSP/drv_uart.c **** };
+  46:./UserSrc/BSP/drv_uart.c **** 
+  47:./UserSrc/BSP/drv_uart.c **** #define PING 0
+  48:./UserSrc/BSP/drv_uart.c **** #define PONG 1
+  49:./UserSrc/BSP/drv_uart.c **** typedef struct {
+  50:./UserSrc/BSP/drv_uart.c **** 	BSP_ISR_IndcateFunc_t  rxIndicate;
+  51:./UserSrc/BSP/drv_uart.c **** 	uint8_t  PingBuf[USART_RCV_BUFFER_SIZE];
+  52:./UserSrc/BSP/drv_uart.c **** 	uint32_t PingLen;
+  53:./UserSrc/BSP/drv_uart.c **** 	uint8_t  PongBuf[USART_RCV_BUFFER_SIZE];
+  54:./UserSrc/BSP/drv_uart.c **** 	uint32_t PongLen;
+  55:./UserSrc/BSP/drv_uart.c **** 	uint8_t  CurrentBuf;
+  56:./UserSrc/BSP/drv_uart.c **** } UARTPingPong_t;
+  57:./UserSrc/BSP/drv_uart.c **** 
+  58:./UserSrc/BSP/drv_uart.c **** /*****************************************************************************
+  59:./UserSrc/BSP/drv_uart.c ****  * PUBLIC API
+  60:./UserSrc/BSP/drv_uart.c ****  * ***************************************************************************/
+  61:./UserSrc/BSP/drv_uart.c **** void BSP_UART_Init(void)
+  62:./UserSrc/BSP/drv_uart.c **** {
+  28              		.loc 1 62 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32 0000 08B5     		push	{r3, lr}
+  33              	.LCFI0:
+  34              		.cfi_def_cfa_offset 8
+  35              		.cfi_offset 3, -8
+  36              		.cfi_offset 14, -4
+  63:./UserSrc/BSP/drv_uart.c **** 	HAL_UART_Receive_DMA(&HW_USART_CONSOLE_HANDLE, &uartConsoleByteRcv, 1);
+  37              		.loc 1 63 2 view .LVU1
+  38 0002 0122     		movs	r2, #1
+  39 0004 0249     		ldr	r1, .L3
+  40 0006 0348     		ldr	r0, .L3+4
+  41 0008 FFF7FEFF 		bl	HAL_UART_Receive_DMA
+  42              	.LVL0:
+  64:./UserSrc/BSP/drv_uart.c **** }
+  43              		.loc 1 64 1 is_stmt 0 view .LVU2
+  44 000c 08BD     		pop	{r3, pc}
+  45              	.L4:
+  46 000e 00BF     		.align	2
+  47              	.L3:
+  48 0010 00000000 		.word	uartConsoleByteRcv
+  49 0014 00000000 		.word	huart1
+  50              		.cfi_endproc
+  51              	.LFE144:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s 			page 3
+
+
+  53              		.section	.text.BSP_Debug_Write,"ax",%progbits
+  54              		.align	1
+  55              		.global	BSP_Debug_Write
+  56              		.syntax unified
+  57              		.thumb
+  58              		.thumb_func
+  60              	BSP_Debug_Write:
+  61              	.LVL1:
+  62              	.LFB145:
+  65:./UserSrc/BSP/drv_uart.c **** 
+  66:./UserSrc/BSP/drv_uart.c **** void BSP_Debug_Write(uint8_t *data, uint32_t size)
+  67:./UserSrc/BSP/drv_uart.c **** {
+  63              		.loc 1 67 1 is_stmt 1 view -0
+  64              		.cfi_startproc
+  65              		@ args = 0, pretend = 0, frame = 0
+  66              		@ frame_needed = 0, uses_anonymous_args = 0
+  67              		.loc 1 67 1 is_stmt 0 view .LVU4
+  68 0000 08B5     		push	{r3, lr}
+  69              	.LCFI1:
+  70              		.cfi_def_cfa_offset 8
+  71              		.cfi_offset 3, -8
+  72              		.cfi_offset 14, -4
+  68:./UserSrc/BSP/drv_uart.c **** 	HAL_UART_Transmit(&HW_USART_CONSOLE_HANDLE, data, size, USART_TX_TIMEOUT);
+  73              		.loc 1 68 2 is_stmt 1 view .LVU5
+  74 0002 4FF47A73 		mov	r3, #1000
+  75 0006 8AB2     		uxth	r2, r1
+  76 0008 0146     		mov	r1, r0
+  77              	.LVL2:
+  78              		.loc 1 68 2 is_stmt 0 view .LVU6
+  79 000a 0248     		ldr	r0, .L7
+  80              	.LVL3:
+  81              		.loc 1 68 2 view .LVU7
+  82 000c FFF7FEFF 		bl	HAL_UART_Transmit
+  83              	.LVL4:
+  69:./UserSrc/BSP/drv_uart.c **** }
+  84              		.loc 1 69 1 view .LVU8
+  85 0010 08BD     		pop	{r3, pc}
+  86              	.L8:
+  87 0012 00BF     		.align	2
+  88              	.L7:
+  89 0014 00000000 		.word	huart1
+  90              		.cfi_endproc
+  91              	.LFE145:
+  93              		.section	.text.BSP_Debug_Read,"ax",%progbits
+  94              		.align	1
+  95              		.global	BSP_Debug_Read
+  96              		.syntax unified
+  97              		.thumb
+  98              		.thumb_func
+ 100              	BSP_Debug_Read:
+ 101              	.LVL5:
+ 102              	.LFB146:
+  70:./UserSrc/BSP/drv_uart.c **** 
+  71:./UserSrc/BSP/drv_uart.c **** int BSP_Debug_Read(uint8_t *buf, uint32_t size)
+  72:./UserSrc/BSP/drv_uart.c **** {
+ 103              		.loc 1 72 1 is_stmt 1 view -0
+ 104              		.cfi_startproc
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s 			page 4
+
+
+ 105              		@ args = 0, pretend = 0, frame = 0
+ 106              		@ frame_needed = 0, uses_anonymous_args = 0
+ 107              		@ link register save eliminated.
+ 108              		.loc 1 72 1 is_stmt 0 view .LVU10
+ 109 0000 8446     		mov	ip, r0
+  73:./UserSrc/BSP/drv_uart.c **** 	uint8_t  *ptr;
+ 110              		.loc 1 73 2 is_stmt 1 view .LVU11
+  74:./UserSrc/BSP/drv_uart.c **** 	int len, read_len;
+ 111              		.loc 1 74 2 view .LVU12
+  75:./UserSrc/BSP/drv_uart.c **** 	
+  76:./UserSrc/BSP/drv_uart.c **** 	ptr = buf;
+ 112              		.loc 1 76 2 view .LVU13
+ 113              	.LVL6:
+  77:./UserSrc/BSP/drv_uart.c **** 	len = size;
+ 114              		.loc 1 77 2 view .LVU14
+  78:./UserSrc/BSP/drv_uart.c **** 	
+  79:./UserSrc/BSP/drv_uart.c **** 	while(len)
+ 115              		.loc 1 79 2 view .LVU15
+ 116              		.loc 1 79 8 view .LVU16
+ 117 0002 F1B1     		cbz	r1, .L19
+  72:./UserSrc/BSP/drv_uart.c **** 	uint8_t  *ptr;
+ 118              		.loc 1 72 1 is_stmt 0 view .LVU17
+ 119 0004 10B4     		push	{r4}
+ 120              	.LCFI2:
+ 121              		.cfi_def_cfa_offset 4
+ 122              		.cfi_offset 4, -4
+ 123 0006 08E0     		b	.L14
+ 124              	.LVL7:
+ 125              	.L11:
+  80:./UserSrc/BSP/drv_uart.c **** 	{
+  81:./UserSrc/BSP/drv_uart.c **** 		if (UART_ConsoleRcv.read_index != UART_ConsoleRcv.put_index)
+  82:./UserSrc/BSP/drv_uart.c **** 		{
+  83:./UserSrc/BSP/drv_uart.c **** 			/* read a character */
+  84:./UserSrc/BSP/drv_uart.c **** 			*ptr++ = UART_ConsoleRcv.data_ptr[UART_ConsoleRcv.read_index];
+  85:./UserSrc/BSP/drv_uart.c **** 			len--;
+  86:./UserSrc/BSP/drv_uart.c **** 
+  87:./UserSrc/BSP/drv_uart.c **** 			/* move to next position */
+  88:./UserSrc/BSP/drv_uart.c **** 			UART_ConsoleRcv.read_index ++;
+  89:./UserSrc/BSP/drv_uart.c **** 			if (UART_ConsoleRcv.read_index >= USART_RCV_BUFFER_SIZE)
+  90:./UserSrc/BSP/drv_uart.c **** 			{
+  91:./UserSrc/BSP/drv_uart.c **** 					UART_ConsoleRcv.read_index = 0;
+  92:./UserSrc/BSP/drv_uart.c **** 			}
+  93:./UserSrc/BSP/drv_uart.c **** 		}
+  94:./UserSrc/BSP/drv_uart.c **** 		else
+  95:./UserSrc/BSP/drv_uart.c **** 		{
+  96:./UserSrc/BSP/drv_uart.c **** 			*ptr = '\0';
+ 126              		.loc 1 96 4 is_stmt 1 view .LVU18
+ 127              		.loc 1 96 9 is_stmt 0 view .LVU19
+ 128 0008 0023     		movs	r3, #0
+ 129 000a 0370     		strb	r3, [r0]
+  97:./UserSrc/BSP/drv_uart.c **** 			break;
+ 130              		.loc 1 97 4 is_stmt 1 view .LVU20
+ 131              	.L13:
+  98:./UserSrc/BSP/drv_uart.c **** 		}
+  99:./UserSrc/BSP/drv_uart.c **** 	}
+ 100:./UserSrc/BSP/drv_uart.c **** 	read_len = (uint32_t)ptr - (uint32_t)buf;
+ 132              		.loc 1 100 2 view .LVU21
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s 			page 5
+
+
+ 133              	.LVL8:
+ 101:./UserSrc/BSP/drv_uart.c **** 	
+ 102:./UserSrc/BSP/drv_uart.c **** 	return read_len;
+ 134              		.loc 1 102 2 view .LVU22
+ 103:./UserSrc/BSP/drv_uart.c **** }
+ 135              		.loc 1 103 1 is_stmt 0 view .LVU23
+ 136 000c A0EB0C00 		sub	r0, r0, ip
+ 137              	.LVL9:
+ 138              		.loc 1 103 1 view .LVU24
+ 139 0010 5DF8044B 		ldr	r4, [sp], #4
+ 140              	.LCFI3:
+ 141              		.cfi_remember_state
+ 142              		.cfi_restore 4
+ 143              		.cfi_def_cfa_offset 0
+ 144 0014 7047     		bx	lr
+ 145              	.LVL10:
+ 146              	.L10:
+ 147              	.LCFI4:
+ 148              		.cfi_restore_state
+  79:./UserSrc/BSP/drv_uart.c **** 	{
+ 149              		.loc 1 79 8 is_stmt 1 view .LVU25
+ 150 0016 0029     		cmp	r1, #0
+ 151 0018 F8D0     		beq	.L13
+ 152              	.L14:
+  81:./UserSrc/BSP/drv_uart.c **** 		{
+ 153              		.loc 1 81 3 view .LVU26
+  81:./UserSrc/BSP/drv_uart.c **** 		{
+ 154              		.loc 1 81 22 is_stmt 0 view .LVU27
+ 155 001a 0B4B     		ldr	r3, .L20
+ 156 001c DC68     		ldr	r4, [r3, #12]
+  81:./UserSrc/BSP/drv_uart.c **** 		{
+ 157              		.loc 1 81 52 view .LVU28
+ 158 001e 1B69     		ldr	r3, [r3, #16]
+  81:./UserSrc/BSP/drv_uart.c **** 		{
+ 159              		.loc 1 81 6 view .LVU29
+ 160 0020 9C42     		cmp	r4, r3
+ 161 0022 F1D0     		beq	.L11
+  84:./UserSrc/BSP/drv_uart.c **** 			len--;
+ 162              		.loc 1 84 4 is_stmt 1 view .LVU30
+  84:./UserSrc/BSP/drv_uart.c **** 			len--;
+ 163              		.loc 1 84 28 is_stmt 0 view .LVU31
+ 164 0024 084A     		ldr	r2, .L20
+ 165 0026 5368     		ldr	r3, [r2, #4]
+ 166              	.LVL11:
+  84:./UserSrc/BSP/drv_uart.c **** 			len--;
+ 167              		.loc 1 84 37 view .LVU32
+ 168 0028 1B5D     		ldrb	r3, [r3, r4]	@ zero_extendqisi2
+  84:./UserSrc/BSP/drv_uart.c **** 			len--;
+ 169              		.loc 1 84 11 view .LVU33
+ 170 002a 00F8013B 		strb	r3, [r0], #1
+ 171              	.LVL12:
+  85:./UserSrc/BSP/drv_uart.c **** 
+ 172              		.loc 1 85 4 is_stmt 1 view .LVU34
+  85:./UserSrc/BSP/drv_uart.c **** 
+ 173              		.loc 1 85 7 is_stmt 0 view .LVU35
+ 174 002e 0139     		subs	r1, r1, #1
+ 175              	.LVL13:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s 			page 6
+
+
+  88:./UserSrc/BSP/drv_uart.c **** 			if (UART_ConsoleRcv.read_index >= USART_RCV_BUFFER_SIZE)
+ 176              		.loc 1 88 4 is_stmt 1 view .LVU36
+  88:./UserSrc/BSP/drv_uart.c **** 			if (UART_ConsoleRcv.read_index >= USART_RCV_BUFFER_SIZE)
+ 177              		.loc 1 88 19 is_stmt 0 view .LVU37
+ 178 0030 D368     		ldr	r3, [r2, #12]
+  88:./UserSrc/BSP/drv_uart.c **** 			if (UART_ConsoleRcv.read_index >= USART_RCV_BUFFER_SIZE)
+ 179              		.loc 1 88 31 view .LVU38
+ 180 0032 0133     		adds	r3, r3, #1
+ 181 0034 D360     		str	r3, [r2, #12]
+  89:./UserSrc/BSP/drv_uart.c **** 			{
+ 182              		.loc 1 89 4 is_stmt 1 view .LVU39
+  89:./UserSrc/BSP/drv_uart.c **** 			{
+ 183              		.loc 1 89 7 is_stmt 0 view .LVU40
+ 184 0036 7F2B     		cmp	r3, #127
+ 185 0038 EDD9     		bls	.L10
+  91:./UserSrc/BSP/drv_uart.c **** 			}
+ 186              		.loc 1 91 6 is_stmt 1 view .LVU41
+  91:./UserSrc/BSP/drv_uart.c **** 			}
+ 187              		.loc 1 91 33 is_stmt 0 view .LVU42
+ 188 003a 1346     		mov	r3, r2
+ 189 003c 0022     		movs	r2, #0
+ 190 003e DA60     		str	r2, [r3, #12]
+ 191 0040 E9E7     		b	.L10
+ 192              	.LVL14:
+ 193              	.L19:
+ 194              	.LCFI5:
+ 195              		.cfi_def_cfa_offset 0
+ 196              		.cfi_restore 4
+ 100:./UserSrc/BSP/drv_uart.c **** 	
+ 197              		.loc 1 100 2 is_stmt 1 view .LVU43
+ 102:./UserSrc/BSP/drv_uart.c **** }
+ 198              		.loc 1 102 2 view .LVU44
+ 199              		.loc 1 103 1 is_stmt 0 view .LVU45
+ 200 0042 001A     		subs	r0, r0, r0
+ 201              	.LVL15:
+ 202              		.loc 1 103 1 view .LVU46
+ 203 0044 7047     		bx	lr
+ 204              	.L21:
+ 205 0046 00BF     		.align	2
+ 206              	.L20:
+ 207 0048 00000000 		.word	UART_ConsoleRcv
+ 208              		.cfi_endproc
+ 209              	.LFE146:
+ 211              		.section	.text.BSP_Debug_Reg_RX_Indicate,"ax",%progbits
+ 212              		.align	1
+ 213              		.global	BSP_Debug_Reg_RX_Indicate
+ 214              		.syntax unified
+ 215              		.thumb
+ 216              		.thumb_func
+ 218              	BSP_Debug_Reg_RX_Indicate:
+ 219              	.LVL16:
+ 220              	.LFB147:
+ 104:./UserSrc/BSP/drv_uart.c **** 
+ 105:./UserSrc/BSP/drv_uart.c **** void BSP_Debug_Reg_RX_Indicate(BSP_ISR_IndcateFunc_t rx_indicate)
+ 106:./UserSrc/BSP/drv_uart.c **** {
+ 221              		.loc 1 106 1 is_stmt 1 view -0
+ 222              		.cfi_startproc
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s 			page 7
+
+
+ 223              		@ args = 0, pretend = 0, frame = 0
+ 224              		@ frame_needed = 0, uses_anonymous_args = 0
+ 225              		@ link register save eliminated.
+ 107:./UserSrc/BSP/drv_uart.c **** 	UART_ConsoleRcv.rxIndicate = rx_indicate;
+ 226              		.loc 1 107 2 view .LVU48
+ 227              		.loc 1 107 29 is_stmt 0 view .LVU49
+ 228 0000 014B     		ldr	r3, .L23
+ 229 0002 1860     		str	r0, [r3]
+ 108:./UserSrc/BSP/drv_uart.c **** }
+ 230              		.loc 1 108 1 view .LVU50
+ 231 0004 7047     		bx	lr
+ 232              	.L24:
+ 233 0006 00BF     		.align	2
+ 234              	.L23:
+ 235 0008 00000000 		.word	UART_ConsoleRcv
+ 236              		.cfi_endproc
+ 237              	.LFE147:
+ 239              		.section	.text.HAL_UART_RxCpltCallback,"ax",%progbits
+ 240              		.align	1
+ 241              		.global	HAL_UART_RxCpltCallback
+ 242              		.syntax unified
+ 243              		.thumb
+ 244              		.thumb_func
+ 246              	HAL_UART_RxCpltCallback:
+ 247              	.LVL17:
+ 248              	.LFB148:
+ 109:./UserSrc/BSP/drv_uart.c **** 
+ 110:./UserSrc/BSP/drv_uart.c **** /*****************************************************************************/
+ 111:./UserSrc/BSP/drv_uart.c **** 
+ 112:./UserSrc/BSP/drv_uart.c **** 
+ 113:./UserSrc/BSP/drv_uart.c **** 
+ 114:./UserSrc/BSP/drv_uart.c **** /*****************************************************************************
+ 115:./UserSrc/BSP/drv_uart.c ****  * ISR HANDLER
+ 116:./UserSrc/BSP/drv_uart.c ****  * ***************************************************************************/
+ 117:./UserSrc/BSP/drv_uart.c **** void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
+ 118:./UserSrc/BSP/drv_uart.c **** {
+ 249              		.loc 1 118 1 is_stmt 1 view -0
+ 250              		.cfi_startproc
+ 251              		@ args = 0, pretend = 0, frame = 0
+ 252              		@ frame_needed = 0, uses_anonymous_args = 0
+ 253              		.loc 1 118 1 is_stmt 0 view .LVU52
+ 254 0000 08B5     		push	{r3, lr}
+ 255              	.LCFI6:
+ 256              		.cfi_def_cfa_offset 8
+ 257              		.cfi_offset 3, -8
+ 258              		.cfi_offset 14, -4
+ 119:./UserSrc/BSP/drv_uart.c **** 	if(huart->Instance == HW_USART_CONSOLE_ID)
+ 259              		.loc 1 119 2 is_stmt 1 view .LVU53
+ 260              		.loc 1 119 10 is_stmt 0 view .LVU54
+ 261 0002 0268     		ldr	r2, [r0]
+ 262              		.loc 1 119 4 view .LVU55
+ 263 0004 164B     		ldr	r3, .L32
+ 264 0006 9A42     		cmp	r2, r3
+ 265 0008 00D0     		beq	.L30
+ 266              	.LVL18:
+ 267              	.L25:
+ 120:./UserSrc/BSP/drv_uart.c **** 	{
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s 			page 8
+
+
+ 121:./UserSrc/BSP/drv_uart.c **** 		if(UART_ConsoleRcv.rxIndicate)
+ 122:./UserSrc/BSP/drv_uart.c **** 		{
+ 123:./UserSrc/BSP/drv_uart.c **** 			UART_ConsoleRcv.data_ptr[UART_ConsoleRcv.put_index] = uartConsoleByteRcv;
+ 124:./UserSrc/BSP/drv_uart.c **** 			UART_ConsoleRcv.put_index ++;
+ 125:./UserSrc/BSP/drv_uart.c **** 			if (UART_ConsoleRcv.put_index >= UART_ConsoleRcv.buf_max_size)
+ 126:./UserSrc/BSP/drv_uart.c **** 				UART_ConsoleRcv.put_index = 0;
+ 127:./UserSrc/BSP/drv_uart.c **** 			
+ 128:./UserSrc/BSP/drv_uart.c **** 			if (UART_ConsoleRcv.put_index == UART_ConsoleRcv.read_index)
+ 129:./UserSrc/BSP/drv_uart.c **** 			{
+ 130:./UserSrc/BSP/drv_uart.c **** 				UART_ConsoleRcv.read_index ++;
+ 131:./UserSrc/BSP/drv_uart.c **** 				if (UART_ConsoleRcv.read_index >= UART_ConsoleRcv.buf_max_size)
+ 132:./UserSrc/BSP/drv_uart.c **** 				{
+ 133:./UserSrc/BSP/drv_uart.c **** 						UART_ConsoleRcv.read_index = 0;
+ 134:./UserSrc/BSP/drv_uart.c **** 				}
+ 135:./UserSrc/BSP/drv_uart.c **** 			}
+ 136:./UserSrc/BSP/drv_uart.c **** 			
+ 137:./UserSrc/BSP/drv_uart.c **** 			UART_ConsoleRcv.rxIndicate(NULL);
+ 138:./UserSrc/BSP/drv_uart.c **** 			HAL_UART_Receive_DMA(&HW_USART_CONSOLE_HANDLE, &uartConsoleByteRcv, 1);
+ 139:./UserSrc/BSP/drv_uart.c **** 		}
+ 140:./UserSrc/BSP/drv_uart.c **** 	}
+ 141:./UserSrc/BSP/drv_uart.c **** 	
+ 142:./UserSrc/BSP/drv_uart.c **** }
+ 268              		.loc 1 142 1 view .LVU56
+ 269 000a 08BD     		pop	{r3, pc}
+ 270              	.LVL19:
+ 271              	.L30:
+ 121:./UserSrc/BSP/drv_uart.c **** 		{
+ 272              		.loc 1 121 3 is_stmt 1 view .LVU57
+ 121:./UserSrc/BSP/drv_uart.c **** 		{
+ 273              		.loc 1 121 21 is_stmt 0 view .LVU58
+ 274 000c 154B     		ldr	r3, .L32+4
+ 275 000e 1B68     		ldr	r3, [r3]
+ 121:./UserSrc/BSP/drv_uart.c **** 		{
+ 276              		.loc 1 121 5 view .LVU59
+ 277 0010 002B     		cmp	r3, #0
+ 278 0012 FAD0     		beq	.L25
+ 123:./UserSrc/BSP/drv_uart.c **** 			UART_ConsoleRcv.put_index ++;
+ 279              		.loc 1 123 4 is_stmt 1 view .LVU60
+ 123:./UserSrc/BSP/drv_uart.c **** 			UART_ConsoleRcv.put_index ++;
+ 280              		.loc 1 123 19 is_stmt 0 view .LVU61
+ 281 0014 134B     		ldr	r3, .L32+4
+ 282 0016 5968     		ldr	r1, [r3, #4]
+ 123:./UserSrc/BSP/drv_uart.c **** 			UART_ConsoleRcv.put_index ++;
+ 283              		.loc 1 123 44 view .LVU62
+ 284 0018 1A69     		ldr	r2, [r3, #16]
+ 123:./UserSrc/BSP/drv_uart.c **** 			UART_ConsoleRcv.put_index ++;
+ 285              		.loc 1 123 56 view .LVU63
+ 286 001a 1348     		ldr	r0, .L32+8
+ 287              	.LVL20:
+ 123:./UserSrc/BSP/drv_uart.c **** 			UART_ConsoleRcv.put_index ++;
+ 288              		.loc 1 123 56 view .LVU64
+ 289 001c 0078     		ldrb	r0, [r0]	@ zero_extendqisi2
+ 290 001e 8854     		strb	r0, [r1, r2]
+ 124:./UserSrc/BSP/drv_uart.c **** 			if (UART_ConsoleRcv.put_index >= UART_ConsoleRcv.buf_max_size)
+ 291              		.loc 1 124 4 is_stmt 1 view .LVU65
+ 124:./UserSrc/BSP/drv_uart.c **** 			if (UART_ConsoleRcv.put_index >= UART_ConsoleRcv.buf_max_size)
+ 292              		.loc 1 124 19 is_stmt 0 view .LVU66
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s 			page 9
+
+
+ 293 0020 1A69     		ldr	r2, [r3, #16]
+ 124:./UserSrc/BSP/drv_uart.c **** 			if (UART_ConsoleRcv.put_index >= UART_ConsoleRcv.buf_max_size)
+ 294              		.loc 1 124 30 view .LVU67
+ 295 0022 0132     		adds	r2, r2, #1
+ 296 0024 1A61     		str	r2, [r3, #16]
+ 125:./UserSrc/BSP/drv_uart.c **** 				UART_ConsoleRcv.put_index = 0;
+ 297              		.loc 1 125 4 is_stmt 1 view .LVU68
+ 125:./UserSrc/BSP/drv_uart.c **** 				UART_ConsoleRcv.put_index = 0;
+ 298              		.loc 1 125 52 is_stmt 0 view .LVU69
+ 299 0026 9968     		ldr	r1, [r3, #8]
+ 125:./UserSrc/BSP/drv_uart.c **** 				UART_ConsoleRcv.put_index = 0;
+ 300              		.loc 1 125 7 view .LVU70
+ 301 0028 8A42     		cmp	r2, r1
+ 302 002a 01D3     		bcc	.L27
+ 126:./UserSrc/BSP/drv_uart.c **** 			
+ 303              		.loc 1 126 5 is_stmt 1 view .LVU71
+ 126:./UserSrc/BSP/drv_uart.c **** 			
+ 304              		.loc 1 126 31 is_stmt 0 view .LVU72
+ 305 002c 0022     		movs	r2, #0
+ 306 002e 1A61     		str	r2, [r3, #16]
+ 307              	.L27:
+ 128:./UserSrc/BSP/drv_uart.c **** 			{
+ 308              		.loc 1 128 4 is_stmt 1 view .LVU73
+ 128:./UserSrc/BSP/drv_uart.c **** 			{
+ 309              		.loc 1 128 23 is_stmt 0 view .LVU74
+ 310 0030 0C4B     		ldr	r3, .L32+4
+ 311 0032 1A69     		ldr	r2, [r3, #16]
+ 128:./UserSrc/BSP/drv_uart.c **** 			{
+ 312              		.loc 1 128 52 view .LVU75
+ 313 0034 DB68     		ldr	r3, [r3, #12]
+ 128:./UserSrc/BSP/drv_uart.c **** 			{
+ 314              		.loc 1 128 7 view .LVU76
+ 315 0036 9A42     		cmp	r2, r3
+ 316 0038 09D0     		beq	.L31
+ 317              	.L28:
+ 137:./UserSrc/BSP/drv_uart.c **** 			HAL_UART_Receive_DMA(&HW_USART_CONSOLE_HANDLE, &uartConsoleByteRcv, 1);
+ 318              		.loc 1 137 4 is_stmt 1 view .LVU77
+ 137:./UserSrc/BSP/drv_uart.c **** 			HAL_UART_Receive_DMA(&HW_USART_CONSOLE_HANDLE, &uartConsoleByteRcv, 1);
+ 319              		.loc 1 137 19 is_stmt 0 view .LVU78
+ 320 003a 0A4B     		ldr	r3, .L32+4
+ 321 003c 1B68     		ldr	r3, [r3]
+ 137:./UserSrc/BSP/drv_uart.c **** 			HAL_UART_Receive_DMA(&HW_USART_CONSOLE_HANDLE, &uartConsoleByteRcv, 1);
+ 322              		.loc 1 137 4 view .LVU79
+ 323 003e 0020     		movs	r0, #0
+ 324 0040 9847     		blx	r3
+ 325              	.LVL21:
+ 138:./UserSrc/BSP/drv_uart.c **** 		}
+ 326              		.loc 1 138 4 is_stmt 1 view .LVU80
+ 327 0042 0122     		movs	r2, #1
+ 328 0044 0849     		ldr	r1, .L32+8
+ 329 0046 0948     		ldr	r0, .L32+12
+ 330 0048 FFF7FEFF 		bl	HAL_UART_Receive_DMA
+ 331              	.LVL22:
+ 332              		.loc 1 142 1 is_stmt 0 view .LVU81
+ 333 004c DDE7     		b	.L25
+ 334              	.L31:
+ 130:./UserSrc/BSP/drv_uart.c **** 				if (UART_ConsoleRcv.read_index >= UART_ConsoleRcv.buf_max_size)
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s 			page 10
+
+
+ 335              		.loc 1 130 5 is_stmt 1 view .LVU82
+ 130:./UserSrc/BSP/drv_uart.c **** 				if (UART_ConsoleRcv.read_index >= UART_ConsoleRcv.buf_max_size)
+ 336              		.loc 1 130 32 is_stmt 0 view .LVU83
+ 337 004e 0133     		adds	r3, r3, #1
+ 338 0050 044A     		ldr	r2, .L32+4
+ 339 0052 D360     		str	r3, [r2, #12]
+ 131:./UserSrc/BSP/drv_uart.c **** 				{
+ 340              		.loc 1 131 5 is_stmt 1 view .LVU84
+ 131:./UserSrc/BSP/drv_uart.c **** 				{
+ 341              		.loc 1 131 8 is_stmt 0 view .LVU85
+ 342 0054 9942     		cmp	r1, r3
+ 343 0056 F0D8     		bhi	.L28
+ 133:./UserSrc/BSP/drv_uart.c **** 				}
+ 344              		.loc 1 133 7 is_stmt 1 view .LVU86
+ 133:./UserSrc/BSP/drv_uart.c **** 				}
+ 345              		.loc 1 133 34 is_stmt 0 view .LVU87
+ 346 0058 1346     		mov	r3, r2
+ 347 005a 0022     		movs	r2, #0
+ 348 005c DA60     		str	r2, [r3, #12]
+ 349 005e ECE7     		b	.L28
+ 350              	.L33:
+ 351              		.align	2
+ 352              	.L32:
+ 353 0060 00100140 		.word	1073811456
+ 354 0064 00000000 		.word	UART_ConsoleRcv
+ 355 0068 00000000 		.word	uartConsoleByteRcv
+ 356 006c 00000000 		.word	huart1
+ 357              		.cfi_endproc
+ 358              	.LFE148:
+ 360              		.global	UART_CommRcv
+ 361              		.section	.data.UART_CommRcv,"aw"
+ 362              		.align	2
+ 365              	UART_CommRcv:
+ 366 0000 00000000 		.word	0
+ 367 0004 00000000 		.word	UART_CommRcv_Buf
+ 368 0008 80000000 		.word	128
+ 369 000c 00000000 		.word	0
+ 370 0010 00000000 		.word	0
+ 371              		.global	uartCommByteRcv
+ 372              		.section	.bss.uartCommByteRcv,"aw",%nobits
+ 375              	uartCommByteRcv:
+ 376 0000 00       		.space	1
+ 377              		.global	UART_CommRcv_Buf
+ 378              		.section	.bss.UART_CommRcv_Buf,"aw",%nobits
+ 379              		.align	2
+ 382              	UART_CommRcv_Buf:
+ 383 0000 00000000 		.space	128
+ 383      00000000 
+ 383      00000000 
+ 383      00000000 
+ 383      00000000 
+ 384              		.global	UART_ConsoleRcv
+ 385              		.section	.data.UART_ConsoleRcv,"aw"
+ 386              		.align	2
+ 389              	UART_ConsoleRcv:
+ 390 0000 00000000 		.word	0
+ 391 0004 00000000 		.word	UART_ConsoleRcv_Buf
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s 			page 11
+
+
+ 392 0008 80000000 		.word	128
+ 393 000c 00000000 		.word	0
+ 394 0010 00000000 		.word	0
+ 395              		.global	uartConsoleByteRcv
+ 396              		.section	.bss.uartConsoleByteRcv,"aw",%nobits
+ 399              	uartConsoleByteRcv:
+ 400 0000 00       		.space	1
+ 401              		.global	UART_ConsoleRcv_Buf
+ 402              		.section	.bss.UART_ConsoleRcv_Buf,"aw",%nobits
+ 403              		.align	2
+ 406              	UART_ConsoleRcv_Buf:
+ 407 0000 00000000 		.space	128
+ 407      00000000 
+ 407      00000000 
+ 407      00000000 
+ 407      00000000 
+ 408              		.text
+ 409              	.Letext0:
+ 410              		.file 2 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/ma
+ 411              		.file 3 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/sy
+ 412              		.file 4 "Drivers/CMSIS/Device/ST/STM32H7xx/Include/stm32h723xx.h"
+ 413              		.file 5 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h"
+ 414              		.file 6 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_dma.h"
+ 415              		.file 7 "./UserSrc/BSP/bsp.h"
+ 416              		.file 8 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s 			page 12
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 drv_uart.c
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:20     .text.BSP_UART_Init:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:26     .text.BSP_UART_Init:00000000 BSP_UART_Init
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:48     .text.BSP_UART_Init:00000010 $d
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:399    .bss.uartConsoleByteRcv:00000000 uartConsoleByteRcv
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:54     .text.BSP_Debug_Write:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:60     .text.BSP_Debug_Write:00000000 BSP_Debug_Write
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:89     .text.BSP_Debug_Write:00000014 $d
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:94     .text.BSP_Debug_Read:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:100    .text.BSP_Debug_Read:00000000 BSP_Debug_Read
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:207    .text.BSP_Debug_Read:00000048 $d
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:389    .data.UART_ConsoleRcv:00000000 UART_ConsoleRcv
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:212    .text.BSP_Debug_Reg_RX_Indicate:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:218    .text.BSP_Debug_Reg_RX_Indicate:00000000 BSP_Debug_Reg_RX_Indicate
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:235    .text.BSP_Debug_Reg_RX_Indicate:00000008 $d
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:240    .text.HAL_UART_RxCpltCallback:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:246    .text.HAL_UART_RxCpltCallback:00000000 HAL_UART_RxCpltCallback
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:353    .text.HAL_UART_RxCpltCallback:00000060 $d
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:365    .data.UART_CommRcv:00000000 UART_CommRcv
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:362    .data.UART_CommRcv:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:382    .bss.UART_CommRcv_Buf:00000000 UART_CommRcv_Buf
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:375    .bss.uartCommByteRcv:00000000 uartCommByteRcv
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:376    .bss.uartCommByteRcv:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:379    .bss.UART_CommRcv_Buf:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:386    .data.UART_ConsoleRcv:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:406    .bss.UART_ConsoleRcv_Buf:00000000 UART_ConsoleRcv_Buf
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:400    .bss.uartConsoleByteRcv:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccEZJBZu.s:403    .bss.UART_ConsoleRcv_Buf:00000000 $d
+
+UNDEFINED SYMBOLS
+HAL_UART_Receive_DMA
+huart1
+HAL_UART_Transmit

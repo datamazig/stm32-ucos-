@@ -1,0 +1,2868 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"os_q.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c"
+  19              		.section	.text.OSQCreate,"ax",%progbits
+  20              		.align	1
+  21              		.global	OSQCreate
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	OSQCreate:
+  27              	.LVL0:
+  28              	.LFB0:
+   1:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** /*
+   2:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** ***************************************************************************************************
+   3:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                              uC/OS-III
+   4:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                        The Real-Time Kernel
+   5:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+   6:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                    Copyright 2009-2020 Silicon Laboratories Inc. www.silabs.com
+   7:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+   8:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                 SPDX-License-Identifier: APACHE-2.0
+   9:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+  10:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *               This software is subject to an open source license and is distributed by
+  11:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                Silicon Laboratories Inc. pursuant to the terms of the Apache License,
+  12:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                    Version 2.0 available at www.apache.org/licenses/LICENSE-2.0.
+  13:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+  14:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** ***************************************************************************************************
+  15:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** */
+  16:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+  17:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** /*
+  18:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** ***************************************************************************************************
+  19:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                       MESSAGE QUEUE MANAGEMENT
+  20:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+  21:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * File    : os_q.c
+  22:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Version : V3.08.00
+  23:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** ***************************************************************************************************
+  24:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** */
+  25:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+  26:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #define  MICRIUM_SOURCE
+  27:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #include "os.h"
+  28:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+  29:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #ifdef VSC_INCLUDE_SOURCE_FILE_NAMES
+  30:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** const  CPU_CHAR  *os_q__c = "$Id: $";
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 2
+
+
+  31:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+  32:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+  33:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+  34:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_Q_EN > 0u)
+  35:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** /*
+  36:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** ***************************************************************************************************
+  37:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                               CREATE A MESSAGE QUEUE
+  38:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+  39:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Description: This function is called by your application to create a message queue.  Message queu
+  40:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              before they can be used.
+  41:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+  42:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Arguments  : p_q         is a pointer to the message queue
+  43:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+  44:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              p_name      is a pointer to an ASCII string that will be used to name the message qu
+  45:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+  46:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              max_qty     indicates the maximum size of the message queue (must be non-zero).  Not
+  47:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                          possible to have a size higher than the maximum number of OS_MSGs availa
+  48:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+  49:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              p_err       is a pointer to a variable that will contain an error code returned by t
+  50:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+  51:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                              OS_ERR_NONE                    The call was successful
+  52:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                              OS_ERR_CREATE_ISR              Can't create from an ISR
+  53:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                              OS_ERR_ILLEGAL_CREATE_RUN_TIME If you are trying to create the Queue
+  54:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                                               OSSafetyCriticalStart()
+  55:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                              OS_ERR_OBJ_PTR_NULL            If you passed a NULL pointer for 'p_q
+  56:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                              OS_ERR_Q_SIZE                  If the size you specified is 0
+  57:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                              OS_ERR_OBJ_CREATED             If the message queue was already crea
+  58:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+  59:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Returns    : none
+  60:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+  61:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Note(s)    : none
+  62:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** ***************************************************************************************************
+  63:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** */
+  64:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+  65:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** void  OSQCreate (OS_Q        *p_q,
+  66:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                  CPU_CHAR    *p_name,
+  67:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                  OS_MSG_QTY   max_qty,
+  68:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                  OS_ERR      *p_err)
+  69:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+  70:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** {
+  29              		.loc 1 70 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		.loc 1 70 1 is_stmt 0 view .LVU1
+  34 0000 F8B5     		push	{r3, r4, r5, r6, r7, lr}
+  35              	.LCFI0:
+  36              		.cfi_def_cfa_offset 24
+  37              		.cfi_offset 3, -24
+  38              		.cfi_offset 4, -20
+  39              		.cfi_offset 5, -16
+  40              		.cfi_offset 6, -12
+  41              		.cfi_offset 7, -8
+  42              		.cfi_offset 14, -4
+  43 0002 0446     		mov	r4, r0
+  44 0004 1D46     		mov	r5, r3
+  71:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_SR_ALLOC();
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 3
+
+
+  45              		.loc 1 71 5 is_stmt 1 view .LVU2
+  46              	.LVL1:
+  72:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+  73:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+  74:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #ifdef OS_SAFETY_CRITICAL
+  75:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_err == (OS_ERR *)0) {
+  76:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_SAFETY_CRITICAL_EXCEPTION();
+  77:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+  78:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+  79:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+  80:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+  81:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #ifdef OS_SAFETY_CRITICAL_IEC61508
+  82:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (OSSafetyCriticalStartFlag == OS_TRUE) {
+  83:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_ILLEGAL_CREATE_RUN_TIME;
+  84:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+  85:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+  86:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+  87:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+  88:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_CALLED_FROM_ISR_CHK_EN > 0u)
+  89:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (OSIntNestingCtr > 0u) {                                 /* Not allowed to be called from an
+  47              		.loc 1 89 5 view .LVU3
+  48              		.loc 1 89 25 is_stmt 0 view .LVU4
+  49 0006 1848     		ldr	r0, .L11
+  50              	.LVL2:
+  51              		.loc 1 89 25 view .LVU5
+  52 0008 0078     		ldrb	r0, [r0]	@ zero_extendqisi2
+  53              		.loc 1 89 8 view .LVU6
+  54 000a 30B9     		cbnz	r0, .L8
+  55 000c 1646     		mov	r6, r2
+  90:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_CREATE_ISR;
+  91:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+  92:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+  93:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+  94:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+  95:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_ARG_CHK_EN > 0u)
+  96:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_q == (OS_Q *)0) {                                     /* Validate arguments              
+  56              		.loc 1 96 5 is_stmt 1 view .LVU7
+  57              		.loc 1 96 8 is_stmt 0 view .LVU8
+  58 000e 44B1     		cbz	r4, .L9
+  97:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_OBJ_PTR_NULL;
+  98:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+  99:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 100:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (max_qty == 0u) {                                        /* Cannot specify a zero size queue
+  59              		.loc 1 100 5 is_stmt 1 view .LVU9
+  60              		.loc 1 100 8 is_stmt 0 view .LVU10
+  61 0010 5AB9     		cbnz	r2, .L5
+ 101:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_Q_SIZE;
+  62              		.loc 1 101 8 is_stmt 1 view .LVU11
+  63              		.loc 1 101 15 is_stmt 0 view .LVU12
+  64 0012 46F29453 		movw	r3, #26004
+  65              	.LVL3:
+  66              		.loc 1 101 15 view .LVU13
+  67 0016 2B80     		strh	r3, [r5]	@ movhi
+ 102:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+  68              		.loc 1 102 9 is_stmt 1 view .LVU14
+  69 0018 02E0     		b	.L1
+  70              	.LVL4:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 4
+
+
+  71              	.L8:
+  90:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+  72              		.loc 1 90 8 view .LVU15
+  90:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+  73              		.loc 1 90 15 is_stmt 0 view .LVU16
+  74 001a 42F6E163 		movw	r3, #12001
+  75              	.LVL5:
+  90:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+  76              		.loc 1 90 15 view .LVU17
+  77 001e 2B80     		strh	r3, [r5]	@ movhi
+  91:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+  78              		.loc 1 91 9 is_stmt 1 view .LVU18
+  79              	.LVL6:
+  80              	.L1:
+ 103:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 104:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 105:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 106:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_CRITICAL_ENTER();
+ 107:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_OBJ_TYPE_REQ > 0u)
+ 108:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_q->Type == OS_OBJ_TYPE_Q) {
+ 109:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         CPU_CRITICAL_EXIT();
+ 110:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         *p_err = OS_ERR_OBJ_CREATED;
+ 111:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+ 112:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 113:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_q->Type    = OS_OBJ_TYPE_Q;                               /* Mark the data structure as a mes
+ 114:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 115:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_DBG_EN > 0u)
+ 116:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_q->NamePtr = p_name;
+ 117:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #else
+ 118:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     (void)p_name;
+ 119:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 120:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_MsgQInit(&p_q->MsgQ,                                     /* Initialize the queue            
+ 121:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 max_qty);
+ 122:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_PendListInit(&p_q->PendList);                            /* Initialize the waiting list     
+ 123:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 124:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_DBG_EN > 0u)
+ 125:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_QDbgListAdd(p_q);
+ 126:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OSQQty++;                                                   /* One more queue created          
+ 127:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 128:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_TRACE_Q_CREATE(p_q, p_name);
+ 129:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_CRITICAL_EXIT();
+ 130:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****    *p_err = OS_ERR_NONE;
+ 131:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** }
+  81              		.loc 1 131 1 is_stmt 0 view .LVU19
+  82 0020 F8BD     		pop	{r3, r4, r5, r6, r7, pc}
+  83              	.LVL7:
+  84              	.L9:
+  97:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+  85              		.loc 1 97 8 is_stmt 1 view .LVU20
+  97:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+  86              		.loc 1 97 15 is_stmt 0 view .LVU21
+  87 0022 45F6C353 		movw	r3, #24003
+  88              	.LVL8:
+  97:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+  89              		.loc 1 97 15 view .LVU22
+  90 0026 2B80     		strh	r3, [r5]	@ movhi
+  98:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 5
+
+
+  91              		.loc 1 98 9 is_stmt 1 view .LVU23
+  92 0028 FAE7     		b	.L1
+  93              	.LVL9:
+  94              	.L5:
+ 106:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_OBJ_TYPE_REQ > 0u)
+  95              		.loc 1 106 5 view .LVU24
+ 106:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_OBJ_TYPE_REQ > 0u)
+  96              		.loc 1 106 5 view .LVU25
+ 106:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_OBJ_TYPE_REQ > 0u)
+  97              		.loc 1 106 5 view .LVU26
+  98 002a 4020     		movs	r0, #64
+  99 002c FFF7FEFF 		bl	CPU_SR_Save
+ 100              	.LVL10:
+ 106:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_OBJ_TYPE_REQ > 0u)
+ 101              		.loc 1 106 5 is_stmt 0 view .LVU27
+ 102 0030 0746     		mov	r7, r0
+ 103              	.LVL11:
+ 106:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_OBJ_TYPE_REQ > 0u)
+ 104              		.loc 1 106 5 is_stmt 1 discriminator 1 view .LVU28
+ 106:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_OBJ_TYPE_REQ > 0u)
+ 105              		.loc 1 106 5 discriminator 1 view .LVU29
+ 108:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         CPU_CRITICAL_EXIT();
+ 106              		.loc 1 108 5 view .LVU30
+ 108:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         CPU_CRITICAL_EXIT();
+ 107              		.loc 1 108 12 is_stmt 0 view .LVU31
+ 108 0032 2268     		ldr	r2, [r4]
+ 108:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         CPU_CRITICAL_EXIT();
+ 109              		.loc 1 108 8 view .LVU32
+ 110 0034 0D4B     		ldr	r3, .L11+4
+ 111 0036 9A42     		cmp	r2, r3
+ 112 0038 0FD0     		beq	.L10
+ 113:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 113              		.loc 1 113 5 is_stmt 1 view .LVU33
+ 113:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 114              		.loc 1 113 18 is_stmt 0 view .LVU34
+ 115 003a 2046     		mov	r0, r4
+ 116              	.LVL12:
+ 113:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 117              		.loc 1 113 18 view .LVU35
+ 118 003c 0B4B     		ldr	r3, .L11+4
+ 119 003e 40F80C3B 		str	r3, [r0], #12
+ 118:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 120              		.loc 1 118 5 is_stmt 1 view .LVU36
+ 120:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 max_qty);
+ 121              		.loc 1 120 5 view .LVU37
+ 122 0042 3146     		mov	r1, r6
+ 123 0044 FFF7FEFF 		bl	OS_MsgQInit
+ 124              	.LVL13:
+ 122:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 125              		.loc 1 122 5 view .LVU38
+ 126 0048 201D     		adds	r0, r4, #4
+ 127 004a FFF7FEFF 		bl	OS_PendListInit
+ 128              	.LVL14:
+ 128:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_CRITICAL_EXIT();
+ 129              		.loc 1 128 35 view .LVU39
+ 129:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****    *p_err = OS_ERR_NONE;
+ 130              		.loc 1 129 5 view .LVU40
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 6
+
+
+ 129:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****    *p_err = OS_ERR_NONE;
+ 131              		.loc 1 129 5 view .LVU41
+ 129:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****    *p_err = OS_ERR_NONE;
+ 132              		.loc 1 129 5 view .LVU42
+ 133 004e 3846     		mov	r0, r7
+ 134 0050 FFF7FEFF 		bl	CPU_SR_Restore
+ 135              	.LVL15:
+ 129:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****    *p_err = OS_ERR_NONE;
+ 136              		.loc 1 129 5 discriminator 1 view .LVU43
+ 129:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****    *p_err = OS_ERR_NONE;
+ 137              		.loc 1 129 5 discriminator 1 view .LVU44
+ 130:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** }
+ 138              		.loc 1 130 4 view .LVU45
+ 130:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** }
+ 139              		.loc 1 130 11 is_stmt 0 view .LVU46
+ 140 0054 0023     		movs	r3, #0
+ 141 0056 2B80     		strh	r3, [r5]	@ movhi
+ 142 0058 E2E7     		b	.L1
+ 143              	.LVL16:
+ 144              	.L10:
+ 109:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         *p_err = OS_ERR_OBJ_CREATED;
+ 145              		.loc 1 109 9 is_stmt 1 view .LVU47
+ 109:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         *p_err = OS_ERR_OBJ_CREATED;
+ 146              		.loc 1 109 9 view .LVU48
+ 109:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         *p_err = OS_ERR_OBJ_CREATED;
+ 147              		.loc 1 109 9 view .LVU49
+ 148 005a FFF7FEFF 		bl	CPU_SR_Restore
+ 149              	.LVL17:
+ 109:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         *p_err = OS_ERR_OBJ_CREATED;
+ 150              		.loc 1 109 9 discriminator 1 view .LVU50
+ 109:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         *p_err = OS_ERR_OBJ_CREATED;
+ 151              		.loc 1 109 9 discriminator 1 view .LVU51
+ 110:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+ 152              		.loc 1 110 9 view .LVU52
+ 110:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+ 153              		.loc 1 110 16 is_stmt 0 view .LVU53
+ 154 005e 45F6C153 		movw	r3, #24001
+ 155 0062 2B80     		strh	r3, [r5]	@ movhi
+ 111:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 156              		.loc 1 111 9 is_stmt 1 view .LVU54
+ 157 0064 DCE7     		b	.L1
+ 158              	.L12:
+ 159 0066 00BF     		.align	2
+ 160              	.L11:
+ 161 0068 00000000 		.word	OSIntNestingCtr
+ 162 006c 51554555 		.word	1430607185
+ 163              		.cfi_endproc
+ 164              	.LFE0:
+ 166              		.section	.text.OSQFlush,"ax",%progbits
+ 167              		.align	1
+ 168              		.global	OSQFlush
+ 169              		.syntax unified
+ 170              		.thumb
+ 171              		.thumb_func
+ 173              	OSQFlush:
+ 174              	.LVL18:
+ 175              	.LFB2:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 7
+
+
+ 132:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 133:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 134:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** /*
+ 135:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** ***************************************************************************************************
+ 136:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                               DELETE A MESSAGE QUEUE
+ 137:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 138:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Description: This function deletes a message queue and readies all tasks pending on the queue.
+ 139:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 140:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Arguments  : p_q       is a pointer to the message queue you want to delete
+ 141:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 142:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              opt       determines delete options as follows:
+ 143:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 144:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            OS_OPT_DEL_NO_PEND          Delete the queue ONLY if no task pending
+ 145:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            OS_OPT_DEL_ALWAYS           Deletes the queue even if tasks are waitin
+ 146:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                                        In this case, all the tasks pending will b
+ 147:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 148:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              p_err     is a pointer to a variable that will contain an error code returned by thi
+ 149:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 150:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            OS_ERR_NONE                    The call was successful and the queue w
+ 151:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            OS_ERR_DEL_ISR                 If you tried to delete the queue from a
+ 152:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            OS_ERR_ILLEGAL_DEL_RUN_TIME    If you are trying to delete the message
+ 153:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                                             called OSStart()
+ 154:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            OS_ERR_OBJ_PTR_NULL            If you pass a NULL pointer for 'p_q'
+ 155:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            OS_ERR_OBJ_TYPE                If the message queue was not created
+ 156:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            OS_ERR_OPT_INVALID             An invalid option was specified
+ 157:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            OS_ERR_OS_NOT_RUNNING          If uC/OS-III is not running yet
+ 158:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            OS_ERR_TASK_WAITING            One or more tasks were waiting on the q
+ 159:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 160:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Returns    : == 0          if no tasks were waiting on the queue, or upon error.
+ 161:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              >  0          if one or more tasks waiting on the queue are now readied and informed
+ 162:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 163:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Note(s)    : 1) This function must be used with care.  Tasks that would normally expect the prese
+ 164:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                 check the return code of OSQPend().
+ 165:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 166:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              2) Because ALL tasks pending on the queue will be readied, you MUST be careful in ap
+ 167:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                 queue is used for mutual exclusion because the resource(s) will no longer be guar
+ 168:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** ***************************************************************************************************
+ 169:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** */
+ 170:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 171:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_Q_DEL_EN > 0u)
+ 172:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** OS_OBJ_QTY  OSQDel (OS_Q    *p_q,
+ 173:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                     OS_OPT   opt,
+ 174:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                     OS_ERR  *p_err)
+ 175:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** {
+ 176:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_OBJ_QTY     nbr_tasks;
+ 177:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_PEND_LIST  *p_pend_list;
+ 178:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_TCB        *p_tcb;
+ 179:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_TS         ts;
+ 180:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_SR_ALLOC();
+ 181:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 182:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 183:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #ifdef OS_SAFETY_CRITICAL
+ 184:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_err == (OS_ERR *)0) {
+ 185:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_SAFETY_CRITICAL_EXCEPTION();
+ 186:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 187:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 188:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 8
+
+
+ 189:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 190:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_TRACE_Q_DEL_ENTER(p_q, opt);
+ 191:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 192:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #ifdef OS_SAFETY_CRITICAL_IEC61508
+ 193:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (OSSafetyCriticalStartFlag == OS_TRUE) {
+ 194:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_DEL_EXIT(OS_ERR_ILLEGAL_DEL_RUN_TIME);
+ 195:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_ILLEGAL_DEL_RUN_TIME;
+ 196:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 197:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 198:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 199:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 200:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_CALLED_FROM_ISR_CHK_EN > 0u)
+ 201:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (OSIntNestingCtr > 0u) {                                 /* Can't delete a message queue fro
+ 202:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_DEL_EXIT(OS_ERR_DEL_ISR);
+ 203:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_DEL_ISR;
+ 204:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 205:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 206:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 207:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 208:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_INVALID_OS_CALLS_CHK_EN > 0u)
+ 209:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (OSRunning != OS_STATE_OS_RUNNING) {                     /* Is the kernel running?          
+ 210:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_DEL_EXIT(OS_ERR_OS_NOT_RUNNING);
+ 211:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_OS_NOT_RUNNING;
+ 212:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 213:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 214:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 215:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 216:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_ARG_CHK_EN > 0u)
+ 217:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_q == (OS_Q *)0) {                                     /* Validate 'p_q'                  
+ 218:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_DEL_EXIT(OS_ERR_OBJ_PTR_NULL);
+ 219:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err =  OS_ERR_OBJ_PTR_NULL;
+ 220:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 221:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 222:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 223:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 224:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_OBJ_TYPE_CHK_EN > 0u)
+ 225:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_q->Type != OS_OBJ_TYPE_Q) {                           /* Make sure message queue was crea
+ 226:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_DEL_EXIT(OS_ERR_OBJ_TYPE);
+ 227:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_OBJ_TYPE;
+ 228:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 229:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 230:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 231:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 232:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_CRITICAL_ENTER();
+ 233:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 234:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     nbr_tasks   = 0u;
+ 235:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     switch (opt) {
+ 236:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_OPT_DEL_NO_PEND:                                /* Delete message queue only if no 
+ 237:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              if (p_pend_list->HeadPtr == (OS_TCB *)0) {
+ 238:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_DBG_EN > 0u)
+ 239:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                  OS_QDbgListRemove(p_q);
+ 240:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                  OSQQty--;
+ 241:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 242:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                  OS_TRACE_Q_DEL(p_q);
+ 243:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                  OS_QClr(p_q);
+ 244:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                  CPU_CRITICAL_EXIT();
+ 245:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 *p_err = OS_ERR_NONE;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 9
+
+
+ 246:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              } else {
+ 247:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                  CPU_CRITICAL_EXIT();
+ 248:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 *p_err = OS_ERR_TASK_WAITING;
+ 249:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              }
+ 250:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 251:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 252:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_OPT_DEL_ALWAYS:                                 /* Always delete the message queue 
+ 253:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_TS_EN > 0u)
+ 254:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              ts = OS_TS_GET();                                  /* Get local time stamp so all task
+ 255:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #else
+ 256:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              ts = 0u;
+ 257:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 258:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              while (p_pend_list->HeadPtr != (OS_TCB *)0) {      /* Remove all tasks from the pend l
+ 259:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                  p_tcb = p_pend_list->HeadPtr;
+ 260:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                  OS_PendAbort(p_tcb,
+ 261:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                               ts,
+ 262:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                               OS_STATUS_PEND_DEL);
+ 263:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                  nbr_tasks++;
+ 264:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              }
+ 265:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_DBG_EN > 0u)
+ 266:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OS_QDbgListRemove(p_q);
+ 267:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OSQQty--;
+ 268:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 269:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OS_TRACE_Q_DEL(p_q);
+ 270:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OS_QClr(p_q);
+ 271:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              CPU_CRITICAL_EXIT();
+ 272:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OSSched();                                         /* Find highest priority task ready
+ 273:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_err = OS_ERR_NONE;
+ 274:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 275:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 276:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         default:
+ 277:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              CPU_CRITICAL_EXIT();
+ 278:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_err = OS_ERR_OPT_INVALID;
+ 279:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 280:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 281:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_TRACE_Q_DEL_EXIT(*p_err);
+ 282:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     return (nbr_tasks);
+ 283:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** }
+ 284:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 285:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 286:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 287:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** /*
+ 288:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** ***************************************************************************************************
+ 289:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                                     FLUSH QUEUE
+ 290:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 291:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Description : This function is used to flush the contents of the message queue.
+ 292:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 293:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Arguments   : p_q        is a pointer to the message queue to flush
+ 294:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 295:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *               p_err      is a pointer to a variable that will contain an error code returned by t
+ 296:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 297:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                              OS_ERR_NONE              Upon success
+ 298:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                              OS_ERR_FLUSH_ISR         If you called this function from an ISR
+ 299:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                              OS_ERR_OBJ_PTR_NULL      If you passed a NULL pointer for 'p_q'
+ 300:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                              OS_ERR_OBJ_TYPE          If you didn't create the message queue
+ 301:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                              OS_ERR_OS_NOT_RUNNING    If uC/OS-III is not running yet
+ 302:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 10
+
+
+ 303:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Returns     : == 0       if no entries were freed, or upon error.
+ 304:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *               >  0       the number of freed entries.
+ 305:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 306:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Note(s)     : 1) You should use this function with great care because, when to flush the queue, y
+ 307:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                  references to what the queue entries are pointing to and thus, you could cause '
+ 308:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                  other words, the data you are pointing to that's being referenced by the queue e
+ 309:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                  likely, need to be de-allocated (i.e. freed).
+ 310:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** ***************************************************************************************************
+ 311:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** */
+ 312:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 313:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_Q_FLUSH_EN > 0u)
+ 314:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** OS_MSG_QTY  OSQFlush (OS_Q    *p_q,
+ 315:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                       OS_ERR  *p_err)
+ 316:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** {
+ 176              		.loc 1 316 1 view -0
+ 177              		.cfi_startproc
+ 178              		@ args = 0, pretend = 0, frame = 0
+ 179              		@ frame_needed = 0, uses_anonymous_args = 0
+ 180              		.loc 1 316 1 is_stmt 0 view .LVU56
+ 181 0000 70B5     		push	{r4, r5, r6, lr}
+ 182              	.LCFI1:
+ 183              		.cfi_def_cfa_offset 16
+ 184              		.cfi_offset 4, -16
+ 185              		.cfi_offset 5, -12
+ 186              		.cfi_offset 6, -8
+ 187              		.cfi_offset 14, -4
+ 188 0002 0D46     		mov	r5, r1
+ 317:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_MSG_QTY  entries;
+ 189              		.loc 1 317 5 is_stmt 1 view .LVU57
+ 318:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_SR_ALLOC();
+ 190              		.loc 1 318 5 view .LVU58
+ 191              	.LVL19:
+ 319:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 320:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 321:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 322:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #ifdef OS_SAFETY_CRITICAL
+ 323:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_err == (OS_ERR *)0) {
+ 324:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_SAFETY_CRITICAL_EXCEPTION();
+ 325:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 326:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 327:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 328:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 329:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_CALLED_FROM_ISR_CHK_EN > 0u)
+ 330:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (OSIntNestingCtr > 0u) {                                 /* Can't flush a message queue from
+ 192              		.loc 1 330 5 view .LVU59
+ 193              		.loc 1 330 25 is_stmt 0 view .LVU60
+ 194 0004 134B     		ldr	r3, .L21
+ 195 0006 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 196              		.loc 1 330 8 view .LVU61
+ 197 0008 5BB9     		cbnz	r3, .L19
+ 198 000a 0446     		mov	r4, r0
+ 331:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_FLUSH_ISR;
+ 332:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 333:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 334:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 335:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 336:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_INVALID_OS_CALLS_CHK_EN > 0u)
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 11
+
+
+ 337:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (OSRunning != OS_STATE_OS_RUNNING) {                     /* Is the kernel running?          
+ 338:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_OS_NOT_RUNNING;
+ 339:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 340:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 341:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 342:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 343:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_ARG_CHK_EN > 0u)
+ 344:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_q == (OS_Q *)0) {                                     /* Validate arguments              
+ 199              		.loc 1 344 5 is_stmt 1 view .LVU62
+ 200              		.loc 1 344 8 is_stmt 0 view .LVU63
+ 201 000c 70B1     		cbz	r0, .L20
+ 345:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_OBJ_PTR_NULL;
+ 346:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 347:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 348:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 349:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 350:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_OBJ_TYPE_CHK_EN > 0u)
+ 351:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_q->Type != OS_OBJ_TYPE_Q) {                           /* Make sure message queue was crea
+ 202              		.loc 1 351 5 is_stmt 1 view .LVU64
+ 203              		.loc 1 351 12 is_stmt 0 view .LVU65
+ 204 000e 0268     		ldr	r2, [r0]
+ 205              		.loc 1 351 8 view .LVU66
+ 206 0010 114B     		ldr	r3, .L21+4
+ 207 0012 9A42     		cmp	r2, r3
+ 208 0014 0ED0     		beq	.L17
+ 352:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_OBJ_TYPE;
+ 209              		.loc 1 352 8 is_stmt 1 view .LVU67
+ 210              		.loc 1 352 15 is_stmt 0 view .LVU68
+ 211 0016 45F6C453 		movw	r3, #24004
+ 212 001a 0B80     		strh	r3, [r1]	@ movhi
+ 353:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 213              		.loc 1 353 9 is_stmt 1 view .LVU69
+ 214              		.loc 1 353 16 is_stmt 0 view .LVU70
+ 215 001c 0024     		movs	r4, #0
+ 216              	.LVL20:
+ 217              	.L15:
+ 354:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 355:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 356:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 357:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_CRITICAL_ENTER();
+ 358:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     entries = OS_MsgQFreeAll(&p_q->MsgQ);                       /* Return all OS_MSGs to the OS_MSG
+ 359:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_CRITICAL_EXIT();
+ 360:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****    *p_err   = OS_ERR_NONE;
+ 361:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     return (entries);
+ 362:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** }
+ 218              		.loc 1 362 1 view .LVU71
+ 219 001e 2046     		mov	r0, r4
+ 220 0020 70BD     		pop	{r4, r5, r6, pc}
+ 221              	.LVL21:
+ 222              	.L19:
+ 331:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 223              		.loc 1 331 8 is_stmt 1 view .LVU72
+ 331:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 224              		.loc 1 331 15 is_stmt 0 view .LVU73
+ 225 0022 4FF46C53 		mov	r3, #15104
+ 226 0026 0B80     		strh	r3, [r1]	@ movhi
+ 332:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 12
+
+
+ 227              		.loc 1 332 9 is_stmt 1 view .LVU74
+ 332:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 228              		.loc 1 332 16 is_stmt 0 view .LVU75
+ 229 0028 0024     		movs	r4, #0
+ 230 002a F8E7     		b	.L15
+ 231              	.L20:
+ 345:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 232              		.loc 1 345 8 is_stmt 1 view .LVU76
+ 345:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 233              		.loc 1 345 15 is_stmt 0 view .LVU77
+ 234 002c 45F6C353 		movw	r3, #24003
+ 235 0030 0B80     		strh	r3, [r1]	@ movhi
+ 346:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 236              		.loc 1 346 9 is_stmt 1 view .LVU78
+ 346:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 237              		.loc 1 346 16 is_stmt 0 view .LVU79
+ 238 0032 F4E7     		b	.L15
+ 239              	.L17:
+ 357:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     entries = OS_MsgQFreeAll(&p_q->MsgQ);                       /* Return all OS_MSGs to the OS_MSG
+ 240              		.loc 1 357 5 is_stmt 1 view .LVU80
+ 357:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     entries = OS_MsgQFreeAll(&p_q->MsgQ);                       /* Return all OS_MSGs to the OS_MSG
+ 241              		.loc 1 357 5 view .LVU81
+ 357:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     entries = OS_MsgQFreeAll(&p_q->MsgQ);                       /* Return all OS_MSGs to the OS_MSG
+ 242              		.loc 1 357 5 view .LVU82
+ 243 0034 4020     		movs	r0, #64
+ 244              	.LVL22:
+ 357:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     entries = OS_MsgQFreeAll(&p_q->MsgQ);                       /* Return all OS_MSGs to the OS_MSG
+ 245              		.loc 1 357 5 is_stmt 0 view .LVU83
+ 246 0036 FFF7FEFF 		bl	CPU_SR_Save
+ 247              	.LVL23:
+ 357:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     entries = OS_MsgQFreeAll(&p_q->MsgQ);                       /* Return all OS_MSGs to the OS_MSG
+ 248              		.loc 1 357 5 view .LVU84
+ 249 003a 0646     		mov	r6, r0
+ 250              	.LVL24:
+ 357:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     entries = OS_MsgQFreeAll(&p_q->MsgQ);                       /* Return all OS_MSGs to the OS_MSG
+ 251              		.loc 1 357 5 is_stmt 1 discriminator 1 view .LVU85
+ 357:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     entries = OS_MsgQFreeAll(&p_q->MsgQ);                       /* Return all OS_MSGs to the OS_MSG
+ 252              		.loc 1 357 5 discriminator 1 view .LVU86
+ 358:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_CRITICAL_EXIT();
+ 253              		.loc 1 358 5 view .LVU87
+ 358:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_CRITICAL_EXIT();
+ 254              		.loc 1 358 15 is_stmt 0 view .LVU88
+ 255 003c 04F10C00 		add	r0, r4, #12
+ 256              	.LVL25:
+ 358:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_CRITICAL_EXIT();
+ 257              		.loc 1 358 15 view .LVU89
+ 258 0040 FFF7FEFF 		bl	OS_MsgQFreeAll
+ 259              	.LVL26:
+ 260 0044 0446     		mov	r4, r0
+ 261              	.LVL27:
+ 359:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****    *p_err   = OS_ERR_NONE;
+ 262              		.loc 1 359 5 is_stmt 1 view .LVU90
+ 359:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****    *p_err   = OS_ERR_NONE;
+ 263              		.loc 1 359 5 view .LVU91
+ 359:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****    *p_err   = OS_ERR_NONE;
+ 264              		.loc 1 359 5 view .LVU92
+ 265 0046 3046     		mov	r0, r6
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 13
+
+
+ 266 0048 FFF7FEFF 		bl	CPU_SR_Restore
+ 267              	.LVL28:
+ 359:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****    *p_err   = OS_ERR_NONE;
+ 268              		.loc 1 359 5 discriminator 1 view .LVU93
+ 359:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****    *p_err   = OS_ERR_NONE;
+ 269              		.loc 1 359 5 discriminator 1 view .LVU94
+ 360:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     return (entries);
+ 270              		.loc 1 360 4 view .LVU95
+ 360:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     return (entries);
+ 271              		.loc 1 360 13 is_stmt 0 view .LVU96
+ 272 004c 0023     		movs	r3, #0
+ 273 004e 2B80     		strh	r3, [r5]	@ movhi
+ 361:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** }
+ 274              		.loc 1 361 5 is_stmt 1 view .LVU97
+ 361:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** }
+ 275              		.loc 1 361 12 is_stmt 0 view .LVU98
+ 276 0050 E5E7     		b	.L15
+ 277              	.L22:
+ 278 0052 00BF     		.align	2
+ 279              	.L21:
+ 280 0054 00000000 		.word	OSIntNestingCtr
+ 281 0058 51554555 		.word	1430607185
+ 282              		.cfi_endproc
+ 283              	.LFE2:
+ 285              		.section	.text.OSQPend,"ax",%progbits
+ 286              		.align	1
+ 287              		.global	OSQPend
+ 288              		.syntax unified
+ 289              		.thumb
+ 290              		.thumb_func
+ 292              	OSQPend:
+ 293              	.LVL29:
+ 294              	.LFB3:
+ 363:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 364:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 365:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 366:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** /*
+ 367:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** ***************************************************************************************************
+ 368:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                            PEND ON A QUEUE FOR A MESSAGE
+ 369:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 370:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Description: This function waits for a message to be sent to a queue.
+ 371:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 372:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Arguments  : p_q           is a pointer to the message queue
+ 373:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 374:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              timeout       is an optional timeout period (in clock ticks).  If non-zero, your tas
+ 375:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            message to arrive at the queue up to the amount of time specified by t
+ 376:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            specify 0, however, your task will wait forever at the specified queue
+ 377:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            arrives.
+ 378:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 379:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              opt           determines whether the user wants to block if the queue is empty or no
+ 380:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 381:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_OPT_PEND_BLOCKING
+ 382:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_OPT_PEND_NON_BLOCKING
+ 383:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 384:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              p_msg_size    is a pointer to a variable that will receive the size of the message
+ 385:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 386:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              p_ts          is a pointer to a variable that will receive the timestamp of when the
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 14
+
+
+ 387:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            received, pend aborted or the message queue deleted,  If you pass a NU
+ 388:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            (CPU_TS *)0) then you will not get the timestamp.  In other words, pas
+ 389:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            is valid and indicates that you don't need the timestamp.
+ 390:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 391:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              p_err         is a pointer to a variable that will contain an error code returned by
+ 392:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 393:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_ERR_NONE               The call was successful and your task re
+ 394:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_ERR_OBJ_DEL            If 'p_q' was deleted
+ 395:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_ERR_OBJ_PTR_NULL       If you pass a NULL pointer for 'p_q'
+ 396:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_ERR_OBJ_TYPE           If the message queue was not created
+ 397:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_ERR_OPT_INVALID        You specified an invalid option
+ 398:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_ERR_OS_NOT_RUNNING     If uC/OS-III is not running yet
+ 399:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_ERR_PEND_ABORT         The pend was aborted
+ 400:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_ERR_PEND_ISR           If you called this function from an ISR
+ 401:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_ERR_PEND_WOULD_BLOCK   If you specified non-blocking but the qu
+ 402:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_ERR_PTR_INVALID        If you passed a NULL pointer of 'p_msg_s
+ 403:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_ERR_SCHED_LOCKED       The scheduler is locked
+ 404:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_ERR_STATUS_INVALID     If the pend status has an invalid value
+ 405:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_ERR_TIMEOUT            A message was not received within the sp
+ 406:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                                          would lead to a suspension.
+ 407:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_ERR_TICK_DISABLED      If kernel ticks are disabled and a timeo
+ 408:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 409:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Returns    : != (void *)0  is a pointer to the message received
+ 410:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              == (void *)0  if you received a NULL pointer message or,
+ 411:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            if no message was received or,
+ 412:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            if 'p_q' is a NULL pointer or,
+ 413:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            if you didn't pass a pointer to a queue.
+ 414:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 415:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Note(s)    : This API 'MUST NOT' be called from a timer callback function.
+ 416:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** ***************************************************************************************************
+ 417:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** */
+ 418:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 419:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** void  *OSQPend (OS_Q         *p_q,
+ 420:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 OS_TICK       timeout,
+ 421:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 OS_OPT        opt,
+ 422:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 OS_MSG_SIZE  *p_msg_size,
+ 423:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 CPU_TS       *p_ts,
+ 424:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 OS_ERR       *p_err)
+ 425:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** {
+ 295              		.loc 1 425 1 is_stmt 1 view -0
+ 296              		.cfi_startproc
+ 297              		@ args = 8, pretend = 0, frame = 0
+ 298              		@ frame_needed = 0, uses_anonymous_args = 0
+ 299              		.loc 1 425 1 is_stmt 0 view .LVU100
+ 300 0000 2DE9F047 		push	{r4, r5, r6, r7, r8, r9, r10, lr}
+ 301              	.LCFI2:
+ 302              		.cfi_def_cfa_offset 32
+ 303              		.cfi_offset 4, -32
+ 304              		.cfi_offset 5, -28
+ 305              		.cfi_offset 6, -24
+ 306              		.cfi_offset 7, -20
+ 307              		.cfi_offset 8, -16
+ 308              		.cfi_offset 9, -12
+ 309              		.cfi_offset 10, -8
+ 310              		.cfi_offset 14, -4
+ 311 0004 0446     		mov	r4, r0
+ 312 0006 8846     		mov	r8, r1
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 15
+
+
+ 313 0008 1546     		mov	r5, r2
+ 314 000a 1E46     		mov	r6, r3
+ 315 000c DDF82490 		ldr	r9, [sp, #36]
+ 426:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     void  *p_void;
+ 316              		.loc 1 426 5 is_stmt 1 view .LVU101
+ 427:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_SR_ALLOC();
+ 317              		.loc 1 427 5 view .LVU102
+ 318              	.LVL30:
+ 428:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 429:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 430:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #ifdef OS_SAFETY_CRITICAL
+ 431:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_err == (OS_ERR *)0) {
+ 432:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_SAFETY_CRITICAL_EXCEPTION();
+ 433:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return ((void *)0);
+ 434:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 435:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 436:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 437:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_TRACE_Q_PEND_ENTER(p_q, timeout, opt, p_msg_size, p_ts);
+ 319              		.loc 1 437 63 view .LVU103
+ 438:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 439:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_TICK_EN == 0u)
+ 440:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (timeout != 0u) {
+ 441:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_TICK_DISABLED;
+ 442:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_FAILED(p_q);
+ 443:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_EXIT(OS_ERR_TICK_DISABLED);
+ 444:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return ((void *)0);
+ 445:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 446:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 447:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 448:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_CALLED_FROM_ISR_CHK_EN > 0u)
+ 449:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (OSIntNestingCtr > 0u) {                                 /* Not allowed to call from an ISR 
+ 320              		.loc 1 449 5 view .LVU104
+ 321              		.loc 1 449 25 is_stmt 0 view .LVU105
+ 322 0010 504B     		ldr	r3, .L50
+ 323              	.LVL31:
+ 324              		.loc 1 449 25 view .LVU106
+ 325 0012 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 326              		.loc 1 449 8 view .LVU107
+ 327 0014 13B1     		cbz	r3, .L24
+ 450:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         if ((opt & OS_OPT_PEND_NON_BLOCKING) != OS_OPT_PEND_NON_BLOCKING) {
+ 328              		.loc 1 450 9 is_stmt 1 view .LVU108
+ 329              		.loc 1 450 12 is_stmt 0 view .LVU109
+ 330 0016 12F4004F 		tst	r2, #32768
+ 331 001a 3FD0     		beq	.L42
+ 332              	.L24:
+ 451:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             OS_TRACE_Q_PEND_FAILED(p_q);
+ 452:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             OS_TRACE_Q_PEND_EXIT(OS_ERR_PEND_ISR);
+ 453:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****            *p_err = OS_ERR_PEND_ISR;
+ 454:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             return ((void *)0);
+ 455:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         }
+ 456:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 457:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 458:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 459:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_INVALID_OS_CALLS_CHK_EN > 0u)
+ 460:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (OSRunning != OS_STATE_OS_RUNNING) {                     /* Is the kernel running?          
+ 461:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_EXIT(OS_ERR_OS_NOT_RUNNING);
+ 462:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_OS_NOT_RUNNING;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 16
+
+
+ 463:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return ((void *)0);
+ 464:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 465:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 466:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 467:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_ARG_CHK_EN > 0u)
+ 468:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_q == (OS_Q *)0) {                                     /* Validate arguments              
+ 333              		.loc 1 468 5 is_stmt 1 view .LVU110
+ 334              		.loc 1 468 8 is_stmt 0 view .LVU111
+ 335 001c 002C     		cmp	r4, #0
+ 336 001e 43D0     		beq	.L43
+ 469:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_FAILED(p_q);
+ 470:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_EXIT(OS_ERR_OBJ_PTR_NULL);
+ 471:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_OBJ_PTR_NULL;
+ 472:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return ((void *)0);
+ 473:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 474:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_msg_size == (OS_MSG_SIZE *)0) {
+ 337              		.loc 1 474 5 is_stmt 1 view .LVU112
+ 338              		.loc 1 474 8 is_stmt 0 view .LVU113
+ 339 0020 002E     		cmp	r6, #0
+ 340 0022 47D0     		beq	.L44
+ 475:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_FAILED(p_q);
+ 476:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_EXIT(OS_ERR_PTR_INVALID);
+ 477:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_PTR_INVALID;
+ 478:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return ((void *)0);
+ 479:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 480:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     switch (opt) {
+ 341              		.loc 1 480 5 is_stmt 1 view .LVU114
+ 342 0024 15B1     		cbz	r5, .L28
+ 343 0026 B5F5004F 		cmp	r5, #32768
+ 344 002a 49D1     		bne	.L45
+ 345              	.L28:
+ 481:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_OPT_PEND_BLOCKING:
+ 482:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_OPT_PEND_NON_BLOCKING:
+ 483:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 346              		.loc 1 483 14 view .LVU115
+ 484:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 485:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         default:
+ 486:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OS_TRACE_Q_PEND_FAILED(p_q);
+ 487:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OS_TRACE_Q_PEND_EXIT(OS_ERR_OPT_INVALID);
+ 488:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_err = OS_ERR_OPT_INVALID;
+ 489:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              return ((void *)0);
+ 490:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 491:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 492:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 493:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_OBJ_TYPE_CHK_EN > 0u)
+ 494:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_q->Type != OS_OBJ_TYPE_Q) {                           /* Make sure message queue was crea
+ 347              		.loc 1 494 5 view .LVU116
+ 348              		.loc 1 494 12 is_stmt 0 view .LVU117
+ 349 002c 2268     		ldr	r2, [r4]
+ 350              	.LVL32:
+ 351              		.loc 1 494 8 view .LVU118
+ 352 002e 4A4B     		ldr	r3, .L50+4
+ 353 0030 9A42     		cmp	r2, r3
+ 354 0032 4BD1     		bne	.L46
+ 495:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_FAILED(p_q);
+ 496:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_EXIT(OS_ERR_OBJ_TYPE);
+ 497:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_OBJ_TYPE;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 17
+
+
+ 498:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return ((void *)0);
+ 499:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 500:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 501:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 502:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_ts != (CPU_TS *)0) {
+ 355              		.loc 1 502 5 is_stmt 1 view .LVU119
+ 356              		.loc 1 502 8 is_stmt 0 view .LVU120
+ 357 0034 089B     		ldr	r3, [sp, #32]
+ 358 0036 13B1     		cbz	r3, .L30
+ 503:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_ts = 0u;                                              /* Initialize the returned timestam
+ 359              		.loc 1 503 8 is_stmt 1 view .LVU121
+ 360              		.loc 1 503 14 is_stmt 0 view .LVU122
+ 361 0038 0023     		movs	r3, #0
+ 362 003a 089A     		ldr	r2, [sp, #32]
+ 363 003c 1360     		str	r3, [r2]
+ 364              	.L30:
+ 504:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 505:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 506:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_CRITICAL_ENTER();
+ 365              		.loc 1 506 5 is_stmt 1 view .LVU123
+ 366              		.loc 1 506 5 view .LVU124
+ 367              		.loc 1 506 5 view .LVU125
+ 368 003e 4020     		movs	r0, #64
+ 369              	.LVL33:
+ 370              		.loc 1 506 5 is_stmt 0 view .LVU126
+ 371 0040 FFF7FEFF 		bl	CPU_SR_Save
+ 372              	.LVL34:
+ 373              		.loc 1 506 5 view .LVU127
+ 374 0044 8246     		mov	r10, r0
+ 375              	.LVL35:
+ 376              		.loc 1 506 5 is_stmt 1 discriminator 1 view .LVU128
+ 377              		.loc 1 506 5 discriminator 1 view .LVU129
+ 507:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_void = OS_MsgQGet(&p_q->MsgQ,                             /* Any message waiting in the messa
+ 378              		.loc 1 507 5 view .LVU130
+ 379              		.loc 1 507 14 is_stmt 0 view .LVU131
+ 380 0046 4B46     		mov	r3, r9
+ 381 0048 089A     		ldr	r2, [sp, #32]
+ 382 004a 3146     		mov	r1, r6
+ 383 004c 04F10C00 		add	r0, r4, #12
+ 384              	.LVL36:
+ 385              		.loc 1 507 14 view .LVU132
+ 386 0050 FFF7FEFF 		bl	OS_MsgQGet
+ 387              	.LVL37:
+ 388 0054 0746     		mov	r7, r0
+ 389              	.LVL38:
+ 508:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                         p_msg_size,
+ 509:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                         p_ts,
+ 510:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                         p_err);
+ 511:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (*p_err == OS_ERR_NONE) {
+ 390              		.loc 1 511 5 is_stmt 1 view .LVU133
+ 391              		.loc 1 511 9 is_stmt 0 view .LVU134
+ 392 0056 B9F80030 		ldrh	r3, [r9]
+ 393              		.loc 1 511 8 view .LVU135
+ 394 005a 002B     		cmp	r3, #0
+ 395 005c 3CD0     		beq	.L47
+ 512:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND(p_q);
+ 513:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         CPU_CRITICAL_EXIT();
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 18
+
+
+ 514:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_EXIT(OS_ERR_NONE);
+ 515:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (p_void);                                        /* Yes, Return message received    
+ 516:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 517:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 518:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if ((opt & OS_OPT_PEND_NON_BLOCKING) != 0u) {               /* Caller wants to block if not ava
+ 396              		.loc 1 518 5 is_stmt 1 view .LVU136
+ 397              		.loc 1 518 8 is_stmt 0 view .LVU137
+ 398 005e 15F4004F 		tst	r5, #32768
+ 399 0062 3DD1     		bne	.L48
+ 519:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         CPU_CRITICAL_EXIT();
+ 520:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_FAILED(p_q);
+ 521:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_EXIT(OS_ERR_PEND_WOULD_BLOCK);
+ 522:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_PEND_WOULD_BLOCK;                        /* No                              
+ 523:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return ((void *)0);
+ 524:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     } else {
+ 525:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         if (OSSchedLockNestingCtr > 0u) {                       /* Can't pend when the scheduler is
+ 400              		.loc 1 525 9 is_stmt 1 view .LVU138
+ 401              		.loc 1 525 35 is_stmt 0 view .LVU139
+ 402 0064 3D4B     		ldr	r3, .L50+8
+ 403 0066 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 404              		.loc 1 525 12 view .LVU140
+ 405 0068 002B     		cmp	r3, #0
+ 406 006a 42D1     		bne	.L49
+ 526:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             CPU_CRITICAL_EXIT();
+ 527:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             OS_TRACE_Q_PEND_FAILED(p_q);
+ 528:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             OS_TRACE_Q_PEND_EXIT(OS_ERR_SCHED_LOCKED);
+ 529:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****            *p_err = OS_ERR_SCHED_LOCKED;
+ 530:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             return ((void *)0);
+ 531:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         }
+ 532:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 533:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 534:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_Pend((OS_PEND_OBJ *)((void *)p_q),                       /* Block task pending on Message Qu
+ 407              		.loc 1 534 5 is_stmt 1 view .LVU141
+ 408 006c 3C4D     		ldr	r5, .L50+12
+ 409              	.LVL39:
+ 410              		.loc 1 534 5 is_stmt 0 view .LVU142
+ 411 006e 4346     		mov	r3, r8
+ 412 0070 0522     		movs	r2, #5
+ 413 0072 2968     		ldr	r1, [r5]
+ 414 0074 2046     		mov	r0, r4
+ 415              	.LVL40:
+ 416              		.loc 1 534 5 view .LVU143
+ 417 0076 FFF7FEFF 		bl	OS_Pend
+ 418              	.LVL41:
+ 535:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             OSTCBCurPtr,
+ 536:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             OS_TASK_PEND_ON_Q,
+ 537:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             timeout);
+ 538:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_CRITICAL_EXIT();
+ 419              		.loc 1 538 5 is_stmt 1 view .LVU144
+ 420              		.loc 1 538 5 view .LVU145
+ 421              		.loc 1 538 5 view .LVU146
+ 422 007a 5046     		mov	r0, r10
+ 423 007c FFF7FEFF 		bl	CPU_SR_Restore
+ 424              	.LVL42:
+ 425              		.loc 1 538 5 discriminator 1 view .LVU147
+ 426              		.loc 1 538 5 discriminator 1 view .LVU148
+ 539:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_TRACE_Q_PEND_BLOCK(p_q);
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 19
+
+
+ 427              		.loc 1 539 31 view .LVU149
+ 540:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OSSched();                                                  /* Find the next highest priority t
+ 428              		.loc 1 540 5 view .LVU150
+ 429 0080 FFF7FEFF 		bl	OSSched
+ 430              	.LVL43:
+ 541:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 542:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_CRITICAL_ENTER();
+ 431              		.loc 1 542 5 view .LVU151
+ 432              		.loc 1 542 5 view .LVU152
+ 433              		.loc 1 542 5 view .LVU153
+ 434 0084 4020     		movs	r0, #64
+ 435 0086 FFF7FEFF 		bl	CPU_SR_Save
+ 436              	.LVL44:
+ 437              		.loc 1 542 5 discriminator 1 view .LVU154
+ 438              		.loc 1 542 5 discriminator 1 view .LVU155
+ 543:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     switch (OSTCBCurPtr->PendStatus) {
+ 439              		.loc 1 543 5 view .LVU156
+ 440              		.loc 1 543 24 is_stmt 0 view .LVU157
+ 441 008a 2A68     		ldr	r2, [r5]
+ 442 008c 92F82930 		ldrb	r3, [r2, #41]	@ zero_extendqisi2
+ 443              		.loc 1 543 5 view .LVU158
+ 444 0090 032B     		cmp	r3, #3
+ 445 0092 58D8     		bhi	.L34
+ 446 0094 DFE803F0 		tbb	[pc, r3]
+ 447              	.L36:
+ 448 0098 36       		.byte	(.L39-.L36)/2
+ 449 0099 42       		.byte	(.L38-.L36)/2
+ 450 009a 50       		.byte	(.L37-.L36)/2
+ 451 009b 49       		.byte	(.L35-.L36)/2
+ 452              	.LVL45:
+ 453              		.p2align 1
+ 454              	.L42:
+ 451:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             OS_TRACE_Q_PEND_EXIT(OS_ERR_PEND_ISR);
+ 455              		.loc 1 451 40 is_stmt 1 view .LVU159
+ 452:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****            *p_err = OS_ERR_PEND_ISR;
+ 456              		.loc 1 452 50 view .LVU160
+ 453:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             return ((void *)0);
+ 457              		.loc 1 453 12 view .LVU161
+ 453:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             return ((void *)0);
+ 458              		.loc 1 453 19 is_stmt 0 view .LVU162
+ 459 009c 46F2AE13 		movw	r3, #25006
+ 460 00a0 A9F80030 		strh	r3, [r9]	@ movhi
+ 454:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         }
+ 461              		.loc 1 454 13 is_stmt 1 view .LVU163
+ 454:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         }
+ 462              		.loc 1 454 20 is_stmt 0 view .LVU164
+ 463 00a4 0027     		movs	r7, #0
+ 464 00a6 36E0     		b	.L23
+ 465              	.L43:
+ 469:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_EXIT(OS_ERR_OBJ_PTR_NULL);
+ 466              		.loc 1 469 36 is_stmt 1 view .LVU165
+ 470:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_OBJ_PTR_NULL;
+ 467              		.loc 1 470 50 view .LVU166
+ 471:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return ((void *)0);
+ 468              		.loc 1 471 8 view .LVU167
+ 471:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return ((void *)0);
+ 469              		.loc 1 471 15 is_stmt 0 view .LVU168
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 20
+
+
+ 470 00a8 45F6C353 		movw	r3, #24003
+ 471 00ac A9F80030 		strh	r3, [r9]	@ movhi
+ 472:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 472              		.loc 1 472 9 is_stmt 1 view .LVU169
+ 472:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 473              		.loc 1 472 16 is_stmt 0 view .LVU170
+ 474 00b0 2746     		mov	r7, r4
+ 475 00b2 30E0     		b	.L23
+ 476              	.L44:
+ 475:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_EXIT(OS_ERR_PTR_INVALID);
+ 477              		.loc 1 475 36 is_stmt 1 view .LVU171
+ 476:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_PTR_INVALID;
+ 478              		.loc 1 476 49 view .LVU172
+ 477:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return ((void *)0);
+ 479              		.loc 1 477 8 view .LVU173
+ 477:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return ((void *)0);
+ 480              		.loc 1 477 15 is_stmt 0 view .LVU174
+ 481 00b4 46F2D523 		movw	r3, #25301
+ 482 00b8 A9F80030 		strh	r3, [r9]	@ movhi
+ 478:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 483              		.loc 1 478 9 is_stmt 1 view .LVU175
+ 478:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 484              		.loc 1 478 16 is_stmt 0 view .LVU176
+ 485 00bc 3746     		mov	r7, r6
+ 486 00be 2AE0     		b	.L23
+ 487              	.L45:
+ 486:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OS_TRACE_Q_PEND_EXIT(OS_ERR_OPT_INVALID);
+ 488              		.loc 1 486 41 is_stmt 1 view .LVU177
+ 487:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_err = OS_ERR_OPT_INVALID;
+ 489              		.loc 1 487 54 view .LVU178
+ 488:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              return ((void *)0);
+ 490              		.loc 1 488 13 view .LVU179
+ 488:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              return ((void *)0);
+ 491              		.loc 1 488 20 is_stmt 0 view .LVU180
+ 492 00c0 45F62563 		movw	r3, #24101
+ 493 00c4 A9F80030 		strh	r3, [r9]	@ movhi
+ 489:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 494              		.loc 1 489 14 is_stmt 1 view .LVU181
+ 489:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 495              		.loc 1 489 21 is_stmt 0 view .LVU182
+ 496 00c8 0027     		movs	r7, #0
+ 497 00ca 24E0     		b	.L23
+ 498              	.LVL46:
+ 499              	.L46:
+ 495:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_EXIT(OS_ERR_OBJ_TYPE);
+ 500              		.loc 1 495 36 is_stmt 1 view .LVU183
+ 496:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_OBJ_TYPE;
+ 501              		.loc 1 496 46 view .LVU184
+ 497:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return ((void *)0);
+ 502              		.loc 1 497 8 view .LVU185
+ 497:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return ((void *)0);
+ 503              		.loc 1 497 15 is_stmt 0 view .LVU186
+ 504 00cc 45F6C453 		movw	r3, #24004
+ 505 00d0 A9F80030 		strh	r3, [r9]	@ movhi
+ 498:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 506              		.loc 1 498 9 is_stmt 1 view .LVU187
+ 498:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 21
+
+
+ 507              		.loc 1 498 16 is_stmt 0 view .LVU188
+ 508 00d4 0027     		movs	r7, #0
+ 509 00d6 1EE0     		b	.L23
+ 510              	.LVL47:
+ 511              	.L47:
+ 512:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         CPU_CRITICAL_EXIT();
+ 512              		.loc 1 512 29 is_stmt 1 view .LVU189
+ 513:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_EXIT(OS_ERR_NONE);
+ 513              		.loc 1 513 9 view .LVU190
+ 513:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_EXIT(OS_ERR_NONE);
+ 514              		.loc 1 513 9 view .LVU191
+ 513:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_EXIT(OS_ERR_NONE);
+ 515              		.loc 1 513 9 view .LVU192
+ 516 00d8 5046     		mov	r0, r10
+ 517              	.LVL48:
+ 513:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_EXIT(OS_ERR_NONE);
+ 518              		.loc 1 513 9 is_stmt 0 view .LVU193
+ 519 00da FFF7FEFF 		bl	CPU_SR_Restore
+ 520              	.LVL49:
+ 513:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_EXIT(OS_ERR_NONE);
+ 521              		.loc 1 513 9 is_stmt 1 discriminator 1 view .LVU194
+ 513:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_EXIT(OS_ERR_NONE);
+ 522              		.loc 1 513 9 discriminator 1 view .LVU195
+ 514:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (p_void);                                        /* Yes, Return message received    
+ 523              		.loc 1 514 42 view .LVU196
+ 515:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 524              		.loc 1 515 9 view .LVU197
+ 515:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 525              		.loc 1 515 16 is_stmt 0 view .LVU198
+ 526 00de 1AE0     		b	.L23
+ 527              	.LVL50:
+ 528              	.L48:
+ 519:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_FAILED(p_q);
+ 529              		.loc 1 519 9 is_stmt 1 view .LVU199
+ 519:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_FAILED(p_q);
+ 530              		.loc 1 519 9 view .LVU200
+ 519:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_FAILED(p_q);
+ 531              		.loc 1 519 9 view .LVU201
+ 532 00e0 5046     		mov	r0, r10
+ 533              	.LVL51:
+ 519:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_FAILED(p_q);
+ 534              		.loc 1 519 9 is_stmt 0 view .LVU202
+ 535 00e2 FFF7FEFF 		bl	CPU_SR_Restore
+ 536              	.LVL52:
+ 519:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_FAILED(p_q);
+ 537              		.loc 1 519 9 is_stmt 1 discriminator 1 view .LVU203
+ 519:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_FAILED(p_q);
+ 538              		.loc 1 519 9 discriminator 1 view .LVU204
+ 520:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_PEND_EXIT(OS_ERR_PEND_WOULD_BLOCK);
+ 539              		.loc 1 520 36 view .LVU205
+ 521:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_PEND_WOULD_BLOCK;                        /* No                              
+ 540              		.loc 1 521 54 view .LVU206
+ 522:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return ((void *)0);
+ 541              		.loc 1 522 8 view .LVU207
+ 522:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return ((void *)0);
+ 542              		.loc 1 522 15 is_stmt 0 view .LVU208
+ 543 00e6 46F2B013 		movw	r3, #25008
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 22
+
+
+ 544 00ea A9F80030 		strh	r3, [r9]	@ movhi
+ 523:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     } else {
+ 545              		.loc 1 523 9 is_stmt 1 view .LVU209
+ 523:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     } else {
+ 546              		.loc 1 523 16 is_stmt 0 view .LVU210
+ 547 00ee 0027     		movs	r7, #0
+ 548              	.LVL53:
+ 523:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     } else {
+ 549              		.loc 1 523 16 view .LVU211
+ 550 00f0 11E0     		b	.L23
+ 551              	.LVL54:
+ 552              	.L49:
+ 526:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             OS_TRACE_Q_PEND_FAILED(p_q);
+ 553              		.loc 1 526 13 is_stmt 1 view .LVU212
+ 526:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             OS_TRACE_Q_PEND_FAILED(p_q);
+ 554              		.loc 1 526 13 view .LVU213
+ 526:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             OS_TRACE_Q_PEND_FAILED(p_q);
+ 555              		.loc 1 526 13 view .LVU214
+ 556 00f2 5046     		mov	r0, r10
+ 557              	.LVL55:
+ 526:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             OS_TRACE_Q_PEND_FAILED(p_q);
+ 558              		.loc 1 526 13 is_stmt 0 view .LVU215
+ 559 00f4 FFF7FEFF 		bl	CPU_SR_Restore
+ 560              	.LVL56:
+ 526:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             OS_TRACE_Q_PEND_FAILED(p_q);
+ 561              		.loc 1 526 13 is_stmt 1 discriminator 1 view .LVU216
+ 526:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             OS_TRACE_Q_PEND_FAILED(p_q);
+ 562              		.loc 1 526 13 discriminator 1 view .LVU217
+ 527:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             OS_TRACE_Q_PEND_EXIT(OS_ERR_SCHED_LOCKED);
+ 563              		.loc 1 527 40 view .LVU218
+ 528:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****            *p_err = OS_ERR_SCHED_LOCKED;
+ 564              		.loc 1 528 54 view .LVU219
+ 529:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             return ((void *)0);
+ 565              		.loc 1 529 12 view .LVU220
+ 529:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             return ((void *)0);
+ 566              		.loc 1 529 19 is_stmt 0 view .LVU221
+ 567 00f8 46F66353 		movw	r3, #28003
+ 568 00fc A9F80030 		strh	r3, [r9]	@ movhi
+ 530:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         }
+ 569              		.loc 1 530 13 is_stmt 1 view .LVU222
+ 530:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         }
+ 570              		.loc 1 530 20 is_stmt 0 view .LVU223
+ 571 0100 0027     		movs	r7, #0
+ 572              	.LVL57:
+ 530:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         }
+ 573              		.loc 1 530 20 view .LVU224
+ 574 0102 08E0     		b	.L23
+ 575              	.LVL58:
+ 576              	.L39:
+ 544:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_STATUS_PEND_OK:                                 /* Extract message from TCB (Put th
+ 545:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              p_void     = OSTCBCurPtr->MsgPtr;
+ 577              		.loc 1 545 14 is_stmt 1 view .LVU225
+ 578              		.loc 1 545 25 is_stmt 0 view .LVU226
+ 579 0104 D76C     		ldr	r7, [r2, #76]
+ 580              	.LVL59:
+ 546:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_msg_size = OSTCBCurPtr->MsgSize;
+ 581              		.loc 1 546 13 is_stmt 1 view .LVU227
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 23
+
+
+ 582              		.loc 1 546 38 is_stmt 0 view .LVU228
+ 583 0106 B2F85030 		ldrh	r3, [r2, #80]
+ 584              		.loc 1 546 25 view .LVU229
+ 585 010a 3380     		strh	r3, [r6]	@ movhi
+ 547:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_TS_EN > 0u)
+ 548:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              if (p_ts  != (CPU_TS *)0) {
+ 549:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 *p_ts  =  OSTCBCurPtr->TS;
+ 550:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              }
+ 551:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 552:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OS_TRACE_Q_PEND(p_q);
+ 586              		.loc 1 552 34 is_stmt 1 view .LVU230
+ 553:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_err      = OS_ERR_NONE;
+ 587              		.loc 1 553 13 view .LVU231
+ 588              		.loc 1 553 25 is_stmt 0 view .LVU232
+ 589 010c 0023     		movs	r3, #0
+ 590 010e A9F80030 		strh	r3, [r9]	@ movhi
+ 554:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 591              		.loc 1 554 14 is_stmt 1 view .LVU233
+ 592              	.LVL60:
+ 593              	.L40:
+ 555:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 556:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_STATUS_PEND_ABORT:                              /* Indicate that we aborted        
+ 557:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              p_void     = (void *)0;
+ 558:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_msg_size =         0u;
+ 559:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_TS_EN > 0u)
+ 560:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              if (p_ts  != (CPU_TS *)0) {
+ 561:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 *p_ts  =  OSTCBCurPtr->TS;
+ 562:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              }
+ 563:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 564:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OS_TRACE_Q_PEND_FAILED(p_q);
+ 565:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_err      = OS_ERR_PEND_ABORT;
+ 566:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 567:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 568:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_STATUS_PEND_TIMEOUT:                            /* Indicate that we didn't get even
+ 569:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              p_void     = (void *)0;
+ 570:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_msg_size =         0u;
+ 571:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OS_TRACE_Q_PEND_FAILED(p_q);
+ 572:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_err      = OS_ERR_TIMEOUT;
+ 573:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 574:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 575:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_STATUS_PEND_DEL:                                /* Indicate that object pended on h
+ 576:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              p_void     = (void *)0;
+ 577:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_msg_size =         0u;
+ 578:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_TS_EN > 0u)
+ 579:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              if (p_ts  != (CPU_TS *)0) {
+ 580:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 *p_ts  =  OSTCBCurPtr->TS;
+ 581:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              }
+ 582:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 583:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OS_TRACE_Q_PEND_FAILED(p_q);
+ 584:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_err      = OS_ERR_OBJ_DEL;
+ 585:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 586:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 587:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         default:
+ 588:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              p_void     = (void *)0;
+ 589:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_msg_size =         0u;
+ 590:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OS_TRACE_Q_PEND_FAILED(p_q);
+ 591:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_err      = OS_ERR_STATUS_INVALID;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 24
+
+
+ 592:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 593:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 594:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_CRITICAL_EXIT();
+ 594              		.loc 1 594 5 view .LVU234
+ 595              		.loc 1 594 5 view .LVU235
+ 596              		.loc 1 594 5 view .LVU236
+ 597 0112 FFF7FEFF 		bl	CPU_SR_Restore
+ 598              	.LVL61:
+ 599              		.loc 1 594 5 discriminator 1 view .LVU237
+ 600              		.loc 1 594 5 discriminator 1 view .LVU238
+ 595:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_TRACE_Q_PEND_EXIT(*p_err);
+ 601              		.loc 1 595 33 view .LVU239
+ 596:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     return (p_void);
+ 602              		.loc 1 596 5 view .LVU240
+ 603              	.L23:
+ 597:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** }
+ 604              		.loc 1 597 1 is_stmt 0 view .LVU241
+ 605 0116 3846     		mov	r0, r7
+ 606 0118 BDE8F087 		pop	{r4, r5, r6, r7, r8, r9, r10, pc}
+ 607              	.LVL62:
+ 608              	.L38:
+ 557:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_msg_size =         0u;
+ 609              		.loc 1 557 14 is_stmt 1 view .LVU242
+ 558:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_TS_EN > 0u)
+ 610              		.loc 1 558 13 view .LVU243
+ 558:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_TS_EN > 0u)
+ 611              		.loc 1 558 25 is_stmt 0 view .LVU244
+ 612 011c 0027     		movs	r7, #0
+ 613 011e 3780     		strh	r7, [r6]	@ movhi
+ 564:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_err      = OS_ERR_PEND_ABORT;
+ 614              		.loc 1 564 41 is_stmt 1 view .LVU245
+ 565:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 615              		.loc 1 565 13 view .LVU246
+ 565:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 616              		.loc 1 565 25 is_stmt 0 view .LVU247
+ 617 0120 46F2A913 		movw	r3, #25001
+ 618 0124 A9F80030 		strh	r3, [r9]	@ movhi
+ 566:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 619              		.loc 1 566 14 is_stmt 1 view .LVU248
+ 620 0128 F3E7     		b	.L40
+ 621              	.LVL63:
+ 622              	.L35:
+ 569:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_msg_size =         0u;
+ 623              		.loc 1 569 14 view .LVU249
+ 570:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OS_TRACE_Q_PEND_FAILED(p_q);
+ 624              		.loc 1 570 13 view .LVU250
+ 570:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OS_TRACE_Q_PEND_FAILED(p_q);
+ 625              		.loc 1 570 25 is_stmt 0 view .LVU251
+ 626 012a 0027     		movs	r7, #0
+ 627 012c 3780     		strh	r7, [r6]	@ movhi
+ 571:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_err      = OS_ERR_TIMEOUT;
+ 628              		.loc 1 571 41 is_stmt 1 view .LVU252
+ 572:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 629              		.loc 1 572 13 view .LVU253
+ 572:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 630              		.loc 1 572 25 is_stmt 0 view .LVU254
+ 631 012e 47F2D923 		movw	r3, #29401
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 25
+
+
+ 632 0132 A9F80030 		strh	r3, [r9]	@ movhi
+ 573:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 633              		.loc 1 573 14 is_stmt 1 view .LVU255
+ 634 0136 ECE7     		b	.L40
+ 635              	.LVL64:
+ 636              	.L37:
+ 576:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_msg_size =         0u;
+ 637              		.loc 1 576 14 view .LVU256
+ 577:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_TS_EN > 0u)
+ 638              		.loc 1 577 13 view .LVU257
+ 577:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_TS_EN > 0u)
+ 639              		.loc 1 577 25 is_stmt 0 view .LVU258
+ 640 0138 0027     		movs	r7, #0
+ 641 013a 3780     		strh	r7, [r6]	@ movhi
+ 583:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_err      = OS_ERR_OBJ_DEL;
+ 642              		.loc 1 583 41 is_stmt 1 view .LVU259
+ 584:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 643              		.loc 1 584 13 view .LVU260
+ 584:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 644              		.loc 1 584 25 is_stmt 0 view .LVU261
+ 645 013c 45F6C253 		movw	r3, #24002
+ 646 0140 A9F80030 		strh	r3, [r9]	@ movhi
+ 585:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 647              		.loc 1 585 14 is_stmt 1 view .LVU262
+ 648 0144 E5E7     		b	.L40
+ 649              	.LVL65:
+ 650              	.L34:
+ 588:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_msg_size =         0u;
+ 651              		.loc 1 588 14 view .LVU263
+ 589:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OS_TRACE_Q_PEND_FAILED(p_q);
+ 652              		.loc 1 589 13 view .LVU264
+ 589:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OS_TRACE_Q_PEND_FAILED(p_q);
+ 653              		.loc 1 589 25 is_stmt 0 view .LVU265
+ 654 0146 0027     		movs	r7, #0
+ 655 0148 3780     		strh	r7, [r6]	@ movhi
+ 590:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_err      = OS_ERR_STATUS_INVALID;
+ 656              		.loc 1 590 41 is_stmt 1 view .LVU266
+ 591:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 657              		.loc 1 591 13 view .LVU267
+ 591:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 658              		.loc 1 591 25 is_stmt 0 view .LVU268
+ 659 014a 46F62E63 		movw	r3, #28206
+ 660 014e A9F80030 		strh	r3, [r9]	@ movhi
+ 592:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 661              		.loc 1 592 14 is_stmt 1 view .LVU269
+ 662 0152 DEE7     		b	.L40
+ 663              	.L51:
+ 664              		.align	2
+ 665              	.L50:
+ 666 0154 00000000 		.word	OSIntNestingCtr
+ 667 0158 51554555 		.word	1430607185
+ 668 015c 00000000 		.word	OSSchedLockNestingCtr
+ 669 0160 00000000 		.word	OSTCBCurPtr
+ 670              		.cfi_endproc
+ 671              	.LFE3:
+ 673              		.section	.text.OSQPendAbort,"ax",%progbits
+ 674              		.align	1
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 26
+
+
+ 675              		.global	OSQPendAbort
+ 676              		.syntax unified
+ 677              		.thumb
+ 678              		.thumb_func
+ 680              	OSQPendAbort:
+ 681              	.LVL66:
+ 682              	.LFB4:
+ 598:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 599:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 600:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** /*
+ 601:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** ***************************************************************************************************
+ 602:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                             ABORT WAITING ON A MESSAGE QUEUE
+ 603:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 604:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Description: This function aborts & readies any tasks currently waiting on a queue.  This functio
+ 605:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              fault-abort the wait on the queue, rather than to normally signal the queue via OSQP
+ 606:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 607:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Arguments  : p_q       is a pointer to the message queue
+ 608:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 609:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              opt       determines the type of ABORT performed:
+ 610:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 611:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            OS_OPT_PEND_ABORT_1          ABORT wait for a single task (HPT) waitin
+ 612:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            OS_OPT_PEND_ABORT_ALL        ABORT wait for ALL tasks that are  waitin
+ 613:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            OS_OPT_POST_NO_SCHED         Do not call the scheduler
+ 614:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 615:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              p_err     is a pointer to a variable that will contain an error code returned by thi
+ 616:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 617:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            OS_ERR_NONE                  At least one task waiting on the queue wa
+ 618:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                                         informed of the aborted wait; check retur
+ 619:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                                         number of tasks whose wait on the queue w
+ 620:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            OS_ERR_OBJ_PTR_NULL          If you pass a NULL pointer for 'p_q'
+ 621:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            OS_ERR_OBJ_TYPE              If the message queue was not created
+ 622:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            OS_ERR_OPT_INVALID           You specified an invalid option
+ 623:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            OS_ERR_OS_NOT_RUNNING        If uC/OS-III is not running yet
+ 624:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            OS_ERR_PEND_ABORT_ISR        If this function was called from an ISR
+ 625:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            OS_ERR_PEND_ABORT_NONE       No task were pending
+ 626:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 627:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Returns    : == 0      if no tasks were waiting on the queue, or upon error.
+ 628:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              >  0      if one or more tasks waiting on the queue are now readied and informed.
+ 629:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 630:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Note(s)    : none
+ 631:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** ***************************************************************************************************
+ 632:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** */
+ 633:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 634:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_Q_PEND_ABORT_EN > 0u)
+ 635:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** OS_OBJ_QTY  OSQPendAbort (OS_Q    *p_q,
+ 636:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                           OS_OPT   opt,
+ 637:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                           OS_ERR  *p_err)
+ 638:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** {
+ 683              		.loc 1 638 1 view -0
+ 684              		.cfi_startproc
+ 685              		@ args = 0, pretend = 0, frame = 0
+ 686              		@ frame_needed = 0, uses_anonymous_args = 0
+ 687              		.loc 1 638 1 is_stmt 0 view .LVU271
+ 688 0000 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+ 689              	.LCFI3:
+ 690              		.cfi_def_cfa_offset 24
+ 691              		.cfi_offset 4, -24
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 27
+
+
+ 692              		.cfi_offset 5, -20
+ 693              		.cfi_offset 6, -16
+ 694              		.cfi_offset 7, -12
+ 695              		.cfi_offset 8, -8
+ 696              		.cfi_offset 14, -4
+ 697 0004 1746     		mov	r7, r2
+ 639:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_PEND_LIST  *p_pend_list;
+ 698              		.loc 1 639 5 is_stmt 1 view .LVU272
+ 640:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_TCB        *p_tcb;
+ 699              		.loc 1 640 5 view .LVU273
+ 641:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_TS         ts;
+ 700              		.loc 1 641 5 view .LVU274
+ 642:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_OBJ_QTY     nbr_tasks;
+ 701              		.loc 1 642 5 view .LVU275
+ 643:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_SR_ALLOC();
+ 702              		.loc 1 643 5 view .LVU276
+ 703              	.LVL67:
+ 644:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 645:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 646:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #ifdef OS_SAFETY_CRITICAL
+ 647:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_err == (OS_ERR *)0) {
+ 648:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_SAFETY_CRITICAL_EXCEPTION();
+ 649:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 650:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 651:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 652:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 653:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_CALLED_FROM_ISR_CHK_EN > 0u)
+ 654:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (OSIntNestingCtr > 0u) {                                 /* Not allowed to Pend Abort from a
+ 704              		.loc 1 654 5 view .LVU277
+ 705              		.loc 1 654 25 is_stmt 0 view .LVU278
+ 706 0006 284B     		ldr	r3, .L70
+ 707 0008 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 708              		.loc 1 654 8 view .LVU279
+ 709 000a 7BB9     		cbnz	r3, .L66
+ 710 000c 0646     		mov	r6, r0
+ 711 000e 0C46     		mov	r4, r1
+ 655:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err =  OS_ERR_PEND_ABORT_ISR;
+ 656:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 657:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 658:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 659:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 660:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_INVALID_OS_CALLS_CHK_EN > 0u)
+ 661:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (OSRunning != OS_STATE_OS_RUNNING) {                     /* Is the kernel running?          
+ 662:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_OS_NOT_RUNNING;
+ 663:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 664:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 665:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 666:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 667:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_ARG_CHK_EN > 0u)
+ 668:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_q == (OS_Q *)0) {                                     /* Validate 'p_q'                  
+ 712              		.loc 1 668 5 is_stmt 1 view .LVU280
+ 713              		.loc 1 668 8 is_stmt 0 view .LVU281
+ 714 0010 98B1     		cbz	r0, .L67
+ 669:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err =  OS_ERR_OBJ_PTR_NULL;
+ 670:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 671:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 672:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     switch (opt) {                                              /* Validate 'opt'                  
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 28
+
+
+ 715              		.loc 1 672 5 is_stmt 1 view .LVU282
+ 716 0012 B1F5004F 		cmp	r1, #32768
+ 717 0016 18D0     		beq	.L56
+ 718 0018 14D8     		bhi	.L57
+ 719 001a B1B1     		cbz	r1, .L56
+ 720 001c B1F5807F 		cmp	r1, #256
+ 721 0020 13D0     		beq	.L56
+ 722              	.L58:
+ 673:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_OPT_PEND_ABORT_1:
+ 674:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_OPT_PEND_ABORT_ALL:
+ 675:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_OPT_PEND_ABORT_1   | OS_OPT_POST_NO_SCHED:
+ 676:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_OPT_PEND_ABORT_ALL | OS_OPT_POST_NO_SCHED:
+ 677:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 678:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 679:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         default:
+ 680:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_err =  OS_ERR_OPT_INVALID;
+ 723              		.loc 1 680 13 view .LVU283
+ 724              		.loc 1 680 20 is_stmt 0 view .LVU284
+ 725 0022 45F62563 		movw	r3, #24101
+ 726 0026 3B80     		strh	r3, [r7]	@ movhi
+ 681:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              return (0u);
+ 727              		.loc 1 681 14 is_stmt 1 view .LVU285
+ 728              		.loc 1 681 21 is_stmt 0 view .LVU286
+ 729 0028 0025     		movs	r5, #0
+ 730 002a 03E0     		b	.L54
+ 731              	.L66:
+ 655:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 732              		.loc 1 655 8 is_stmt 1 view .LVU287
+ 655:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 733              		.loc 1 655 15 is_stmt 0 view .LVU288
+ 734 002c 46F2AA13 		movw	r3, #25002
+ 735 0030 1380     		strh	r3, [r2]	@ movhi
+ 656:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 736              		.loc 1 656 9 is_stmt 1 view .LVU289
+ 656:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 737              		.loc 1 656 16 is_stmt 0 view .LVU290
+ 738 0032 0025     		movs	r5, #0
+ 739              	.LVL68:
+ 740              	.L54:
+ 682:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 683:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 684:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 685:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_OBJ_TYPE_CHK_EN > 0u)
+ 686:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_q->Type != OS_OBJ_TYPE_Q) {                           /* Make sure queue was created     
+ 687:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err =  OS_ERR_OBJ_TYPE;
+ 688:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 689:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 690:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 691:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 692:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_CRITICAL_ENTER();
+ 693:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 694:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_pend_list->HeadPtr == (OS_TCB *)0) {                  /* Any task waiting on queue?      
+ 695:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         CPU_CRITICAL_EXIT();                                    /* No                              
+ 696:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err =  OS_ERR_PEND_ABORT_NONE;
+ 697:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 698:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 699:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 29
+
+
+ 700:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     nbr_tasks = 0u;
+ 701:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_TS_EN > 0u)
+ 702:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     ts        = OS_TS_GET();                                    /* Get local time stamp so all task
+ 703:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #else
+ 704:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     ts        = 0u;
+ 705:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 706:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     while (p_pend_list->HeadPtr != (OS_TCB *)0) {
+ 707:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         p_tcb = p_pend_list->HeadPtr;
+ 708:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_PendAbort(p_tcb,
+ 709:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                      ts,
+ 710:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                      OS_STATUS_PEND_ABORT);
+ 711:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         nbr_tasks++;
+ 712:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         if (opt != OS_OPT_PEND_ABORT_ALL) {                     /* Pend abort all tasks waiting?   
+ 713:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             break;                                              /* No                              
+ 714:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         }
+ 715:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 716:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_CRITICAL_EXIT();
+ 717:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 718:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if ((opt & OS_OPT_POST_NO_SCHED) == 0u) {
+ 719:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OSSched();                                              /* Run the scheduler               
+ 720:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 721:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 722:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****    *p_err = OS_ERR_NONE;
+ 723:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     return (nbr_tasks);
+ 724:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** }
+ 741              		.loc 1 724 1 view .LVU291
+ 742 0034 2846     		mov	r0, r5
+ 743 0036 BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 744              	.LVL69:
+ 745              	.L67:
+ 669:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 746              		.loc 1 669 8 is_stmt 1 view .LVU292
+ 669:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 747              		.loc 1 669 15 is_stmt 0 view .LVU293
+ 748 003a 45F6C353 		movw	r3, #24003
+ 749 003e 1380     		strh	r3, [r2]	@ movhi
+ 670:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 750              		.loc 1 670 9 is_stmt 1 view .LVU294
+ 670:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 751              		.loc 1 670 16 is_stmt 0 view .LVU295
+ 752 0040 0025     		movs	r5, #0
+ 753 0042 F7E7     		b	.L54
+ 754              	.L57:
+ 672:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_OPT_PEND_ABORT_1:
+ 755              		.loc 1 672 5 view .LVU296
+ 756 0044 B1F5014F 		cmp	r1, #33024
+ 757 0048 EBD1     		bne	.L58
+ 758              	.L56:
+ 677:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 759              		.loc 1 677 14 is_stmt 1 view .LVU297
+ 686:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err =  OS_ERR_OBJ_TYPE;
+ 760              		.loc 1 686 5 view .LVU298
+ 686:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err =  OS_ERR_OBJ_TYPE;
+ 761              		.loc 1 686 12 is_stmt 0 view .LVU299
+ 762 004a 3268     		ldr	r2, [r6]
+ 763              	.LVL70:
+ 686:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err =  OS_ERR_OBJ_TYPE;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 30
+
+
+ 764              		.loc 1 686 8 view .LVU300
+ 765 004c 174B     		ldr	r3, .L70+4
+ 766 004e 9A42     		cmp	r2, r3
+ 767 0050 04D0     		beq	.L59
+ 687:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 768              		.loc 1 687 8 is_stmt 1 view .LVU301
+ 687:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 769              		.loc 1 687 15 is_stmt 0 view .LVU302
+ 770 0052 45F6C453 		movw	r3, #24004
+ 771 0056 3B80     		strh	r3, [r7]	@ movhi
+ 688:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 772              		.loc 1 688 9 is_stmt 1 view .LVU303
+ 688:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 773              		.loc 1 688 16 is_stmt 0 view .LVU304
+ 774 0058 0025     		movs	r5, #0
+ 775 005a EBE7     		b	.L54
+ 776              	.L59:
+ 692:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 777              		.loc 1 692 5 is_stmt 1 view .LVU305
+ 692:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 778              		.loc 1 692 5 view .LVU306
+ 692:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 779              		.loc 1 692 5 view .LVU307
+ 780 005c 4020     		movs	r0, #64
+ 781              	.LVL71:
+ 692:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 782              		.loc 1 692 5 is_stmt 0 view .LVU308
+ 783 005e FFF7FEFF 		bl	CPU_SR_Save
+ 784              	.LVL72:
+ 692:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 785              		.loc 1 692 5 view .LVU309
+ 786 0062 8046     		mov	r8, r0
+ 787              	.LVL73:
+ 692:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 788              		.loc 1 692 5 is_stmt 1 discriminator 1 view .LVU310
+ 692:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 789              		.loc 1 692 5 discriminator 1 view .LVU311
+ 693:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_pend_list->HeadPtr == (OS_TCB *)0) {                  /* Any task waiting on queue?      
+ 790              		.loc 1 693 5 view .LVU312
+ 694:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         CPU_CRITICAL_EXIT();                                    /* No                              
+ 791              		.loc 1 694 5 view .LVU313
+ 694:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         CPU_CRITICAL_EXIT();                                    /* No                              
+ 792              		.loc 1 694 20 is_stmt 0 view .LVU314
+ 793 0064 7368     		ldr	r3, [r6, #4]
+ 694:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         CPU_CRITICAL_EXIT();                                    /* No                              
+ 794              		.loc 1 694 8 view .LVU315
+ 795 0066 A3B1     		cbz	r3, .L68
+ 700:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_TS_EN > 0u)
+ 796              		.loc 1 700 15 view .LVU316
+ 797 0068 0025     		movs	r5, #0
+ 798              	.LVL74:
+ 799              	.L60:
+ 706:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         p_tcb = p_pend_list->HeadPtr;
+ 800              		.loc 1 706 33 is_stmt 1 view .LVU317
+ 706:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         p_tcb = p_pend_list->HeadPtr;
+ 801              		.loc 1 706 23 is_stmt 0 view .LVU318
+ 802 006a 7068     		ldr	r0, [r6, #4]
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 31
+
+
+ 706:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         p_tcb = p_pend_list->HeadPtr;
+ 803              		.loc 1 706 33 view .LVU319
+ 804 006c 40B1     		cbz	r0, .L61
+ 707:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_PendAbort(p_tcb,
+ 805              		.loc 1 707 9 is_stmt 1 view .LVU320
+ 806              	.LVL75:
+ 708:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                      ts,
+ 807              		.loc 1 708 9 view .LVU321
+ 808 006e 0122     		movs	r2, #1
+ 809 0070 0021     		movs	r1, #0
+ 810 0072 FFF7FEFF 		bl	OS_PendAbort
+ 811              	.LVL76:
+ 711:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         if (opt != OS_OPT_PEND_ABORT_ALL) {                     /* Pend abort all tasks waiting?   
+ 812              		.loc 1 711 9 view .LVU322
+ 711:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         if (opt != OS_OPT_PEND_ABORT_ALL) {                     /* Pend abort all tasks waiting?   
+ 813              		.loc 1 711 18 is_stmt 0 view .LVU323
+ 814 0076 0135     		adds	r5, r5, #1
+ 815              	.LVL77:
+ 711:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         if (opt != OS_OPT_PEND_ABORT_ALL) {                     /* Pend abort all tasks waiting?   
+ 816              		.loc 1 711 18 view .LVU324
+ 817 0078 ADB2     		uxth	r5, r5
+ 818              	.LVL78:
+ 712:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             break;                                              /* No                              
+ 819              		.loc 1 712 9 is_stmt 1 view .LVU325
+ 712:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             break;                                              /* No                              
+ 820              		.loc 1 712 12 is_stmt 0 view .LVU326
+ 821 007a B4F5807F 		cmp	r4, #256
+ 822 007e F4D0     		beq	.L60
+ 823              	.LVL79:
+ 824              	.L61:
+ 716:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 825              		.loc 1 716 5 is_stmt 1 view .LVU327
+ 716:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 826              		.loc 1 716 5 view .LVU328
+ 716:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 827              		.loc 1 716 5 view .LVU329
+ 828 0080 4046     		mov	r0, r8
+ 829 0082 FFF7FEFF 		bl	CPU_SR_Restore
+ 830              	.LVL80:
+ 716:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 831              		.loc 1 716 5 discriminator 1 view .LVU330
+ 716:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 832              		.loc 1 716 5 discriminator 1 view .LVU331
+ 718:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OSSched();                                              /* Run the scheduler               
+ 833              		.loc 1 718 5 view .LVU332
+ 718:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OSSched();                                              /* Run the scheduler               
+ 834              		.loc 1 718 8 is_stmt 0 view .LVU333
+ 835 0086 14F4004F 		tst	r4, #32768
+ 836 008a 09D0     		beq	.L69
+ 837              	.L63:
+ 722:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     return (nbr_tasks);
+ 838              		.loc 1 722 4 is_stmt 1 view .LVU334
+ 722:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     return (nbr_tasks);
+ 839              		.loc 1 722 11 is_stmt 0 view .LVU335
+ 840 008c 0023     		movs	r3, #0
+ 841 008e 3B80     		strh	r3, [r7]	@ movhi
+ 723:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 32
+
+
+ 842              		.loc 1 723 5 is_stmt 1 view .LVU336
+ 723:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** }
+ 843              		.loc 1 723 12 is_stmt 0 view .LVU337
+ 844 0090 D0E7     		b	.L54
+ 845              	.LVL81:
+ 846              	.L68:
+ 695:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err =  OS_ERR_PEND_ABORT_NONE;
+ 847              		.loc 1 695 9 is_stmt 1 view .LVU338
+ 695:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err =  OS_ERR_PEND_ABORT_NONE;
+ 848              		.loc 1 695 9 view .LVU339
+ 695:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err =  OS_ERR_PEND_ABORT_NONE;
+ 849              		.loc 1 695 9 view .LVU340
+ 850 0092 FFF7FEFF 		bl	CPU_SR_Restore
+ 851              	.LVL82:
+ 695:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err =  OS_ERR_PEND_ABORT_NONE;
+ 852              		.loc 1 695 9 discriminator 1 view .LVU341
+ 695:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err =  OS_ERR_PEND_ABORT_NONE;
+ 853              		.loc 1 695 9 discriminator 1 view .LVU342
+ 696:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 854              		.loc 1 696 8 view .LVU343
+ 696:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 855              		.loc 1 696 15 is_stmt 0 view .LVU344
+ 856 0096 46F2AB13 		movw	r3, #25003
+ 857 009a 3B80     		strh	r3, [r7]	@ movhi
+ 697:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 858              		.loc 1 697 9 is_stmt 1 view .LVU345
+ 697:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 859              		.loc 1 697 16 is_stmt 0 view .LVU346
+ 860 009c 0025     		movs	r5, #0
+ 861 009e C9E7     		b	.L54
+ 862              	.LVL83:
+ 863              	.L69:
+ 719:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 864              		.loc 1 719 9 is_stmt 1 view .LVU347
+ 865 00a0 FFF7FEFF 		bl	OSSched
+ 866              	.LVL84:
+ 867 00a4 F2E7     		b	.L63
+ 868              	.L71:
+ 869 00a6 00BF     		.align	2
+ 870              	.L70:
+ 871 00a8 00000000 		.word	OSIntNestingCtr
+ 872 00ac 51554555 		.word	1430607185
+ 873              		.cfi_endproc
+ 874              	.LFE4:
+ 876              		.section	.text.OSQPost,"ax",%progbits
+ 877              		.align	1
+ 878              		.global	OSQPost
+ 879              		.syntax unified
+ 880              		.thumb
+ 881              		.thumb_func
+ 883              	OSQPost:
+ 884              	.LVL85:
+ 885              	.LFB5:
+ 725:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 726:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 727:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 728:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** /*
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 33
+
+
+ 729:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** ***************************************************************************************************
+ 730:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                               POST MESSAGE TO A QUEUE
+ 731:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 732:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Description: This function sends a message to a queue.  With the 'opt' argument, you can specify 
+ 733:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              is broadcast to all waiting tasks and/or whether you post the message to the front o
+ 734:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              or normally (FIFO) at the end of the queue.
+ 735:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 736:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Arguments  : p_q           is a pointer to a message queue that must have been created by OSQCrea
+ 737:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 738:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              p_void        is a pointer to the message to send.
+ 739:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 740:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              msg_size      specifies the size of the message (in bytes)
+ 741:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 742:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              opt           determines the type of POST performed:
+ 743:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 744:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_OPT_POST_ALL          POST to ALL tasks that are waiting on the
+ 745:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                                         can be added to either OS_OPT_POST_FIFO o
+ 746:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_OPT_POST_FIFO         POST message to end of queue (FIFO) and w
+ 747:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                                         waiting task.
+ 748:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_OPT_POST_LIFO         POST message to the front of the queue (L
+ 749:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                                         a single waiting task.
+ 750:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_OPT_POST_NO_SCHED     Do not call the scheduler
+ 751:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 752:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                            Note(s): 1) OS_OPT_POST_NO_SCHED can be added (or OR'd) with one of th
+ 753:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                     2) OS_OPT_POST_ALL      can be added (or OR'd) with one of th
+ 754:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                     3) Possible combination of options are:
+ 755:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 756:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                        OS_OPT_POST_FIFO
+ 757:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                        OS_OPT_POST_LIFO
+ 758:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                        OS_OPT_POST_FIFO + OS_OPT_POST_ALL
+ 759:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                        OS_OPT_POST_LIFO + OS_OPT_POST_ALL
+ 760:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                        OS_OPT_POST_FIFO + OS_OPT_POST_NO_SCHED
+ 761:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                        OS_OPT_POST_LIFO + OS_OPT_POST_NO_SCHED
+ 762:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                        OS_OPT_POST_FIFO + OS_OPT_POST_ALL + OS_OPT_POST_NO_SCHED
+ 763:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                        OS_OPT_POST_LIFO + OS_OPT_POST_ALL + OS_OPT_POST_NO_SCHED
+ 764:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 765:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              p_err         is a pointer to a variable that will contain an error code returned by
+ 766:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 767:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_ERR_NONE              The call was successful and the message w
+ 768:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_ERR_MSG_POOL_EMPTY    If there are no more OS_MSGs to use to pl
+ 769:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_ERR_OBJ_PTR_NULL      If 'p_q' is a NULL pointer
+ 770:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_ERR_OBJ_TYPE          If the message queue was not initialized
+ 771:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_ERR_OPT_INVALID       You specified an invalid option
+ 772:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_ERR_OS_NOT_RUNNING    If uC/OS-III is not running yet
+ 773:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                OS_ERR_Q_MAX             If the queue is full
+ 774:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 775:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Returns    : None
+ 776:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 777:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Note(s)    : none
+ 778:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** ***************************************************************************************************
+ 779:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** */
+ 780:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 781:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** void  OSQPost (OS_Q         *p_q,
+ 782:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                void         *p_void,
+ 783:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                OS_MSG_SIZE   msg_size,
+ 784:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                OS_OPT        opt,
+ 785:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                OS_ERR       *p_err)
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 34
+
+
+ 786:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** {
+ 886              		.loc 1 786 1 view -0
+ 887              		.cfi_startproc
+ 888              		@ args = 4, pretend = 0, frame = 0
+ 889              		@ frame_needed = 0, uses_anonymous_args = 0
+ 890              		.loc 1 786 1 is_stmt 0 view .LVU349
+ 891 0000 2DE9F043 		push	{r4, r5, r6, r7, r8, r9, lr}
+ 892              	.LCFI4:
+ 893              		.cfi_def_cfa_offset 28
+ 894              		.cfi_offset 4, -28
+ 895              		.cfi_offset 5, -24
+ 896              		.cfi_offset 6, -20
+ 897              		.cfi_offset 7, -16
+ 898              		.cfi_offset 8, -12
+ 899              		.cfi_offset 9, -8
+ 900              		.cfi_offset 14, -4
+ 901 0004 83B0     		sub	sp, sp, #12
+ 902              	.LCFI5:
+ 903              		.cfi_def_cfa_offset 40
+ 787:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_OPT         post_type;
+ 904              		.loc 1 787 5 is_stmt 1 view .LVU350
+ 788:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_PEND_LIST  *p_pend_list;
+ 905              		.loc 1 788 5 view .LVU351
+ 789:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_TCB        *p_tcb;
+ 906              		.loc 1 789 5 view .LVU352
+ 790:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_TCB        *p_tcb_next;
+ 907              		.loc 1 790 5 view .LVU353
+ 791:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_TS         ts;
+ 908              		.loc 1 791 5 view .LVU354
+ 792:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_SR_ALLOC();
+ 909              		.loc 1 792 5 view .LVU355
+ 910              	.LVL86:
+ 793:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 794:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 795:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #ifdef OS_SAFETY_CRITICAL
+ 796:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_err == (OS_ERR *)0) {
+ 797:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_SAFETY_CRITICAL_EXCEPTION();
+ 798:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+ 799:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 800:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 801:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 802:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_TRACE_Q_POST_ENTER(p_q, p_void, msg_size, opt);
+ 911              		.loc 1 802 54 view .LVU356
+ 803:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 804:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_INVALID_OS_CALLS_CHK_EN > 0u)
+ 805:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (OSRunning != OS_STATE_OS_RUNNING) {                     /* Is the kernel running?          
+ 806:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_POST_EXIT(OS_ERR_OS_NOT_RUNNING);
+ 807:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_OS_NOT_RUNNING;
+ 808:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+ 809:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 810:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 811:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 812:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_ARG_CHK_EN > 0u)
+ 813:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_q == (OS_Q *)0) {                                     /* Validate 'p_q'                  
+ 912              		.loc 1 813 5 view .LVU357
+ 913              		.loc 1 813 8 is_stmt 0 view .LVU358
+ 914 0006 B8B1     		cbz	r0, .L87
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 35
+
+
+ 915 0008 0D46     		mov	r5, r1
+ 916 000a 1646     		mov	r6, r2
+ 917 000c 1C46     		mov	r4, r3
+ 918 000e 0746     		mov	r7, r0
+ 814:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_POST_FAILED(p_q);
+ 815:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_POST_EXIT(OS_ERR_OBJ_PTR_NULL);
+ 816:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_OBJ_PTR_NULL;
+ 817:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+ 818:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 819:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     switch (opt) {                                              /* Validate 'opt'                  
+ 919              		.loc 1 819 5 is_stmt 1 view .LVU359
+ 920 0010 B3F5004F 		cmp	r3, #32768
+ 921 0014 07D0     		beq	.L75
+ 922 0016 18D8     		bhi	.L76
+ 923 0018 B3F5007F 		cmp	r3, #512
+ 924 001c 03D0     		beq	.L75
+ 925 001e 10D8     		bhi	.L77
+ 926 0020 0BB1     		cbz	r3, .L75
+ 927 0022 102B     		cmp	r3, #16
+ 928 0024 1CD1     		bne	.L78
+ 929              	.LVL87:
+ 930              	.L75:
+ 820:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_OPT_POST_FIFO:
+ 821:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_OPT_POST_LIFO:
+ 822:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_OPT_POST_FIFO | OS_OPT_POST_ALL:
+ 823:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_OPT_POST_LIFO | OS_OPT_POST_ALL:
+ 824:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_OPT_POST_FIFO | OS_OPT_POST_NO_SCHED:
+ 825:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_OPT_POST_LIFO | OS_OPT_POST_NO_SCHED:
+ 826:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_OPT_POST_FIFO | (OS_OPT)(OS_OPT_POST_ALL | OS_OPT_POST_NO_SCHED):
+ 827:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_OPT_POST_LIFO | (OS_OPT)(OS_OPT_POST_ALL | OS_OPT_POST_NO_SCHED):
+ 828:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 931              		.loc 1 828 14 view .LVU360
+ 829:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 830:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         default:
+ 831:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OS_TRACE_Q_POST_FAILED(p_q);
+ 832:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OS_TRACE_Q_POST_EXIT(OS_ERR_OPT_INVALID);
+ 833:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_err =  OS_ERR_OPT_INVALID;
+ 834:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              return;
+ 835:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 836:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 837:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 838:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_OBJ_TYPE_CHK_EN > 0u)
+ 839:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_q->Type != OS_OBJ_TYPE_Q) {                           /* Make sure message queue was crea
+ 932              		.loc 1 839 5 view .LVU361
+ 933              		.loc 1 839 12 is_stmt 0 view .LVU362
+ 934 0026 3A68     		ldr	r2, [r7]
+ 935              	.LVL88:
+ 936              		.loc 1 839 8 view .LVU363
+ 937 0028 2B4B     		ldr	r3, .L90
+ 938 002a 9A42     		cmp	r2, r3
+ 939 002c 1FD0     		beq	.L79
+ 840:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_POST_FAILED(p_q);
+ 940              		.loc 1 840 36 is_stmt 1 view .LVU364
+ 841:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_POST_EXIT(OS_ERR_OBJ_TYPE);
+ 941              		.loc 1 841 46 view .LVU365
+ 842:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_OBJ_TYPE;
+ 942              		.loc 1 842 8 view .LVU366
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 36
+
+
+ 943              		.loc 1 842 15 is_stmt 0 view .LVU367
+ 944 002e 45F6C453 		movw	r3, #24004
+ 945 0032 0A9A     		ldr	r2, [sp, #40]
+ 946 0034 1380     		strh	r3, [r2]	@ movhi
+ 843:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+ 947              		.loc 1 843 9 is_stmt 1 view .LVU368
+ 948 0036 17E0     		b	.L72
+ 949              	.LVL89:
+ 950              	.L87:
+ 814:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_POST_EXIT(OS_ERR_OBJ_PTR_NULL);
+ 951              		.loc 1 814 36 view .LVU369
+ 815:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_OBJ_PTR_NULL;
+ 952              		.loc 1 815 50 view .LVU370
+ 816:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+ 953              		.loc 1 816 8 view .LVU371
+ 816:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+ 954              		.loc 1 816 15 is_stmt 0 view .LVU372
+ 955 0038 45F6C353 		movw	r3, #24003
+ 956              	.LVL90:
+ 816:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+ 957              		.loc 1 816 15 view .LVU373
+ 958 003c 0A9A     		ldr	r2, [sp, #40]
+ 959              	.LVL91:
+ 816:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+ 960              		.loc 1 816 15 view .LVU374
+ 961 003e 1380     		strh	r3, [r2]	@ movhi
+ 817:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 962              		.loc 1 817 9 is_stmt 1 view .LVU375
+ 963 0040 12E0     		b	.L72
+ 964              	.LVL92:
+ 965              	.L77:
+ 819:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_OPT_POST_FIFO:
+ 966              		.loc 1 819 5 is_stmt 0 view .LVU376
+ 967 0042 B3F5047F 		cmp	r3, #528
+ 968 0046 0BD1     		bne	.L78
+ 969 0048 EDE7     		b	.L75
+ 970              	.L76:
+ 971 004a B3F5024F 		cmp	r3, #33280
+ 972 004e EAD0     		beq	.L75
+ 973 0050 48F21023 		movw	r3, #33296
+ 974              	.LVL93:
+ 819:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_OPT_POST_FIFO:
+ 975              		.loc 1 819 5 view .LVU377
+ 976 0054 9C42     		cmp	r4, r3
+ 977 0056 E6D0     		beq	.L75
+ 978 0058 48F21003 		movw	r3, #32784
+ 979 005c 9C42     		cmp	r4, r3
+ 980 005e E2D0     		beq	.L75
+ 981              	.L78:
+ 831:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OS_TRACE_Q_POST_EXIT(OS_ERR_OPT_INVALID);
+ 982              		.loc 1 831 41 is_stmt 1 view .LVU378
+ 832:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_err =  OS_ERR_OPT_INVALID;
+ 983              		.loc 1 832 54 view .LVU379
+ 833:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              return;
+ 984              		.loc 1 833 13 view .LVU380
+ 833:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              return;
+ 985              		.loc 1 833 20 is_stmt 0 view .LVU381
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 37
+
+
+ 986 0060 45F62563 		movw	r3, #24101
+ 987 0064 0A9A     		ldr	r2, [sp, #40]
+ 988              	.LVL94:
+ 833:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              return;
+ 989              		.loc 1 833 20 view .LVU382
+ 990 0066 1380     		strh	r3, [r2]	@ movhi
+ 834:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 991              		.loc 1 834 14 is_stmt 1 view .LVU383
+ 992              	.LVL95:
+ 993              	.L72:
+ 844:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 845:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 846:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_TS_EN > 0u)
+ 847:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     ts = OS_TS_GET();                                           /* Get timestamp                   
+ 848:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #else
+ 849:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     ts = 0u;
+ 850:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 851:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 852:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_TRACE_Q_POST(p_q);
+ 853:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 854:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_CRITICAL_ENTER();
+ 855:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 856:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_pend_list->HeadPtr == (OS_TCB *)0) {                  /* Any task waiting on message queu
+ 857:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         if ((opt & OS_OPT_POST_LIFO) == 0u) {                   /* Determine whether we post FIFO o
+ 858:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             post_type = OS_OPT_POST_FIFO;
+ 859:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         } else {
+ 860:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             post_type = OS_OPT_POST_LIFO;
+ 861:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         }
+ 862:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_MsgQPut(&p_q->MsgQ,                                  /* Place message in the message que
+ 863:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                    p_void,
+ 864:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                    msg_size,
+ 865:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                    post_type,
+ 866:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                    ts,
+ 867:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                    p_err);
+ 868:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         CPU_CRITICAL_EXIT();
+ 869:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_POST_EXIT(*p_err);
+ 870:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+ 871:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 872:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 873:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_tcb = p_pend_list->HeadPtr;
+ 874:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     while (p_tcb != (OS_TCB *)0) {
+ 875:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         p_tcb_next = p_tcb->PendNextPtr;
+ 876:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_Post((OS_PEND_OBJ *)((void *)p_q),
+ 877:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 p_tcb,
+ 878:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 p_void,
+ 879:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 msg_size,
+ 880:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 ts);
+ 881:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         if ((opt & OS_OPT_POST_ALL) == 0u)  {                   /* Post message to all tasks waitin
+ 882:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             break;                                              /* No                              
+ 883:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         }
+ 884:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         p_tcb = p_tcb_next;
+ 885:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 886:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 887:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_CRITICAL_EXIT();
+ 888:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 889:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if ((opt & OS_OPT_POST_NO_SCHED) == 0u) {
+ 890:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OSSched();                                              /* Run the scheduler               
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 38
+
+
+ 891:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 892:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 893:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****    *p_err = OS_ERR_NONE;
+ 894:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_TRACE_Q_POST_EXIT(*p_err);
+ 895:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** }
+ 994              		.loc 1 895 1 is_stmt 0 view .LVU384
+ 995 0068 03B0     		add	sp, sp, #12
+ 996              	.LCFI6:
+ 997              		.cfi_remember_state
+ 998              		.cfi_def_cfa_offset 28
+ 999              		@ sp needed
+ 1000 006a BDE8F083 		pop	{r4, r5, r6, r7, r8, r9, pc}
+ 1001              	.LVL96:
+ 1002              	.L79:
+ 1003              	.LCFI7:
+ 1004              		.cfi_restore_state
+ 849:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 1005              		.loc 1 849 5 is_stmt 1 view .LVU385
+ 852:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 1006              		.loc 1 852 25 view .LVU386
+ 854:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 1007              		.loc 1 854 5 view .LVU387
+ 854:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 1008              		.loc 1 854 5 view .LVU388
+ 854:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 1009              		.loc 1 854 5 view .LVU389
+ 1010 006e 4020     		movs	r0, #64
+ 1011              	.LVL97:
+ 854:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 1012              		.loc 1 854 5 is_stmt 0 view .LVU390
+ 1013 0070 FFF7FEFF 		bl	CPU_SR_Save
+ 1014              	.LVL98:
+ 854:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 1015              		.loc 1 854 5 view .LVU391
+ 1016 0074 8146     		mov	r9, r0
+ 1017              	.LVL99:
+ 854:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 1018              		.loc 1 854 5 is_stmt 1 discriminator 1 view .LVU392
+ 854:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 1019              		.loc 1 854 5 discriminator 1 view .LVU393
+ 855:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     if (p_pend_list->HeadPtr == (OS_TCB *)0) {                  /* Any task waiting on message queu
+ 1020              		.loc 1 855 5 view .LVU394
+ 856:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         if ((opt & OS_OPT_POST_LIFO) == 0u) {                   /* Determine whether we post FIFO o
+ 1021              		.loc 1 856 5 view .LVU395
+ 856:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         if ((opt & OS_OPT_POST_LIFO) == 0u) {                   /* Determine whether we post FIFO o
+ 1022              		.loc 1 856 20 is_stmt 0 view .LVU396
+ 1023 0076 7968     		ldr	r1, [r7, #4]
+ 856:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         if ((opt & OS_OPT_POST_LIFO) == 0u) {                   /* Determine whether we post FIFO o
+ 1024              		.loc 1 856 8 view .LVU397
+ 1025 0078 71B1     		cbz	r1, .L88
+ 1026              	.LVL100:
+ 1027              	.L80:
+ 874:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         p_tcb_next = p_tcb->PendNextPtr;
+ 1028              		.loc 1 874 18 is_stmt 1 view .LVU398
+ 1029 007a F9B1     		cbz	r1, .L82
+ 875:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_Post((OS_PEND_OBJ *)((void *)p_q),
+ 1030              		.loc 1 875 9 view .LVU399
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 39
+
+
+ 875:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_Post((OS_PEND_OBJ *)((void *)p_q),
+ 1031              		.loc 1 875 20 is_stmt 0 view .LVU400
+ 1032 007c D1F81C80 		ldr	r8, [r1, #28]
+ 1033              	.LVL101:
+ 876:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 p_tcb,
+ 1034              		.loc 1 876 9 is_stmt 1 view .LVU401
+ 1035 0080 0023     		movs	r3, #0
+ 1036 0082 0093     		str	r3, [sp]
+ 1037 0084 3346     		mov	r3, r6
+ 1038 0086 2A46     		mov	r2, r5
+ 1039 0088 3846     		mov	r0, r7
+ 1040 008a FFF7FEFF 		bl	OS_Post
+ 1041              	.LVL102:
+ 881:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             break;                                              /* No                              
+ 1042              		.loc 1 881 9 view .LVU402
+ 881:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             break;                                              /* No                              
+ 1043              		.loc 1 881 12 is_stmt 0 view .LVU403
+ 1044 008e 14F4007F 		tst	r4, #512
+ 1045 0092 13D0     		beq	.L82
+ 884:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 1046              		.loc 1 884 15 view .LVU404
+ 1047 0094 4146     		mov	r1, r8
+ 1048 0096 F0E7     		b	.L80
+ 1049              	.LVL103:
+ 1050              	.L88:
+ 857:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             post_type = OS_OPT_POST_FIFO;
+ 1051              		.loc 1 857 9 is_stmt 1 view .LVU405
+ 857:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             post_type = OS_OPT_POST_FIFO;
+ 1052              		.loc 1 857 12 is_stmt 0 view .LVU406
+ 1053 0098 14F01003 		ands	r3, r4, #16
+ 1054 009c 00D0     		beq	.L81
+ 860:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         }
+ 1055              		.loc 1 860 23 view .LVU407
+ 1056 009e 1023     		movs	r3, #16
+ 1057              	.L81:
+ 1058              	.LVL104:
+ 862:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                    p_void,
+ 1059              		.loc 1 862 9 is_stmt 1 view .LVU408
+ 1060 00a0 0A9A     		ldr	r2, [sp, #40]
+ 1061 00a2 0192     		str	r2, [sp, #4]
+ 1062 00a4 0022     		movs	r2, #0
+ 1063 00a6 0092     		str	r2, [sp]
+ 1064 00a8 3246     		mov	r2, r6
+ 1065 00aa 2946     		mov	r1, r5
+ 1066 00ac 07F10C00 		add	r0, r7, #12
+ 1067              	.LVL105:
+ 862:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                    p_void,
+ 1068              		.loc 1 862 9 is_stmt 0 view .LVU409
+ 1069 00b0 FFF7FEFF 		bl	OS_MsgQPut
+ 1070              	.LVL106:
+ 868:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_POST_EXIT(*p_err);
+ 1071              		.loc 1 868 9 is_stmt 1 view .LVU410
+ 868:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_POST_EXIT(*p_err);
+ 1072              		.loc 1 868 9 view .LVU411
+ 868:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_POST_EXIT(*p_err);
+ 1073              		.loc 1 868 9 view .LVU412
+ 1074 00b4 4846     		mov	r0, r9
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 40
+
+
+ 1075 00b6 FFF7FEFF 		bl	CPU_SR_Restore
+ 1076              	.LVL107:
+ 868:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_POST_EXIT(*p_err);
+ 1077              		.loc 1 868 9 discriminator 1 view .LVU413
+ 868:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_POST_EXIT(*p_err);
+ 1078              		.loc 1 868 9 discriminator 1 view .LVU414
+ 869:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return;
+ 1079              		.loc 1 869 37 view .LVU415
+ 870:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 1080              		.loc 1 870 9 view .LVU416
+ 1081 00ba D5E7     		b	.L72
+ 1082              	.LVL108:
+ 1083              	.L82:
+ 887:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 1084              		.loc 1 887 5 view .LVU417
+ 887:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 1085              		.loc 1 887 5 view .LVU418
+ 887:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 1086              		.loc 1 887 5 view .LVU419
+ 1087 00bc 4846     		mov	r0, r9
+ 1088 00be FFF7FEFF 		bl	CPU_SR_Restore
+ 1089              	.LVL109:
+ 887:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 1090              		.loc 1 887 5 discriminator 1 view .LVU420
+ 887:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 1091              		.loc 1 887 5 discriminator 1 view .LVU421
+ 889:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OSSched();                                              /* Run the scheduler               
+ 1092              		.loc 1 889 5 view .LVU422
+ 889:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OSSched();                                              /* Run the scheduler               
+ 1093              		.loc 1 889 8 is_stmt 0 view .LVU423
+ 1094 00c2 14F4004F 		tst	r4, #32768
+ 1095 00c6 03D0     		beq	.L89
+ 1096              	.L84:
+ 893:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_TRACE_Q_POST_EXIT(*p_err);
+ 1097              		.loc 1 893 4 is_stmt 1 view .LVU424
+ 893:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_TRACE_Q_POST_EXIT(*p_err);
+ 1098              		.loc 1 893 11 is_stmt 0 view .LVU425
+ 1099 00c8 0023     		movs	r3, #0
+ 1100 00ca 0A9A     		ldr	r2, [sp, #40]
+ 1101 00cc 1380     		strh	r3, [r2]	@ movhi
+ 894:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** }
+ 1102              		.loc 1 894 33 is_stmt 1 view .LVU426
+ 1103 00ce CBE7     		b	.L72
+ 1104              	.L89:
+ 890:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 1105              		.loc 1 890 9 view .LVU427
+ 1106 00d0 FFF7FEFF 		bl	OSSched
+ 1107              	.LVL110:
+ 1108 00d4 F8E7     		b	.L84
+ 1109              	.L91:
+ 1110 00d6 00BF     		.align	2
+ 1111              	.L90:
+ 1112 00d8 51554555 		.word	1430607185
+ 1113              		.cfi_endproc
+ 1114              	.LFE5:
+ 1116              		.section	.text.OS_QClr,"ax",%progbits
+ 1117              		.align	1
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 41
+
+
+ 1118              		.global	OS_QClr
+ 1119              		.syntax unified
+ 1120              		.thumb
+ 1121              		.thumb_func
+ 1123              	OS_QClr:
+ 1124              	.LVL111:
+ 1125              	.LFB6:
+ 896:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 897:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 898:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** /*
+ 899:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** ***************************************************************************************************
+ 900:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *                                        CLEAR THE CONTENTS OF A MESSAGE QUEUE
+ 901:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 902:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Description: This function is called by OSQDel() to clear the contents of a message queue
+ 903:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 904:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 905:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Argument(s): p_q      is a pointer to the queue to clear
+ 906:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *              ---
+ 907:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 908:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Returns    : none
+ 909:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** *
+ 910:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** * Note(s)    : 1) This function is INTERNAL to uC/OS-III and your application MUST NOT call it.
+ 911:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** ***************************************************************************************************
+ 912:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** */
+ 913:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 914:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** void  OS_QClr (OS_Q  *p_q)
+ 915:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** {
+ 1126              		.loc 1 915 1 view -0
+ 1127              		.cfi_startproc
+ 1128              		@ args = 0, pretend = 0, frame = 0
+ 1129              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1130              		.loc 1 915 1 is_stmt 0 view .LVU429
+ 1131 0000 38B5     		push	{r3, r4, r5, lr}
+ 1132              	.LCFI8:
+ 1133              		.cfi_def_cfa_offset 16
+ 1134              		.cfi_offset 3, -16
+ 1135              		.cfi_offset 4, -12
+ 1136              		.cfi_offset 5, -8
+ 1137              		.cfi_offset 14, -4
+ 1138 0002 0446     		mov	r4, r0
+ 916:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     (void)OS_MsgQFreeAll(&p_q->MsgQ);                           /* Return all OS_MSGs to the free l
+ 1139              		.loc 1 916 5 is_stmt 1 view .LVU430
+ 1140              		.loc 1 916 11 is_stmt 0 view .LVU431
+ 1141 0004 00F10C05 		add	r5, r0, #12
+ 1142 0008 2846     		mov	r0, r5
+ 1143              	.LVL112:
+ 1144              		.loc 1 916 11 view .LVU432
+ 1145 000a FFF7FEFF 		bl	OS_MsgQFreeAll
+ 1146              	.LVL113:
+ 917:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_OBJ_TYPE_REQ > 0u)
+ 918:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_q->Type    =  OS_OBJ_TYPE_NONE;                           /* Mark the data structure as a NON
+ 1147              		.loc 1 918 5 is_stmt 1 view .LVU433
+ 1148              		.loc 1 918 18 is_stmt 0 view .LVU434
+ 1149 000e 054B     		ldr	r3, .L94
+ 1150 0010 44F8043B 		str	r3, [r4], #4
+ 1151              	.LVL114:
+ 919:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 42
+
+
+ 920:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_DBG_EN > 0u)
+ 921:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_q->NamePtr = (CPU_CHAR *)((void *)"?Q");
+ 922:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 923:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_MsgQInit(&p_q->MsgQ,                                     /* Initialize the list of OS_MSGs  
+ 1152              		.loc 1 923 5 is_stmt 1 view .LVU435
+ 1153 0014 0021     		movs	r1, #0
+ 1154 0016 2846     		mov	r0, r5
+ 1155 0018 FFF7FEFF 		bl	OS_MsgQInit
+ 1156              	.LVL115:
+ 924:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 0u);
+ 925:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_PendListInit(&p_q->PendList);                            /* Initialize the waiting list     
+ 1157              		.loc 1 925 5 view .LVU436
+ 1158 001c 2046     		mov	r0, r4
+ 1159 001e FFF7FEFF 		bl	OS_PendListInit
+ 1160              	.LVL116:
+ 926:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** }
+ 1161              		.loc 1 926 1 is_stmt 0 view .LVU437
+ 1162 0022 38BD     		pop	{r3, r4, r5, pc}
+ 1163              	.LVL117:
+ 1164              	.L95:
+ 1165              		.loc 1 926 1 view .LVU438
+ 1166              		.align	2
+ 1167              	.L94:
+ 1168 0024 4E4F4E45 		.word	1162760014
+ 1169              		.cfi_endproc
+ 1170              	.LFE6:
+ 1172              		.section	.text.OSQDel,"ax",%progbits
+ 1173              		.align	1
+ 1174              		.global	OSQDel
+ 1175              		.syntax unified
+ 1176              		.thumb
+ 1177              		.thumb_func
+ 1179              	OSQDel:
+ 1180              	.LVL118:
+ 1181              	.LFB1:
+ 175:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_OBJ_QTY     nbr_tasks;
+ 1182              		.loc 1 175 1 is_stmt 1 view -0
+ 1183              		.cfi_startproc
+ 1184              		@ args = 0, pretend = 0, frame = 0
+ 1185              		@ frame_needed = 0, uses_anonymous_args = 0
+ 175:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_OBJ_QTY     nbr_tasks;
+ 1186              		.loc 1 175 1 is_stmt 0 view .LVU440
+ 1187 0000 F8B5     		push	{r3, r4, r5, r6, r7, lr}
+ 1188              	.LCFI9:
+ 1189              		.cfi_def_cfa_offset 24
+ 1190              		.cfi_offset 3, -24
+ 1191              		.cfi_offset 4, -20
+ 1192              		.cfi_offset 5, -16
+ 1193              		.cfi_offset 6, -12
+ 1194              		.cfi_offset 7, -8
+ 1195              		.cfi_offset 14, -4
+ 1196 0002 1646     		mov	r6, r2
+ 176:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_PEND_LIST  *p_pend_list;
+ 1197              		.loc 1 176 5 is_stmt 1 view .LVU441
+ 177:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     OS_TCB        *p_tcb;
+ 1198              		.loc 1 177 5 view .LVU442
+ 178:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_TS         ts;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 43
+
+
+ 1199              		.loc 1 178 5 view .LVU443
+ 179:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     CPU_SR_ALLOC();
+ 1200              		.loc 1 179 5 view .LVU444
+ 180:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 1201              		.loc 1 180 5 view .LVU445
+ 1202              	.LVL119:
+ 190:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 1203              		.loc 1 190 35 view .LVU446
+ 201:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_DEL_EXIT(OS_ERR_DEL_ISR);
+ 1204              		.loc 1 201 5 view .LVU447
+ 201:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_DEL_EXIT(OS_ERR_DEL_ISR);
+ 1205              		.loc 1 201 25 is_stmt 0 view .LVU448
+ 1206 0004 274B     		ldr	r3, .L112
+ 1207 0006 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 201:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_DEL_EXIT(OS_ERR_DEL_ISR);
+ 1208              		.loc 1 201 8 view .LVU449
+ 1209 0008 63B9     		cbnz	r3, .L109
+ 1210 000a 0546     		mov	r5, r0
+ 1211 000c 0C46     		mov	r4, r1
+ 217:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_DEL_EXIT(OS_ERR_OBJ_PTR_NULL);
+ 1212              		.loc 1 217 5 is_stmt 1 view .LVU450
+ 217:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_DEL_EXIT(OS_ERR_OBJ_PTR_NULL);
+ 1213              		.loc 1 217 8 is_stmt 0 view .LVU451
+ 1214 000e 70B1     		cbz	r0, .L110
+ 225:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_DEL_EXIT(OS_ERR_OBJ_TYPE);
+ 1215              		.loc 1 225 5 is_stmt 1 view .LVU452
+ 225:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_DEL_EXIT(OS_ERR_OBJ_TYPE);
+ 1216              		.loc 1 225 12 is_stmt 0 view .LVU453
+ 1217 0010 0268     		ldr	r2, [r0]
+ 1218              	.LVL120:
+ 225:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         OS_TRACE_Q_DEL_EXIT(OS_ERR_OBJ_TYPE);
+ 1219              		.loc 1 225 8 view .LVU454
+ 1220 0012 254B     		ldr	r3, .L112+4
+ 1221 0014 9A42     		cmp	r2, r3
+ 1222 0016 0FD0     		beq	.L100
+ 226:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_OBJ_TYPE;
+ 1223              		.loc 1 226 45 is_stmt 1 view .LVU455
+ 227:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 1224              		.loc 1 227 8 view .LVU456
+ 227:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 1225              		.loc 1 227 15 is_stmt 0 view .LVU457
+ 1226 0018 45F6C453 		movw	r3, #24004
+ 1227 001c 3380     		strh	r3, [r6]	@ movhi
+ 228:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 1228              		.loc 1 228 9 is_stmt 1 view .LVU458
+ 228:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 1229              		.loc 1 228 16 is_stmt 0 view .LVU459
+ 1230 001e 0024     		movs	r4, #0
+ 1231              	.LVL121:
+ 1232              	.L98:
+ 283:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #endif
+ 1233              		.loc 1 283 1 view .LVU460
+ 1234 0020 2046     		mov	r0, r4
+ 1235 0022 F8BD     		pop	{r3, r4, r5, r6, r7, pc}
+ 1236              	.LVL122:
+ 1237              	.L109:
+ 202:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err = OS_ERR_DEL_ISR;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 44
+
+
+ 1238              		.loc 1 202 44 is_stmt 1 view .LVU461
+ 203:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 1239              		.loc 1 203 8 view .LVU462
+ 203:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 1240              		.loc 1 203 15 is_stmt 0 view .LVU463
+ 1241 0024 43F2C923 		movw	r3, #13001
+ 1242 0028 1380     		strh	r3, [r2]	@ movhi
+ 204:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 1243              		.loc 1 204 9 is_stmt 1 view .LVU464
+ 204:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 1244              		.loc 1 204 16 is_stmt 0 view .LVU465
+ 1245 002a 0024     		movs	r4, #0
+ 1246 002c F8E7     		b	.L98
+ 1247              	.L110:
+ 218:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****        *p_err =  OS_ERR_OBJ_PTR_NULL;
+ 1248              		.loc 1 218 49 is_stmt 1 view .LVU466
+ 219:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 1249              		.loc 1 219 8 view .LVU467
+ 219:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         return (0u);
+ 1250              		.loc 1 219 15 is_stmt 0 view .LVU468
+ 1251 002e 45F6C353 		movw	r3, #24003
+ 1252 0032 1380     		strh	r3, [r2]	@ movhi
+ 220:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 1253              		.loc 1 220 9 is_stmt 1 view .LVU469
+ 220:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 1254              		.loc 1 220 16 is_stmt 0 view .LVU470
+ 1255 0034 0024     		movs	r4, #0
+ 1256 0036 F3E7     		b	.L98
+ 1257              	.LVL123:
+ 1258              	.L100:
+ 232:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 1259              		.loc 1 232 5 is_stmt 1 view .LVU471
+ 232:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 1260              		.loc 1 232 5 view .LVU472
+ 232:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 1261              		.loc 1 232 5 view .LVU473
+ 1262 0038 4020     		movs	r0, #64
+ 1263              	.LVL124:
+ 232:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 1264              		.loc 1 232 5 is_stmt 0 view .LVU474
+ 1265 003a FFF7FEFF 		bl	CPU_SR_Save
+ 1266              	.LVL125:
+ 232:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 1267              		.loc 1 232 5 view .LVU475
+ 1268 003e 0746     		mov	r7, r0
+ 1269              	.LVL126:
+ 232:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 1270              		.loc 1 232 5 is_stmt 1 discriminator 1 view .LVU476
+ 232:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     p_pend_list = &p_q->PendList;
+ 1271              		.loc 1 232 5 discriminator 1 view .LVU477
+ 233:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     nbr_tasks   = 0u;
+ 1272              		.loc 1 233 5 view .LVU478
+ 234:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     switch (opt) {
+ 1273              		.loc 1 234 5 view .LVU479
+ 235:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_OPT_DEL_NO_PEND:                                /* Delete message queue only if no 
+ 1274              		.loc 1 235 5 view .LVU480
+ 1275 0040 44B1     		cbz	r4, .L101
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 45
+
+
+ 1276 0042 012C     		cmp	r4, #1
+ 1277 0044 2BD0     		beq	.L106
+ 277:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_err = OS_ERR_OPT_INVALID;
+ 1278              		.loc 1 277 14 view .LVU481
+ 277:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_err = OS_ERR_OPT_INVALID;
+ 1279              		.loc 1 277 14 view .LVU482
+ 277:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_err = OS_ERR_OPT_INVALID;
+ 1280              		.loc 1 277 14 view .LVU483
+ 1281 0046 FFF7FEFF 		bl	CPU_SR_Restore
+ 1282              	.LVL127:
+ 277:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_err = OS_ERR_OPT_INVALID;
+ 1283              		.loc 1 277 14 discriminator 1 view .LVU484
+ 277:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_err = OS_ERR_OPT_INVALID;
+ 1284              		.loc 1 277 14 discriminator 1 view .LVU485
+ 278:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 1285              		.loc 1 278 13 view .LVU486
+ 278:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 1286              		.loc 1 278 20 is_stmt 0 view .LVU487
+ 1287 004a 45F62563 		movw	r3, #24101
+ 1288 004e 3380     		strh	r3, [r6]	@ movhi
+ 279:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 1289              		.loc 1 279 14 is_stmt 1 view .LVU488
+ 234:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     switch (opt) {
+ 1290              		.loc 1 234 17 is_stmt 0 view .LVU489
+ 1291 0050 0024     		movs	r4, #0
+ 1292              	.LVL128:
+ 279:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****     }
+ 1293              		.loc 1 279 14 view .LVU490
+ 1294 0052 E5E7     		b	.L98
+ 1295              	.LVL129:
+ 1296              	.L101:
+ 237:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_DBG_EN > 0u)
+ 1297              		.loc 1 237 14 is_stmt 1 view .LVU491
+ 237:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_DBG_EN > 0u)
+ 1298              		.loc 1 237 29 is_stmt 0 view .LVU492
+ 1299 0054 6B68     		ldr	r3, [r5, #4]
+ 237:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** #if (OS_CFG_DBG_EN > 0u)
+ 1300              		.loc 1 237 17 view .LVU493
+ 1301 0056 2BB1     		cbz	r3, .L111
+ 247:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 *p_err = OS_ERR_TASK_WAITING;
+ 1302              		.loc 1 247 18 is_stmt 1 view .LVU494
+ 247:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 *p_err = OS_ERR_TASK_WAITING;
+ 1303              		.loc 1 247 18 view .LVU495
+ 247:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 *p_err = OS_ERR_TASK_WAITING;
+ 1304              		.loc 1 247 18 view .LVU496
+ 1305 0058 FFF7FEFF 		bl	CPU_SR_Restore
+ 1306              	.LVL130:
+ 247:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 *p_err = OS_ERR_TASK_WAITING;
+ 1307              		.loc 1 247 18 discriminator 1 view .LVU497
+ 247:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 *p_err = OS_ERR_TASK_WAITING;
+ 1308              		.loc 1 247 18 discriminator 1 view .LVU498
+ 248:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              }
+ 1309              		.loc 1 248 17 view .LVU499
+ 248:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              }
+ 1310              		.loc 1 248 24 is_stmt 0 view .LVU500
+ 1311 005c 47F25F13 		movw	r3, #29023
+ 1312 0060 3380     		strh	r3, [r6]	@ movhi
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 46
+
+
+ 1313 0062 DDE7     		b	.L98
+ 1314              	.LVL131:
+ 1315              	.L111:
+ 242:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                  OS_QClr(p_q);
+ 1316              		.loc 1 242 37 is_stmt 1 view .LVU501
+ 243:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                  CPU_CRITICAL_EXIT();
+ 1317              		.loc 1 243 18 view .LVU502
+ 1318 0064 2846     		mov	r0, r5
+ 1319              	.LVL132:
+ 243:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                  CPU_CRITICAL_EXIT();
+ 1320              		.loc 1 243 18 is_stmt 0 view .LVU503
+ 1321 0066 FFF7FEFF 		bl	OS_QClr
+ 1322              	.LVL133:
+ 244:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 *p_err = OS_ERR_NONE;
+ 1323              		.loc 1 244 18 is_stmt 1 view .LVU504
+ 244:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 *p_err = OS_ERR_NONE;
+ 1324              		.loc 1 244 18 view .LVU505
+ 244:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 *p_err = OS_ERR_NONE;
+ 1325              		.loc 1 244 18 view .LVU506
+ 1326 006a 3846     		mov	r0, r7
+ 1327 006c FFF7FEFF 		bl	CPU_SR_Restore
+ 1328              	.LVL134:
+ 244:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 *p_err = OS_ERR_NONE;
+ 1329              		.loc 1 244 18 discriminator 1 view .LVU507
+ 244:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                 *p_err = OS_ERR_NONE;
+ 1330              		.loc 1 244 18 discriminator 1 view .LVU508
+ 245:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              } else {
+ 1331              		.loc 1 245 17 view .LVU509
+ 245:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              } else {
+ 1332              		.loc 1 245 24 is_stmt 0 view .LVU510
+ 1333 0070 0023     		movs	r3, #0
+ 1334 0072 3380     		strh	r3, [r6]	@ movhi
+ 1335 0074 D4E7     		b	.L98
+ 1336              	.LVL135:
+ 1337              	.L105:
+ 259:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                  OS_PendAbort(p_tcb,
+ 1338              		.loc 1 259 18 is_stmt 1 view .LVU511
+ 260:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                               ts,
+ 1339              		.loc 1 260 18 view .LVU512
+ 1340 0076 0222     		movs	r2, #2
+ 1341 0078 0021     		movs	r1, #0
+ 1342 007a FFF7FEFF 		bl	OS_PendAbort
+ 1343              	.LVL136:
+ 263:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              }
+ 1344              		.loc 1 263 18 view .LVU513
+ 263:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              }
+ 1345              		.loc 1 263 27 is_stmt 0 view .LVU514
+ 1346 007e 0134     		adds	r4, r4, #1
+ 1347              	.LVL137:
+ 263:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              }
+ 1348              		.loc 1 263 27 view .LVU515
+ 1349 0080 A4B2     		uxth	r4, r4
+ 1350              	.LVL138:
+ 1351              	.L102:
+ 258:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                  p_tcb = p_pend_list->HeadPtr;
+ 1352              		.loc 1 258 42 is_stmt 1 view .LVU516
+ 258:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                  p_tcb = p_pend_list->HeadPtr;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 47
+
+
+ 1353              		.loc 1 258 32 is_stmt 0 view .LVU517
+ 1354 0082 6868     		ldr	r0, [r5, #4]
+ 258:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****                  p_tcb = p_pend_list->HeadPtr;
+ 1355              		.loc 1 258 42 view .LVU518
+ 1356 0084 0028     		cmp	r0, #0
+ 1357 0086 F6D1     		bne	.L105
+ 269:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OS_QClr(p_q);
+ 1358              		.loc 1 269 33 is_stmt 1 view .LVU519
+ 270:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              CPU_CRITICAL_EXIT();
+ 1359              		.loc 1 270 14 view .LVU520
+ 1360 0088 2846     		mov	r0, r5
+ 1361 008a FFF7FEFF 		bl	OS_QClr
+ 1362              	.LVL139:
+ 271:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OSSched();                                         /* Find highest priority task ready
+ 1363              		.loc 1 271 14 view .LVU521
+ 271:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OSSched();                                         /* Find highest priority task ready
+ 1364              		.loc 1 271 14 view .LVU522
+ 271:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OSSched();                                         /* Find highest priority task ready
+ 1365              		.loc 1 271 14 view .LVU523
+ 1366 008e 3846     		mov	r0, r7
+ 1367 0090 FFF7FEFF 		bl	CPU_SR_Restore
+ 1368              	.LVL140:
+ 271:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OSSched();                                         /* Find highest priority task ready
+ 1369              		.loc 1 271 14 discriminator 1 view .LVU524
+ 271:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              OSSched();                                         /* Find highest priority task ready
+ 1370              		.loc 1 271 14 discriminator 1 view .LVU525
+ 272:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****             *p_err = OS_ERR_NONE;
+ 1371              		.loc 1 272 14 view .LVU526
+ 1372 0094 FFF7FEFF 		bl	OSSched
+ 1373              	.LVL141:
+ 273:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 1374              		.loc 1 273 13 view .LVU527
+ 273:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****              break;
+ 1375              		.loc 1 273 20 is_stmt 0 view .LVU528
+ 1376 0098 0023     		movs	r3, #0
+ 1377 009a 3380     		strh	r3, [r6]	@ movhi
+ 274:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c **** 
+ 1378              		.loc 1 274 14 is_stmt 1 view .LVU529
+ 1379 009c C0E7     		b	.L98
+ 1380              	.LVL142:
+ 1381              	.L106:
+ 235:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_q.c ****         case OS_OPT_DEL_NO_PEND:                                /* Delete message queue only if no 
+ 1382              		.loc 1 235 5 is_stmt 0 view .LVU530
+ 1383 009e 0024     		movs	r4, #0
+ 1384 00a0 EFE7     		b	.L102
+ 1385              	.L113:
+ 1386 00a2 00BF     		.align	2
+ 1387              	.L112:
+ 1388 00a4 00000000 		.word	OSIntNestingCtr
+ 1389 00a8 51554555 		.word	1430607185
+ 1390              		.cfi_endproc
+ 1391              	.LFE1:
+ 1393              		.text
+ 1394              	.Letext0:
+ 1395              		.file 2 "./UserSrc/uCOS_v3.08/uC-CPU/ARM-Cortex-M/ARMv7-M/GNU/cpu.h"
+ 1396              		.file 3 "./UserSrc/uCOS_v3.08/uC-CPU/cpu_core.h"
+ 1397              		.file 4 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os_type.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 48
+
+
+ 1398              		.file 5 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccqgrkya.s 			page 49
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 os_q.c
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:20     .text.OSQCreate:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:26     .text.OSQCreate:00000000 OSQCreate
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:161    .text.OSQCreate:00000068 $d
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:167    .text.OSQFlush:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:173    .text.OSQFlush:00000000 OSQFlush
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:280    .text.OSQFlush:00000054 $d
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:286    .text.OSQPend:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:292    .text.OSQPend:00000000 OSQPend
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:448    .text.OSQPend:00000098 $d
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:453    .text.OSQPend:0000009c $t
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:666    .text.OSQPend:00000154 $d
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:674    .text.OSQPendAbort:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:680    .text.OSQPendAbort:00000000 OSQPendAbort
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:871    .text.OSQPendAbort:000000a8 $d
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:877    .text.OSQPost:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:883    .text.OSQPost:00000000 OSQPost
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:1112   .text.OSQPost:000000d8 $d
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:1117   .text.OS_QClr:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:1123   .text.OS_QClr:00000000 OS_QClr
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:1168   .text.OS_QClr:00000024 $d
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:1173   .text.OSQDel:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:1179   .text.OSQDel:00000000 OSQDel
+C:\Users\HP\AppData\Local\Temp\ccqgrkya.s:1388   .text.OSQDel:000000a4 $d
+
+UNDEFINED SYMBOLS
+CPU_SR_Save
+OS_MsgQInit
+OS_PendListInit
+CPU_SR_Restore
+OSIntNestingCtr
+OS_MsgQFreeAll
+OS_MsgQGet
+OS_Pend
+OSSched
+OSSchedLockNestingCtr
+OSTCBCurPtr
+OS_PendAbort
+OS_Post
+OS_MsgQPut

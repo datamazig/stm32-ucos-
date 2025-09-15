@@ -1,0 +1,275 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccuftPAD.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"os_var.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os_var.c"
+  19              		.global	OSTCBHighRdyPtr
+  20              		.section	.bss.OSTCBHighRdyPtr,"aw",%nobits
+  21              		.align	2
+  24              	OSTCBHighRdyPtr:
+  25 0000 00000000 		.space	4
+  26              		.global	OSTCBCurPtr
+  27              		.section	.bss.OSTCBCurPtr,"aw",%nobits
+  28              		.align	2
+  31              	OSTCBCurPtr:
+  32 0000 00000000 		.space	4
+  33              		.global	OSTmrToTicksMult
+  34              		.section	.bss.OSTmrToTicksMult,"aw",%nobits
+  35              		.align	2
+  38              	OSTmrToTicksMult:
+  39 0000 00000000 		.space	4
+  40              		.global	OSTmrTaskTickBase
+  41              		.section	.bss.OSTmrTaskTickBase,"aw",%nobits
+  42              		.align	2
+  45              	OSTmrTaskTickBase:
+  46 0000 00000000 		.space	4
+  47              		.global	OSTmrTaskTCB
+  48              		.section	.bss.OSTmrTaskTCB,"aw",%nobits
+  49              		.align	2
+  52              	OSTmrTaskTCB:
+  53 0000 00000000 		.space	112
+  53      00000000 
+  53      00000000 
+  53      00000000 
+  53      00000000 
+  54              		.global	OSTmrMutex
+  55              		.section	.bss.OSTmrMutex,"aw",%nobits
+  56              		.align	2
+  59              	OSTmrMutex:
+  60 0000 00000000 		.space	24
+  60      00000000 
+  60      00000000 
+  60      00000000 
+  60      00000000 
+  61              		.global	OSTmrCond
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccuftPAD.s 			page 2
+
+
+  62              		.section	.bss.OSTmrCond,"aw",%nobits
+  63              		.align	2
+  66              	OSTmrCond:
+  67 0000 00000000 		.space	16
+  67      00000000 
+  67      00000000 
+  67      00000000 
+  68              		.global	OSTmrListPtr
+  69              		.section	.bss.OSTmrListPtr,"aw",%nobits
+  70              		.align	2
+  73              	OSTmrListPtr:
+  74 0000 00000000 		.space	4
+  75              		.global	OSTickList
+  76              		.section	.bss.OSTickList,"aw",%nobits
+  77              		.align	2
+  80              	OSTickList:
+  81 0000 00000000 		.space	4
+  82              		.global	OSTickCtr
+  83              		.section	.bss.OSTickCtr,"aw",%nobits
+  84              		.align	2
+  87              	OSTickCtr:
+  88 0000 00000000 		.space	4
+  89              		.global	OSTaskRegNextAvailID
+  90              		.section	.bss.OSTaskRegNextAvailID,"aw",%nobits
+  93              	OSTaskRegNextAvailID:
+  94 0000 00       		.space	1
+  95              		.global	OSTaskQty
+  96              		.section	.bss.OSTaskQty,"aw",%nobits
+  97              		.align	1
+ 100              	OSTaskQty:
+ 101 0000 0000     		.space	2
+ 102              		.global	OSSchedRoundRobinEn
+ 103              		.section	.bss.OSSchedRoundRobinEn,"aw",%nobits
+ 106              	OSSchedRoundRobinEn:
+ 107 0000 00       		.space	1
+ 108              		.global	OSSchedRoundRobinDfltTimeQuanta
+ 109              		.section	.bss.OSSchedRoundRobinDfltTimeQuanta,"aw",%nobits
+ 110              		.align	2
+ 113              	OSSchedRoundRobinDfltTimeQuanta:
+ 114 0000 00000000 		.space	4
+ 115              		.global	OSSchedLockNestingCtr
+ 116              		.section	.bss.OSSchedLockNestingCtr,"aw",%nobits
+ 119              	OSSchedLockNestingCtr:
+ 120 0000 00       		.space	1
+ 121              		.global	OSRdyList
+ 122              		.section	.bss.OSRdyList,"aw",%nobits
+ 123              		.align	2
+ 126              	OSRdyList:
+ 127 0000 00000000 		.space	512
+ 127      00000000 
+ 127      00000000 
+ 127      00000000 
+ 127      00000000 
+ 128              		.global	OSPrioTbl
+ 129              		.section	.bss.OSPrioTbl,"aw",%nobits
+ 130              		.align	2
+ 133              	OSPrioTbl:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccuftPAD.s 			page 3
+
+
+ 134 0000 00000000 		.space	8
+ 134      00000000 
+ 135              		.global	OSPrioHighRdy
+ 136              		.section	.bss.OSPrioHighRdy,"aw",%nobits
+ 139              	OSPrioHighRdy:
+ 140 0000 00       		.space	1
+ 141              		.global	OSPrioCur
+ 142              		.section	.bss.OSPrioCur,"aw",%nobits
+ 145              	OSPrioCur:
+ 146 0000 00       		.space	1
+ 147              		.global	OSMsgPool
+ 148              		.section	.bss.OSMsgPool,"aw",%nobits
+ 149              		.align	2
+ 152              	OSMsgPool:
+ 153 0000 00000000 		.space	8
+ 153      00000000 
+ 154              		.global	OSInitialized
+ 155              		.section	.bss.OSInitialized,"aw",%nobits
+ 158              	OSInitialized:
+ 159 0000 00       		.space	1
+ 160              		.global	OSRunning
+ 161              		.section	.bss.OSRunning,"aw",%nobits
+ 164              	OSRunning:
+ 165 0000 00       		.space	1
+ 166              		.global	OSIntNestingCtr
+ 167              		.section	.bss.OSIntNestingCtr,"aw",%nobits
+ 170              	OSIntNestingCtr:
+ 171 0000 00       		.space	1
+ 172              		.global	OSIdleTaskTCB
+ 173              		.section	.bss.OSIdleTaskTCB,"aw",%nobits
+ 174              		.align	2
+ 177              	OSIdleTaskTCB:
+ 178 0000 00000000 		.space	112
+ 178      00000000 
+ 178      00000000 
+ 178      00000000 
+ 178      00000000 
+ 179              		.global	OS_AppTimeTickHookPtr
+ 180              		.section	.bss.OS_AppTimeTickHookPtr,"aw",%nobits
+ 181              		.align	2
+ 184              	OS_AppTimeTickHookPtr:
+ 185 0000 00000000 		.space	4
+ 186              		.global	OS_AppTaskSwHookPtr
+ 187              		.section	.bss.OS_AppTaskSwHookPtr,"aw",%nobits
+ 188              		.align	2
+ 191              	OS_AppTaskSwHookPtr:
+ 192 0000 00000000 		.space	4
+ 193              		.global	OS_AppStatTaskHookPtr
+ 194              		.section	.bss.OS_AppStatTaskHookPtr,"aw",%nobits
+ 195              		.align	2
+ 198              	OS_AppStatTaskHookPtr:
+ 199 0000 00000000 		.space	4
+ 200              		.global	OS_AppIdleTaskHookPtr
+ 201              		.section	.bss.OS_AppIdleTaskHookPtr,"aw",%nobits
+ 202              		.align	2
+ 205              	OS_AppIdleTaskHookPtr:
+ 206 0000 00000000 		.space	4
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccuftPAD.s 			page 4
+
+
+ 207              		.global	OS_AppTaskReturnHookPtr
+ 208              		.section	.bss.OS_AppTaskReturnHookPtr,"aw",%nobits
+ 209              		.align	2
+ 212              	OS_AppTaskReturnHookPtr:
+ 213 0000 00000000 		.space	4
+ 214              		.global	OS_AppTaskDelHookPtr
+ 215              		.section	.bss.OS_AppTaskDelHookPtr,"aw",%nobits
+ 216              		.align	2
+ 219              	OS_AppTaskDelHookPtr:
+ 220 0000 00000000 		.space	4
+ 221              		.global	OS_AppTaskCreateHookPtr
+ 222              		.section	.bss.OS_AppTaskCreateHookPtr,"aw",%nobits
+ 223              		.align	2
+ 226              	OS_AppTaskCreateHookPtr:
+ 227 0000 00000000 		.space	4
+ 228              		.text
+ 229              	.Letext0:
+ 230              		.file 2 "./UserSrc/uCOS_v3.08/uC-CPU/ARM-Cortex-M/ARMv7-M/GNU/cpu.h"
+ 231              		.file 3 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os_type.h"
+ 232              		.file 4 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccuftPAD.s 			page 5
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 os_var.c
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:24     .bss.OSTCBHighRdyPtr:00000000 OSTCBHighRdyPtr
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:21     .bss.OSTCBHighRdyPtr:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:31     .bss.OSTCBCurPtr:00000000 OSTCBCurPtr
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:28     .bss.OSTCBCurPtr:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:38     .bss.OSTmrToTicksMult:00000000 OSTmrToTicksMult
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:35     .bss.OSTmrToTicksMult:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:45     .bss.OSTmrTaskTickBase:00000000 OSTmrTaskTickBase
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:42     .bss.OSTmrTaskTickBase:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:52     .bss.OSTmrTaskTCB:00000000 OSTmrTaskTCB
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:49     .bss.OSTmrTaskTCB:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:59     .bss.OSTmrMutex:00000000 OSTmrMutex
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:56     .bss.OSTmrMutex:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:66     .bss.OSTmrCond:00000000 OSTmrCond
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:63     .bss.OSTmrCond:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:73     .bss.OSTmrListPtr:00000000 OSTmrListPtr
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:70     .bss.OSTmrListPtr:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:80     .bss.OSTickList:00000000 OSTickList
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:77     .bss.OSTickList:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:87     .bss.OSTickCtr:00000000 OSTickCtr
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:84     .bss.OSTickCtr:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:93     .bss.OSTaskRegNextAvailID:00000000 OSTaskRegNextAvailID
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:94     .bss.OSTaskRegNextAvailID:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:100    .bss.OSTaskQty:00000000 OSTaskQty
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:97     .bss.OSTaskQty:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:106    .bss.OSSchedRoundRobinEn:00000000 OSSchedRoundRobinEn
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:107    .bss.OSSchedRoundRobinEn:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:113    .bss.OSSchedRoundRobinDfltTimeQuanta:00000000 OSSchedRoundRobinDfltTimeQuanta
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:110    .bss.OSSchedRoundRobinDfltTimeQuanta:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:119    .bss.OSSchedLockNestingCtr:00000000 OSSchedLockNestingCtr
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:120    .bss.OSSchedLockNestingCtr:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:126    .bss.OSRdyList:00000000 OSRdyList
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:123    .bss.OSRdyList:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:133    .bss.OSPrioTbl:00000000 OSPrioTbl
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:130    .bss.OSPrioTbl:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:139    .bss.OSPrioHighRdy:00000000 OSPrioHighRdy
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:140    .bss.OSPrioHighRdy:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:145    .bss.OSPrioCur:00000000 OSPrioCur
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:146    .bss.OSPrioCur:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:152    .bss.OSMsgPool:00000000 OSMsgPool
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:149    .bss.OSMsgPool:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:158    .bss.OSInitialized:00000000 OSInitialized
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:159    .bss.OSInitialized:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:164    .bss.OSRunning:00000000 OSRunning
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:165    .bss.OSRunning:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:170    .bss.OSIntNestingCtr:00000000 OSIntNestingCtr
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:171    .bss.OSIntNestingCtr:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:177    .bss.OSIdleTaskTCB:00000000 OSIdleTaskTCB
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:174    .bss.OSIdleTaskTCB:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:184    .bss.OS_AppTimeTickHookPtr:00000000 OS_AppTimeTickHookPtr
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:181    .bss.OS_AppTimeTickHookPtr:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:191    .bss.OS_AppTaskSwHookPtr:00000000 OS_AppTaskSwHookPtr
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:188    .bss.OS_AppTaskSwHookPtr:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:198    .bss.OS_AppStatTaskHookPtr:00000000 OS_AppStatTaskHookPtr
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:195    .bss.OS_AppStatTaskHookPtr:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:205    .bss.OS_AppIdleTaskHookPtr:00000000 OS_AppIdleTaskHookPtr
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccuftPAD.s 			page 6
+
+
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:202    .bss.OS_AppIdleTaskHookPtr:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:212    .bss.OS_AppTaskReturnHookPtr:00000000 OS_AppTaskReturnHookPtr
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:209    .bss.OS_AppTaskReturnHookPtr:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:219    .bss.OS_AppTaskDelHookPtr:00000000 OS_AppTaskDelHookPtr
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:216    .bss.OS_AppTaskDelHookPtr:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:226    .bss.OS_AppTaskCreateHookPtr:00000000 OS_AppTaskCreateHookPtr
+C:\Users\HP\AppData\Local\Temp\ccuftPAD.s:223    .bss.OS_AppTaskCreateHookPtr:00000000 $d
+
+NO UNDEFINED SYMBOLS

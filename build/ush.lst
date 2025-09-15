@@ -1,0 +1,2052 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"ush.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/Libs/uShell/ush.c"
+  19              		.section	.text.USH_mGetchar,"ax",%progbits
+  20              		.align	1
+  21              		.syntax unified
+  22              		.thumb
+  23              		.thumb_func
+  25              	USH_mGetchar:
+  26              	.LVL0:
+  27              	.LFB3:
+   1:./UserSrc/Libs/uShell/ush.c **** /*****************************************************************************
+   2:./UserSrc/Libs/uShell/ush.c ****  ** File:
+   3:./UserSrc/Libs/uShell/ush.c ****  **   $Id: ush.c 1.0 2020/12/08 14:56:35EST thanhnt Exp  $
+   4:./UserSrc/Libs/uShell/ush.c ****  **
+   5:./UserSrc/Libs/uShell/ush.c ****  **  This software was created by VHT MbedTeam and may be used, distributed
+   6:./UserSrc/Libs/uShell/ush.c ****  **  and modified only pursuant to the terms of that agreement.
+   7:./UserSrc/Libs/uShell/ush.c ****  **
+   8:./UserSrc/Libs/uShell/ush.c ****  ** Purpose: 
+   9:./UserSrc/Libs/uShell/ush.c ****  **     This file contains the implement of uShell.
+  10:./UserSrc/Libs/uShell/ush.c ****  **
+  11:./UserSrc/Libs/uShell/ush.c ****  ** References:
+  12:./UserSrc/Libs/uShell/ush.c ****  **   
+  13:./UserSrc/Libs/uShell/ush.c ****  ** Notes:
+  14:./UserSrc/Libs/uShell/ush.c ****  **
+  15:./UserSrc/Libs/uShell/ush.c ****  **   $Log: ush.c  $
+  16:./UserSrc/Libs/uShell/ush.c ****  **   Revision 1.0 2020/12/08 14:56:35EST thanhnt 
+  17:./UserSrc/Libs/uShell/ush.c ****  **   Implement the lib.
+  18:./UserSrc/Libs/uShell/ush.c ****  *****************************************************************************/
+  19:./UserSrc/Libs/uShell/ush.c **** #include <stdarg.h>
+  20:./UserSrc/Libs/uShell/ush.c **** #include <stdio.h>
+  21:./UserSrc/Libs/uShell/ush.c **** #include "ush.h"
+  22:./UserSrc/Libs/uShell/ush.c **** #include "ush_libc.h"
+  23:./UserSrc/Libs/uShell/ush.c **** #include "ush_cmd.h"
+  24:./UserSrc/Libs/uShell/ush.c **** 
+  25:./UserSrc/Libs/uShell/ush.c **** /*****************************************************************************
+  26:./UserSrc/Libs/uShell/ush.c ****  * PRIVATE TYPEDEF
+  27:./UserSrc/Libs/uShell/ush.c ****  * ***************************************************************************/
+  28:./UserSrc/Libs/uShell/ush.c **** 
+  29:./UserSrc/Libs/uShell/ush.c **** typedef enum
+  30:./UserSrc/Libs/uShell/ush.c **** {
+  31:./UserSrc/Libs/uShell/ush.c ****     WAIT_NORMAL,
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 2
+
+
+  32:./UserSrc/Libs/uShell/ush.c ****     WAIT_SPEC_KEY,
+  33:./UserSrc/Libs/uShell/ush.c ****     WAIT_FUNC_KEY,
+  34:./UserSrc/Libs/uShell/ush.c **** } USH_InputStat_t;
+  35:./UserSrc/Libs/uShell/ush.c **** 
+  36:./UserSrc/Libs/uShell/ush.c **** typedef struct {
+  37:./UserSrc/Libs/uShell/ush.c ****     USH_InputStat_t            stat;
+  38:./UserSrc/Libs/uShell/ush.c ****     uint8_t                    line[USH_CFG_CMD_SIZE];
+  39:./UserSrc/Libs/uShell/ush.c ****     uint8_t                    line_position;
+  40:./UserSrc/Libs/uShell/ush.c ****     uint8_t                    line_curpos;
+  41:./UserSrc/Libs/uShell/ush.c ****     SList_t                    shellList;
+  42:./UserSrc/Libs/uShell/ush.c **** 
+  43:./UserSrc/Libs/uShell/ush.c ****     USH_PrintMsgFunc_t         fcnPrintOut;
+  44:./UserSrc/Libs/uShell/ush.c ****     USH_GetCharFunc_t          fcnGetChar;
+  45:./UserSrc/Libs/uShell/ush.c **** 
+  46:./UserSrc/Libs/uShell/ush.c **** #ifdef USH_USING_HISTORY
+  47:./UserSrc/Libs/uShell/ush.c ****     uint16_t                   current_history;
+  48:./UserSrc/Libs/uShell/ush.c ****     uint16_t                   history_count;
+  49:./UserSrc/Libs/uShell/ush.c ****     uint8_t                    cmd_history[USH_CFG_HISTORY_LINES][USH_CFG_CMD_SIZE];
+  50:./UserSrc/Libs/uShell/ush.c **** #endif
+  51:./UserSrc/Libs/uShell/ush.c **** 
+  52:./UserSrc/Libs/uShell/ush.c **** #ifdef USH_USING_AUTH
+  53:./UserSrc/Libs/uShell/ush.c ****     uint8_t                    password[USH_AUTH_PASSWD_MAX];
+  54:./UserSrc/Libs/uShell/ush.c **** #endif
+  55:./UserSrc/Libs/uShell/ush.c **** } USH_Shell_t;
+  56:./UserSrc/Libs/uShell/ush.c **** 
+  57:./UserSrc/Libs/uShell/ush.c **** /*****************************************************************************
+  58:./UserSrc/Libs/uShell/ush.c ****  * PRIVATE RESOURCE
+  59:./UserSrc/Libs/uShell/ush.c ****  * ***************************************************************************/
+  60:./UserSrc/Libs/uShell/ush.c **** static USH_Shell_t gShell;
+  61:./UserSrc/Libs/uShell/ush.c **** 
+  62:./UserSrc/Libs/uShell/ush.c **** /*****************************************************************************
+  63:./UserSrc/Libs/uShell/ush.c ****  * PRIVATE PROTOTYPE DECLARATION
+  64:./UserSrc/Libs/uShell/ush.c ****  * ***************************************************************************/
+  65:./UserSrc/Libs/uShell/ush.c **** static int USH_mGetchar(USH_Shell_t *shell);
+  66:./UserSrc/Libs/uShell/ush.c **** 
+  67:./UserSrc/Libs/uShell/ush.c **** #ifdef USH_USING_HISTORY
+  68:./UserSrc/Libs/uShell/ush.c **** static void USH_HistoryHandle(USH_Shell_t *shell);
+  69:./UserSrc/Libs/uShell/ush.c **** static void USH_HistoryPush(USH_Shell_t *shell);
+  70:./UserSrc/Libs/uShell/ush.c **** #endif
+  71:./UserSrc/Libs/uShell/ush.c **** 
+  72:./UserSrc/Libs/uShell/ush.c **** #ifdef USH_USING_AUTH
+  73:./UserSrc/Libs/uShell/ush.c **** static uint8_t* USH_GetPassword(USH_Shell_t *shell);
+  74:./UserSrc/Libs/uShell/ush.c **** static void USH_WaitAuth(USH_Shell_t *shell);
+  75:./UserSrc/Libs/uShell/ush.c **** #endif
+  76:./UserSrc/Libs/uShell/ush.c **** 
+  77:./UserSrc/Libs/uShell/ush.c **** /*****************************************************************************
+  78:./UserSrc/Libs/uShell/ush.c ****  * PRIVATE FUNCTIONS
+  79:./UserSrc/Libs/uShell/ush.c ****  * ***************************************************************************/
+  80:./UserSrc/Libs/uShell/ush.c **** static int USH_mGetchar(USH_Shell_t *shell)
+  81:./UserSrc/Libs/uShell/ush.c **** {
+  28              		.loc 1 81 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32              		.loc 1 81 1 is_stmt 0 view .LVU1
+  33 0000 08B5     		push	{r3, lr}
+  34              	.LCFI0:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 3
+
+
+  35              		.cfi_def_cfa_offset 8
+  36              		.cfi_offset 3, -8
+  37              		.cfi_offset 14, -4
+  82:./UserSrc/Libs/uShell/ush.c ****     if (shell->fcnGetChar)
+  38              		.loc 1 82 5 is_stmt 1 view .LVU2
+  39              		.loc 1 82 14 is_stmt 0 view .LVU3
+  40 0002 D0F88430 		ldr	r3, [r0, #132]
+  41              		.loc 1 82 8 view .LVU4
+  42 0006 0BB1     		cbz	r3, .L3
+  83:./UserSrc/Libs/uShell/ush.c ****     {
+  84:./UserSrc/Libs/uShell/ush.c ****         return shell->fcnGetChar();
+  43              		.loc 1 84 9 is_stmt 1 view .LVU5
+  44              		.loc 1 84 16 is_stmt 0 view .LVU6
+  45 0008 9847     		blx	r3
+  46              	.LVL1:
+  47              	.L1:
+  85:./UserSrc/Libs/uShell/ush.c ****     }
+  86:./UserSrc/Libs/uShell/ush.c ****     return '\0';
+  87:./UserSrc/Libs/uShell/ush.c **** }
+  48              		.loc 1 87 1 view .LVU7
+  49 000a 08BD     		pop	{r3, pc}
+  50              	.LVL2:
+  51              	.L3:
+  86:./UserSrc/Libs/uShell/ush.c **** }
+  52              		.loc 1 86 12 view .LVU8
+  53 000c 0020     		movs	r0, #0
+  54              	.LVL3:
+  86:./UserSrc/Libs/uShell/ush.c **** }
+  55              		.loc 1 86 12 view .LVU9
+  56 000e FCE7     		b	.L1
+  57              		.cfi_endproc
+  58              	.LFE3:
+  60              		.section	.text.USH_HistoryPush,"ax",%progbits
+  61              		.align	1
+  62              		.syntax unified
+  63              		.thumb
+  64              		.thumb_func
+  66              	USH_HistoryPush:
+  67              	.LVL4:
+  68              	.LFB5:
+  88:./UserSrc/Libs/uShell/ush.c **** 
+  89:./UserSrc/Libs/uShell/ush.c **** #ifdef USH_USING_HISTORY
+  90:./UserSrc/Libs/uShell/ush.c **** static void USH_HistoryHandle(USH_Shell_t *shell)
+  91:./UserSrc/Libs/uShell/ush.c **** {
+  92:./UserSrc/Libs/uShell/ush.c ****     // Clear current line
+  93:./UserSrc/Libs/uShell/ush.c ****     USH_Printf("\033[2K\r");
+  94:./UserSrc/Libs/uShell/ush.c ****     USH_Printf("%s%s", USH_GetPrompt(), shell->line);
+  95:./UserSrc/Libs/uShell/ush.c **** }
+  96:./UserSrc/Libs/uShell/ush.c **** 
+  97:./UserSrc/Libs/uShell/ush.c **** static void USH_HistoryPush(USH_Shell_t *shell)
+  98:./UserSrc/Libs/uShell/ush.c **** {
+  69              		.loc 1 98 1 is_stmt 1 view -0
+  70              		.cfi_startproc
+  71              		@ args = 0, pretend = 0, frame = 0
+  72              		@ frame_needed = 0, uses_anonymous_args = 0
+  73              		.loc 1 98 1 is_stmt 0 view .LVU11
+  74 0000 70B5     		push	{r4, r5, r6, lr}
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 4
+
+
+  75              	.LCFI1:
+  76              		.cfi_def_cfa_offset 16
+  77              		.cfi_offset 4, -16
+  78              		.cfi_offset 5, -12
+  79              		.cfi_offset 6, -8
+  80              		.cfi_offset 14, -4
+  81 0002 0446     		mov	r4, r0
+  99:./UserSrc/Libs/uShell/ush.c ****     if (shell->line_position != 0)
+  82              		.loc 1 99 5 is_stmt 1 view .LVU12
+  83              		.loc 1 99 14 is_stmt 0 view .LVU13
+  84 0004 90F87930 		ldrb	r3, [r0, #121]	@ zero_extendqisi2
+  85              		.loc 1 99 8 view .LVU14
+  86 0008 83B3     		cbz	r3, .L6
+ 100:./UserSrc/Libs/uShell/ush.c ****     {
+ 101:./UserSrc/Libs/uShell/ush.c ****         /* push history */
+ 102:./UserSrc/Libs/uShell/ush.c ****         if (shell->history_count >= USH_CFG_HISTORY_LINES)
+  87              		.loc 1 102 9 is_stmt 1 view .LVU15
+  88              		.loc 1 102 18 is_stmt 0 view .LVU16
+  89 000a B0F88A30 		ldrh	r3, [r0, #138]
+  90              		.loc 1 102 12 view .LVU17
+  91 000e 092B     		cmp	r3, #9
+  92 0010 31D8     		bhi	.L13
+ 103:./UserSrc/Libs/uShell/ush.c ****         {
+ 104:./UserSrc/Libs/uShell/ush.c ****             /* if current cmd is same as last cmd, don't push */
+ 105:./UserSrc/Libs/uShell/ush.c ****             if (ush_memcmp(&shell->cmd_history[USH_CFG_HISTORY_LINES - 1], shell->line, USH_CFG_CMD
+ 106:./UserSrc/Libs/uShell/ush.c ****             {
+ 107:./UserSrc/Libs/uShell/ush.c ****                 /* move history */
+ 108:./UserSrc/Libs/uShell/ush.c ****                 int index;
+ 109:./UserSrc/Libs/uShell/ush.c ****                 for (index = 0; index < USH_CFG_HISTORY_LINES - 1; index ++)
+ 110:./UserSrc/Libs/uShell/ush.c ****                 {
+ 111:./UserSrc/Libs/uShell/ush.c ****                     ush_memcpy(&shell->cmd_history[index][0],
+ 112:./UserSrc/Libs/uShell/ush.c ****                            &shell->cmd_history[index + 1][0], USH_CFG_CMD_SIZE);
+ 113:./UserSrc/Libs/uShell/ush.c ****                 }
+ 114:./UserSrc/Libs/uShell/ush.c ****                 ush_memset(&shell->cmd_history[index][0], 0, USH_CFG_CMD_SIZE);
+ 115:./UserSrc/Libs/uShell/ush.c ****                 ush_memcpy(&shell->cmd_history[index][0], shell->line, shell->line_position);
+ 116:./UserSrc/Libs/uShell/ush.c **** 
+ 117:./UserSrc/Libs/uShell/ush.c ****                 /* it's the maximum history */
+ 118:./UserSrc/Libs/uShell/ush.c ****                 shell->history_count = USH_CFG_HISTORY_LINES;
+ 119:./UserSrc/Libs/uShell/ush.c ****             }
+ 120:./UserSrc/Libs/uShell/ush.c ****         }
+ 121:./UserSrc/Libs/uShell/ush.c ****         else
+ 122:./UserSrc/Libs/uShell/ush.c ****         {
+ 123:./UserSrc/Libs/uShell/ush.c ****             /* if current cmd is same as last cmd, don't push */
+ 124:./UserSrc/Libs/uShell/ush.c ****             if (shell->history_count == 0 || ush_memcmp(&shell->cmd_history[shell->history_count - 
+  93              		.loc 1 124 13 is_stmt 1 view .LVU18
+  94              		.loc 1 124 16 is_stmt 0 view .LVU19
+  95 0012 5BB1     		cbz	r3, .L10
+  96              		.loc 1 124 98 discriminator 1 view .LVU20
+  97 0014 013B     		subs	r3, r3, #1
+  98              		.loc 1 124 57 discriminator 1 view .LVU21
+  99 0016 C3EB0313 		rsb	r3, r3, r3, lsl #4
+ 100 001a D800     		lsls	r0, r3, #3
+ 101              	.LVL5:
+ 102              		.loc 1 124 57 discriminator 1 view .LVU22
+ 103 001c 8830     		adds	r0, r0, #136
+ 104 001e 2044     		add	r0, r0, r4
+ 105              		.loc 1 124 46 discriminator 1 view .LVU23
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 5
+
+
+ 106 0020 7822     		movs	r2, #120
+ 107 0022 611C     		adds	r1, r4, #1
+ 108 0024 0430     		adds	r0, r0, #4
+ 109 0026 FFF7FEFF 		bl	ush_memcmp
+ 110              	.LVL6:
+ 111              		.loc 1 124 43 discriminator 1 view .LVU24
+ 112 002a F8B1     		cbz	r0, .L6
+ 113              	.L10:
+ 125:./UserSrc/Libs/uShell/ush.c ****             {
+ 126:./UserSrc/Libs/uShell/ush.c ****                 shell->current_history = shell->history_count;
+ 114              		.loc 1 126 17 is_stmt 1 view .LVU25
+ 115              		.loc 1 126 47 is_stmt 0 view .LVU26
+ 116 002c B4F88A30 		ldrh	r3, [r4, #138]
+ 117              		.loc 1 126 40 view .LVU27
+ 118 0030 A4F88830 		strh	r3, [r4, #136]	@ movhi
+ 127:./UserSrc/Libs/uShell/ush.c ****                 ush_memset(&shell->cmd_history[shell->history_count][0], 0, USH_CFG_CMD_SIZE);
+ 119              		.loc 1 127 17 is_stmt 1 view .LVU28
+ 120              		.loc 1 127 28 is_stmt 0 view .LVU29
+ 121 0034 C3EB0310 		rsb	r0, r3, r3, lsl #4
+ 122 0038 C000     		lsls	r0, r0, #3
+ 123 003a 8830     		adds	r0, r0, #136
+ 124 003c 2044     		add	r0, r0, r4
+ 125              		.loc 1 127 17 view .LVU30
+ 126 003e 7822     		movs	r2, #120
+ 127 0040 0021     		movs	r1, #0
+ 128 0042 0430     		adds	r0, r0, #4
+ 129 0044 FFF7FEFF 		bl	ush_memset
+ 130              	.LVL7:
+ 128:./UserSrc/Libs/uShell/ush.c ****                 ush_memcpy(&shell->cmd_history[shell->history_count][0], shell->line, shell->line_p
+ 131              		.loc 1 128 17 is_stmt 1 view .LVU31
+ 132              		.loc 1 128 53 is_stmt 0 view .LVU32
+ 133 0048 B4F88A30 		ldrh	r3, [r4, #138]
+ 134              		.loc 1 128 28 view .LVU33
+ 135 004c C3EB0310 		rsb	r0, r3, r3, lsl #4
+ 136 0050 C000     		lsls	r0, r0, #3
+ 137 0052 8830     		adds	r0, r0, #136
+ 138 0054 2044     		add	r0, r0, r4
+ 139              		.loc 1 128 17 view .LVU34
+ 140 0056 94F87920 		ldrb	r2, [r4, #121]	@ zero_extendqisi2
+ 141 005a 611C     		adds	r1, r4, #1
+ 142 005c 0430     		adds	r0, r0, #4
+ 143 005e FFF7FEFF 		bl	ush_memcpy
+ 144              	.LVL8:
+ 129:./UserSrc/Libs/uShell/ush.c **** 
+ 130:./UserSrc/Libs/uShell/ush.c ****                 /* increase count and set current history position */
+ 131:./UserSrc/Libs/uShell/ush.c ****                 shell->history_count ++;
+ 145              		.loc 1 131 17 is_stmt 1 view .LVU35
+ 146              		.loc 1 131 22 is_stmt 0 view .LVU36
+ 147 0062 B4F88A30 		ldrh	r3, [r4, #138]
+ 148              		.loc 1 131 38 view .LVU37
+ 149 0066 0133     		adds	r3, r3, #1
+ 150 0068 A4F88A30 		strh	r3, [r4, #138]	@ movhi
+ 151              	.L6:
+ 132:./UserSrc/Libs/uShell/ush.c ****             }
+ 133:./UserSrc/Libs/uShell/ush.c ****         }
+ 134:./UserSrc/Libs/uShell/ush.c ****     }
+ 135:./UserSrc/Libs/uShell/ush.c ****     shell->current_history = shell->history_count;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 6
+
+
+ 152              		.loc 1 135 5 is_stmt 1 view .LVU38
+ 153              		.loc 1 135 35 is_stmt 0 view .LVU39
+ 154 006c B4F88A30 		ldrh	r3, [r4, #138]
+ 155              		.loc 1 135 28 view .LVU40
+ 156 0070 A4F88830 		strh	r3, [r4, #136]	@ movhi
+ 136:./UserSrc/Libs/uShell/ush.c **** }
+ 157              		.loc 1 136 1 view .LVU41
+ 158 0074 70BD     		pop	{r4, r5, r6, pc}
+ 159              	.LVL9:
+ 160              	.L13:
+ 105:./UserSrc/Libs/uShell/ush.c ****             {
+ 161              		.loc 1 105 13 is_stmt 1 view .LVU42
+ 105:./UserSrc/Libs/uShell/ush.c ****             {
+ 162              		.loc 1 105 81 is_stmt 0 view .LVU43
+ 163 0076 461C     		adds	r6, r0, #1
+ 105:./UserSrc/Libs/uShell/ush.c ****             {
+ 164              		.loc 1 105 17 view .LVU44
+ 165 0078 7822     		movs	r2, #120
+ 166 007a 3146     		mov	r1, r6
+ 167 007c 00F2C440 		addw	r0, r0, #1220
+ 168              	.LVL10:
+ 105:./UserSrc/Libs/uShell/ush.c ****             {
+ 169              		.loc 1 105 17 view .LVU45
+ 170 0080 FFF7FEFF 		bl	ush_memcmp
+ 171              	.LVL11:
+ 105:./UserSrc/Libs/uShell/ush.c ****             {
+ 172              		.loc 1 105 16 discriminator 1 view .LVU46
+ 173 0084 0028     		cmp	r0, #0
+ 174 0086 F1D0     		beq	.L6
+ 175              	.LBB2:
+ 109:./UserSrc/Libs/uShell/ush.c ****                 {
+ 176              		.loc 1 109 28 view .LVU47
+ 177 0088 0025     		movs	r5, #0
+ 178 008a 0FE0     		b	.L8
+ 179              	.LVL12:
+ 180              	.L9:
+ 111:./UserSrc/Libs/uShell/ush.c ****                            &shell->cmd_history[index + 1][0], USH_CFG_CMD_SIZE);
+ 181              		.loc 1 111 21 is_stmt 1 view .LVU48
+ 111:./UserSrc/Libs/uShell/ush.c ****                            &shell->cmd_history[index + 1][0], USH_CFG_CMD_SIZE);
+ 182              		.loc 1 111 32 is_stmt 0 view .LVU49
+ 183 008c C5EB0510 		rsb	r0, r5, r5, lsl #4
+ 184 0090 C000     		lsls	r0, r0, #3
+ 185 0092 8830     		adds	r0, r0, #136
+ 186 0094 2044     		add	r0, r0, r4
+ 112:./UserSrc/Libs/uShell/ush.c ****                 }
+ 187              		.loc 1 112 54 view .LVU50
+ 188 0096 0135     		adds	r5, r5, #1
+ 189              	.LVL13:
+ 112:./UserSrc/Libs/uShell/ush.c ****                 }
+ 190              		.loc 1 112 28 view .LVU51
+ 191 0098 C5EB0511 		rsb	r1, r5, r5, lsl #4
+ 192 009c C900     		lsls	r1, r1, #3
+ 193 009e 8831     		adds	r1, r1, #136
+ 194 00a0 2144     		add	r1, r1, r4
+ 111:./UserSrc/Libs/uShell/ush.c ****                            &shell->cmd_history[index + 1][0], USH_CFG_CMD_SIZE);
+ 195              		.loc 1 111 21 view .LVU52
+ 196 00a2 7822     		movs	r2, #120
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 7
+
+
+ 197 00a4 0431     		adds	r1, r1, #4
+ 198 00a6 0430     		adds	r0, r0, #4
+ 199 00a8 FFF7FEFF 		bl	ush_memcpy
+ 200              	.LVL14:
+ 109:./UserSrc/Libs/uShell/ush.c ****                 {
+ 201              		.loc 1 109 74 is_stmt 1 discriminator 3 view .LVU53
+ 202              	.L8:
+ 109:./UserSrc/Libs/uShell/ush.c ****                 {
+ 203              		.loc 1 109 39 discriminator 1 view .LVU54
+ 204 00ac 082D     		cmp	r5, #8
+ 205 00ae EDDD     		ble	.L9
+ 114:./UserSrc/Libs/uShell/ush.c ****                 ush_memcpy(&shell->cmd_history[index][0], shell->line, shell->line_position);
+ 206              		.loc 1 114 17 view .LVU55
+ 114:./UserSrc/Libs/uShell/ush.c ****                 ush_memcpy(&shell->cmd_history[index][0], shell->line, shell->line_position);
+ 207              		.loc 1 114 28 is_stmt 0 view .LVU56
+ 208 00b0 C5EB0515 		rsb	r5, r5, r5, lsl #4
+ 209              	.LVL15:
+ 114:./UserSrc/Libs/uShell/ush.c ****                 ush_memcpy(&shell->cmd_history[index][0], shell->line, shell->line_position);
+ 210              		.loc 1 114 28 view .LVU57
+ 211 00b4 ED00     		lsls	r5, r5, #3
+ 212 00b6 8835     		adds	r5, r5, #136
+ 213 00b8 2544     		add	r5, r5, r4
+ 214 00ba 0435     		adds	r5, r5, #4
+ 114:./UserSrc/Libs/uShell/ush.c ****                 ush_memcpy(&shell->cmd_history[index][0], shell->line, shell->line_position);
+ 215              		.loc 1 114 17 view .LVU58
+ 216 00bc 7822     		movs	r2, #120
+ 217 00be 0021     		movs	r1, #0
+ 218 00c0 2846     		mov	r0, r5
+ 219 00c2 FFF7FEFF 		bl	ush_memset
+ 220              	.LVL16:
+ 115:./UserSrc/Libs/uShell/ush.c **** 
+ 221              		.loc 1 115 17 is_stmt 1 view .LVU59
+ 222 00c6 94F87920 		ldrb	r2, [r4, #121]	@ zero_extendqisi2
+ 223 00ca 3146     		mov	r1, r6
+ 224 00cc 2846     		mov	r0, r5
+ 225 00ce FFF7FEFF 		bl	ush_memcpy
+ 226              	.LVL17:
+ 118:./UserSrc/Libs/uShell/ush.c ****             }
+ 227              		.loc 1 118 17 view .LVU60
+ 118:./UserSrc/Libs/uShell/ush.c ****             }
+ 228              		.loc 1 118 38 is_stmt 0 view .LVU61
+ 229 00d2 0A23     		movs	r3, #10
+ 230 00d4 A4F88A30 		strh	r3, [r4, #138]	@ movhi
+ 231 00d8 C8E7     		b	.L6
+ 232              	.LBE2:
+ 233              		.cfi_endproc
+ 234              	.LFE5:
+ 236              		.section	.text.USH_RegisterIO_Printf,"ax",%progbits
+ 237              		.align	1
+ 238              		.global	USH_RegisterIO_Printf
+ 239              		.syntax unified
+ 240              		.thumb
+ 241              		.thumb_func
+ 243              	USH_RegisterIO_Printf:
+ 244              	.LVL18:
+ 245              	.LFB6:
+ 137:./UserSrc/Libs/uShell/ush.c **** #endif
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 8
+
+
+ 138:./UserSrc/Libs/uShell/ush.c **** 
+ 139:./UserSrc/Libs/uShell/ush.c **** #ifdef USH_USING_AUTH
+ 140:./UserSrc/Libs/uShell/ush.c **** static uint8_t* USH_GetPassword(USH_Shell_t *shell)
+ 141:./UserSrc/Libs/uShell/ush.c **** {
+ 142:./UserSrc/Libs/uShell/ush.c ****     return shell->password;
+ 143:./UserSrc/Libs/uShell/ush.c **** }
+ 144:./UserSrc/Libs/uShell/ush.c **** 
+ 145:./UserSrc/Libs/uShell/ush.c **** static void USH_WaitAuth(USH_Shell_t *shell)
+ 146:./UserSrc/Libs/uShell/ush.c **** {
+ 147:./UserSrc/Libs/uShell/ush.c ****     int ch;
+ 148:./UserSrc/Libs/uShell/ush.c ****     uint8_t input_finish = USH_FALSE;
+ 149:./UserSrc/Libs/uShell/ush.c ****     uint8_t password[USH_AUTH_PASSWD_MAX] = { 0 };
+ 150:./UserSrc/Libs/uShell/ush.c ****     uint32_t cur_pos = 0;
+ 151:./UserSrc/Libs/uShell/ush.c ****     /* password not set */
+ 152:./UserSrc/Libs/uShell/ush.c ****     if (ush_strlen(USH_GetPassword(shell)) == 0) return;
+ 153:./UserSrc/Libs/uShell/ush.c **** 
+ 154:./UserSrc/Libs/uShell/ush.c ****     while (1)
+ 155:./UserSrc/Libs/uShell/ush.c ****     {
+ 156:./UserSrc/Libs/uShell/ush.c ****         USH_Printf("Password for login: ");
+ 157:./UserSrc/Libs/uShell/ush.c ****         while (!input_finish)
+ 158:./UserSrc/Libs/uShell/ush.c ****         {
+ 159:./UserSrc/Libs/uShell/ush.c ****             while (1)
+ 160:./UserSrc/Libs/uShell/ush.c ****             {
+ 161:./UserSrc/Libs/uShell/ush.c ****                 /* read one character from device */
+ 162:./UserSrc/Libs/uShell/ush.c ****                 ch = USH_mGetchar(shell);
+ 163:./UserSrc/Libs/uShell/ush.c ****                 if (ch < 0)
+ 164:./UserSrc/Libs/uShell/ush.c ****                 {
+ 165:./UserSrc/Libs/uShell/ush.c ****                     continue;
+ 166:./UserSrc/Libs/uShell/ush.c ****                 }
+ 167:./UserSrc/Libs/uShell/ush.c **** 
+ 168:./UserSrc/Libs/uShell/ush.c ****                 if (ch >= ' ' && ch <= '~' && cur_pos < USH_AUTH_PASSWD_MAX)
+ 169:./UserSrc/Libs/uShell/ush.c ****                 {
+ 170:./UserSrc/Libs/uShell/ush.c ****                     /* change the printable characters to '*' */
+ 171:./UserSrc/Libs/uShell/ush.c ****                     USH_Printf("*");
+ 172:./UserSrc/Libs/uShell/ush.c ****                     password[cur_pos++] = ch;
+ 173:./UserSrc/Libs/uShell/ush.c ****                 }
+ 174:./UserSrc/Libs/uShell/ush.c ****                 else if (ch == '\b' && cur_pos > 0)
+ 175:./UserSrc/Libs/uShell/ush.c ****                 {
+ 176:./UserSrc/Libs/uShell/ush.c ****                     /* backspace */
+ 177:./UserSrc/Libs/uShell/ush.c ****                     password[cur_pos] = '\0';
+ 178:./UserSrc/Libs/uShell/ush.c ****                     cur_pos--;
+ 179:./UserSrc/Libs/uShell/ush.c ****                     USH_Printf("\b \b");
+ 180:./UserSrc/Libs/uShell/ush.c ****                 }
+ 181:./UserSrc/Libs/uShell/ush.c ****                 else if (ch == '\r' || ch == '\n')
+ 182:./UserSrc/Libs/uShell/ush.c ****                 {
+ 183:./UserSrc/Libs/uShell/ush.c ****                     USH_Printf("\r\n");
+ 184:./UserSrc/Libs/uShell/ush.c ****                     input_finish = USH_TRUE;
+ 185:./UserSrc/Libs/uShell/ush.c ****                     break;
+ 186:./UserSrc/Libs/uShell/ush.c ****                 }
+ 187:./UserSrc/Libs/uShell/ush.c ****             }
+ 188:./UserSrc/Libs/uShell/ush.c ****         }
+ 189:./UserSrc/Libs/uShell/ush.c **** 
+ 190:./UserSrc/Libs/uShell/ush.c ****         if (!ush_strncmp(shell->password, password, USH_AUTH_PASSWD_MAX)) return;
+ 191:./UserSrc/Libs/uShell/ush.c ****         else
+ 192:./UserSrc/Libs/uShell/ush.c ****         {
+ 193:./UserSrc/Libs/uShell/ush.c ****             /* authentication failed */
+ 194:./UserSrc/Libs/uShell/ush.c ****             USH_Printf("Sorry, try again.\r\n");
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 9
+
+
+ 195:./UserSrc/Libs/uShell/ush.c ****             cur_pos = 0;
+ 196:./UserSrc/Libs/uShell/ush.c ****             input_finish = USH_FALSE;
+ 197:./UserSrc/Libs/uShell/ush.c ****             ush_memset(password, '\0', USH_AUTH_PASSWD_MAX);
+ 198:./UserSrc/Libs/uShell/ush.c ****         }
+ 199:./UserSrc/Libs/uShell/ush.c ****     }
+ 200:./UserSrc/Libs/uShell/ush.c **** }
+ 201:./UserSrc/Libs/uShell/ush.c **** #endif
+ 202:./UserSrc/Libs/uShell/ush.c **** 
+ 203:./UserSrc/Libs/uShell/ush.c **** /*****************************************************************************
+ 204:./UserSrc/Libs/uShell/ush.c ****  * PUBLIC FUNCTIONS
+ 205:./UserSrc/Libs/uShell/ush.c ****  * ***************************************************************************/
+ 206:./UserSrc/Libs/uShell/ush.c **** int USH_RegisterIO_Printf(USH_PrintMsgFunc_t outFcn)
+ 207:./UserSrc/Libs/uShell/ush.c **** {
+ 246              		.loc 1 207 1 is_stmt 1 view -0
+ 247              		.cfi_startproc
+ 248              		@ args = 0, pretend = 0, frame = 0
+ 249              		@ frame_needed = 0, uses_anonymous_args = 0
+ 250              		@ link register save eliminated.
+ 208:./UserSrc/Libs/uShell/ush.c ****     gShell.fcnPrintOut = outFcn;
+ 251              		.loc 1 208 5 view .LVU63
+ 252              		.loc 1 208 24 is_stmt 0 view .LVU64
+ 253 0000 024B     		ldr	r3, .L15
+ 254 0002 C3F88000 		str	r0, [r3, #128]
+ 209:./UserSrc/Libs/uShell/ush.c ****     return USH_ERROR_OK;
+ 255              		.loc 1 209 5 is_stmt 1 view .LVU65
+ 210:./UserSrc/Libs/uShell/ush.c **** }
+ 256              		.loc 1 210 1 is_stmt 0 view .LVU66
+ 257 0006 0020     		movs	r0, #0
+ 258              	.LVL19:
+ 259              		.loc 1 210 1 view .LVU67
+ 260 0008 7047     		bx	lr
+ 261              	.L16:
+ 262 000a 00BF     		.align	2
+ 263              	.L15:
+ 264 000c 00000000 		.word	gShell
+ 265              		.cfi_endproc
+ 266              	.LFE6:
+ 268              		.section	.text.USH_RegisterIO_Getchar,"ax",%progbits
+ 269              		.align	1
+ 270              		.global	USH_RegisterIO_Getchar
+ 271              		.syntax unified
+ 272              		.thumb
+ 273              		.thumb_func
+ 275              	USH_RegisterIO_Getchar:
+ 276              	.LVL20:
+ 277              	.LFB7:
+ 211:./UserSrc/Libs/uShell/ush.c **** 
+ 212:./UserSrc/Libs/uShell/ush.c **** int USH_RegisterIO_Getchar(USH_GetCharFunc_t inFcn)
+ 213:./UserSrc/Libs/uShell/ush.c **** {
+ 278              		.loc 1 213 1 is_stmt 1 view -0
+ 279              		.cfi_startproc
+ 280              		@ args = 0, pretend = 0, frame = 0
+ 281              		@ frame_needed = 0, uses_anonymous_args = 0
+ 282              		@ link register save eliminated.
+ 214:./UserSrc/Libs/uShell/ush.c ****     gShell.fcnGetChar = inFcn;
+ 283              		.loc 1 214 5 view .LVU69
+ 284              		.loc 1 214 23 is_stmt 0 view .LVU70
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 10
+
+
+ 285 0000 024B     		ldr	r3, .L18
+ 286 0002 C3F88400 		str	r0, [r3, #132]
+ 215:./UserSrc/Libs/uShell/ush.c ****     return USH_ERROR_OK;
+ 287              		.loc 1 215 5 is_stmt 1 view .LVU71
+ 216:./UserSrc/Libs/uShell/ush.c **** }
+ 288              		.loc 1 216 1 is_stmt 0 view .LVU72
+ 289 0006 0020     		movs	r0, #0
+ 290              	.LVL21:
+ 291              		.loc 1 216 1 view .LVU73
+ 292 0008 7047     		bx	lr
+ 293              	.L19:
+ 294 000a 00BF     		.align	2
+ 295              	.L18:
+ 296 000c 00000000 		.word	gShell
+ 297              		.cfi_endproc
+ 298              	.LFE7:
+ 300              		.section	.text.USH_Printf,"ax",%progbits
+ 301              		.align	1
+ 302              		.global	USH_Printf
+ 303              		.syntax unified
+ 304              		.thumb
+ 305              		.thumb_func
+ 307              	USH_Printf:
+ 308              	.LVL22:
+ 309              	.LFB8:
+ 217:./UserSrc/Libs/uShell/ush.c **** 
+ 218:./UserSrc/Libs/uShell/ush.c **** void USH_Printf(const char *format, ...)
+ 219:./UserSrc/Libs/uShell/ush.c **** {
+ 310              		.loc 1 219 1 is_stmt 1 view -0
+ 311              		.cfi_startproc
+ 312              		@ args = 4, pretend = 16, frame = 8
+ 313              		@ frame_needed = 0, uses_anonymous_args = 1
+ 314              		.loc 1 219 1 is_stmt 0 view .LVU75
+ 315 0000 0FB4     		push	{r0, r1, r2, r3}
+ 316              	.LCFI2:
+ 317              		.cfi_def_cfa_offset 16
+ 318              		.cfi_offset 0, -16
+ 319              		.cfi_offset 1, -12
+ 320              		.cfi_offset 2, -8
+ 321              		.cfi_offset 3, -4
+ 322 0002 00B5     		push	{lr}
+ 323              	.LCFI3:
+ 324              		.cfi_def_cfa_offset 20
+ 325              		.cfi_offset 14, -20
+ 326 0004 83B0     		sub	sp, sp, #12
+ 327              	.LCFI4:
+ 328              		.cfi_def_cfa_offset 32
+ 220:./UserSrc/Libs/uShell/ush.c ****     if (!gShell.fcnPrintOut)
+ 329              		.loc 1 220 5 is_stmt 1 view .LVU76
+ 330              		.loc 1 220 16 is_stmt 0 view .LVU77
+ 331 0006 104B     		ldr	r3, .L26
+ 332 0008 D3F88030 		ldr	r3, [r3, #128]
+ 333              		.loc 1 220 8 view .LVU78
+ 334 000c BBB1     		cbz	r3, .L20
+ 221:./UserSrc/Libs/uShell/ush.c ****     {
+ 222:./UserSrc/Libs/uShell/ush.c ****         return;
+ 223:./UserSrc/Libs/uShell/ush.c ****     }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 11
+
+
+ 224:./UserSrc/Libs/uShell/ush.c **** 
+ 225:./UserSrc/Libs/uShell/ush.c ****     va_list vArgs;
+ 335              		.loc 1 225 5 is_stmt 1 view .LVU79
+ 226:./UserSrc/Libs/uShell/ush.c ****     int n;
+ 336              		.loc 1 226 5 view .LVU80
+ 227:./UserSrc/Libs/uShell/ush.c ****     static uint8_t buf[USH_CFG_PRINT_BUF_SIZE];
+ 337              		.loc 1 227 5 view .LVU81
+ 228:./UserSrc/Libs/uShell/ush.c **** 
+ 229:./UserSrc/Libs/uShell/ush.c ****     va_start(vArgs, format);
+ 338              		.loc 1 229 5 view .LVU82
+ 339 000e 05AB     		add	r3, sp, #20
+ 340 0010 0193     		str	r3, [sp, #4]
+ 230:./UserSrc/Libs/uShell/ush.c ****     n = vsnprintf((char*)buf, sizeof(buf), format, vArgs);
+ 341              		.loc 1 230 5 view .LVU83
+ 342              		.loc 1 230 9 is_stmt 0 view .LVU84
+ 343 0012 049A     		ldr	r2, [sp, #16]
+ 344 0014 7821     		movs	r1, #120
+ 345 0016 0D48     		ldr	r0, .L26+4
+ 346 0018 FFF7FEFF 		bl	vsnprintf
+ 347              	.LVL23:
+ 348 001c 0146     		mov	r1, r0
+ 349              	.LVL24:
+ 231:./UserSrc/Libs/uShell/ush.c ****     va_end(vArgs);
+ 350              		.loc 1 231 5 is_stmt 1 view .LVU85
+ 232:./UserSrc/Libs/uShell/ush.c **** 
+ 233:./UserSrc/Libs/uShell/ush.c ****     if (n > (int)sizeof(buf) - 1)
+ 351              		.loc 1 233 5 view .LVU86
+ 352              		.loc 1 233 8 is_stmt 0 view .LVU87
+ 353 001e 7728     		cmp	r0, #119
+ 354 0020 04DD     		ble	.L23
+ 234:./UserSrc/Libs/uShell/ush.c ****     {
+ 235:./UserSrc/Libs/uShell/ush.c ****         buf[sizeof(buf) - 2] = '~';
+ 355              		.loc 1 235 9 is_stmt 1 view .LVU88
+ 356              		.loc 1 235 30 is_stmt 0 view .LVU89
+ 357 0022 0A4B     		ldr	r3, .L26+4
+ 358 0024 7E22     		movs	r2, #126
+ 359 0026 83F87620 		strb	r2, [r3, #118]
+ 236:./UserSrc/Libs/uShell/ush.c ****         n = sizeof(buf) - 1;
+ 360              		.loc 1 236 9 is_stmt 1 view .LVU90
+ 361              	.LVL25:
+ 362              		.loc 1 236 11 is_stmt 0 view .LVU91
+ 363 002a 7721     		movs	r1, #119
+ 364              	.LVL26:
+ 365              	.L23:
+ 237:./UserSrc/Libs/uShell/ush.c ****     }
+ 238:./UserSrc/Libs/uShell/ush.c **** 
+ 239:./UserSrc/Libs/uShell/ush.c ****     // End of message set be null
+ 240:./UserSrc/Libs/uShell/ush.c ****     buf[n] = '\0';
+ 366              		.loc 1 240 5 is_stmt 1 view .LVU92
+ 367              		.loc 1 240 12 is_stmt 0 view .LVU93
+ 368 002c 074B     		ldr	r3, .L26+4
+ 369 002e 0022     		movs	r2, #0
+ 370 0030 5A54     		strb	r2, [r3, r1]
+ 241:./UserSrc/Libs/uShell/ush.c **** 
+ 242:./UserSrc/Libs/uShell/ush.c ****     if (gShell.fcnPrintOut)
+ 371              		.loc 1 242 5 is_stmt 1 view .LVU94
+ 372              		.loc 1 242 15 is_stmt 0 view .LVU95
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 12
+
+
+ 373 0032 054B     		ldr	r3, .L26
+ 374 0034 D3F88030 		ldr	r3, [r3, #128]
+ 375              		.loc 1 242 8 view .LVU96
+ 376 0038 0BB1     		cbz	r3, .L20
+ 243:./UserSrc/Libs/uShell/ush.c ****         gShell.fcnPrintOut(buf, n);
+ 377              		.loc 1 243 9 is_stmt 1 view .LVU97
+ 378 003a 0448     		ldr	r0, .L26+4
+ 379 003c 9847     		blx	r3
+ 380              	.LVL27:
+ 381              	.L20:
+ 244:./UserSrc/Libs/uShell/ush.c **** }
+ 382              		.loc 1 244 1 is_stmt 0 view .LVU98
+ 383 003e 03B0     		add	sp, sp, #12
+ 384              	.LCFI5:
+ 385              		.cfi_def_cfa_offset 20
+ 386              		@ sp needed
+ 387 0040 5DF804EB 		ldr	lr, [sp], #4
+ 388              	.LCFI6:
+ 389              		.cfi_restore 14
+ 390              		.cfi_def_cfa_offset 16
+ 391 0044 04B0     		add	sp, sp, #16
+ 392              	.LCFI7:
+ 393              		.cfi_restore 3
+ 394              		.cfi_restore 2
+ 395              		.cfi_restore 1
+ 396              		.cfi_restore 0
+ 397              		.cfi_def_cfa_offset 0
+ 398 0046 7047     		bx	lr
+ 399              	.L27:
+ 400              		.align	2
+ 401              	.L26:
+ 402 0048 00000000 		.word	gShell
+ 403 004c 00000000 		.word	buf.0
+ 404              		.cfi_endproc
+ 405              	.LFE8:
+ 407              		.section	.rodata.USH_HistoryHandle.str1.4,"aMS",%progbits,1
+ 408              		.align	2
+ 409              	.LC0:
+ 410 0000 1B5B324B 		.ascii	"\033[2K\015\000"
+ 410      0D00
+ 411 0006 0000     		.align	2
+ 412              	.LC1:
+ 413 0008 25732573 		.ascii	"%s%s\000"
+ 413      00
+ 414              		.section	.text.USH_HistoryHandle,"ax",%progbits
+ 415              		.align	1
+ 416              		.syntax unified
+ 417              		.thumb
+ 418              		.thumb_func
+ 420              	USH_HistoryHandle:
+ 421              	.LVL28:
+ 422              	.LFB4:
+  91:./UserSrc/Libs/uShell/ush.c ****     // Clear current line
+ 423              		.loc 1 91 1 is_stmt 1 view -0
+ 424              		.cfi_startproc
+ 425              		@ args = 0, pretend = 0, frame = 0
+ 426              		@ frame_needed = 0, uses_anonymous_args = 0
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 13
+
+
+  91:./UserSrc/Libs/uShell/ush.c ****     // Clear current line
+ 427              		.loc 1 91 1 is_stmt 0 view .LVU100
+ 428 0000 10B5     		push	{r4, lr}
+ 429              	.LCFI8:
+ 430              		.cfi_def_cfa_offset 8
+ 431              		.cfi_offset 4, -8
+ 432              		.cfi_offset 14, -4
+ 433 0002 0446     		mov	r4, r0
+  93:./UserSrc/Libs/uShell/ush.c ****     USH_Printf("%s%s", USH_GetPrompt(), shell->line);
+ 434              		.loc 1 93 5 is_stmt 1 view .LVU101
+ 435 0004 0548     		ldr	r0, .L30
+ 436              	.LVL29:
+  93:./UserSrc/Libs/uShell/ush.c ****     USH_Printf("%s%s", USH_GetPrompt(), shell->line);
+ 437              		.loc 1 93 5 is_stmt 0 view .LVU102
+ 438 0006 FFF7FEFF 		bl	USH_Printf
+ 439              	.LVL30:
+  94:./UserSrc/Libs/uShell/ush.c **** }
+ 440              		.loc 1 94 5 is_stmt 1 view .LVU103
+ 441 000a FFF7FEFF 		bl	USH_GetPrompt
+ 442              	.LVL31:
+ 443 000e 0146     		mov	r1, r0
+  94:./UserSrc/Libs/uShell/ush.c **** }
+ 444              		.loc 1 94 5 is_stmt 0 discriminator 1 view .LVU104
+ 445 0010 621C     		adds	r2, r4, #1
+ 446 0012 0348     		ldr	r0, .L30+4
+ 447 0014 FFF7FEFF 		bl	USH_Printf
+ 448              	.LVL32:
+  95:./UserSrc/Libs/uShell/ush.c **** 
+ 449              		.loc 1 95 1 view .LVU105
+ 450 0018 10BD     		pop	{r4, pc}
+ 451              	.LVL33:
+ 452              	.L31:
+  95:./UserSrc/Libs/uShell/ush.c **** 
+ 453              		.loc 1 95 1 view .LVU106
+ 454 001a 00BF     		.align	2
+ 455              	.L30:
+ 456 001c 00000000 		.word	.LC0
+ 457 0020 08000000 		.word	.LC1
+ 458              		.cfi_endproc
+ 459              	.LFE4:
+ 461              		.section	.text.USH_Getchar,"ax",%progbits
+ 462              		.align	1
+ 463              		.global	USH_Getchar
+ 464              		.syntax unified
+ 465              		.thumb
+ 466              		.thumb_func
+ 468              	USH_Getchar:
+ 469              	.LFB9:
+ 245:./UserSrc/Libs/uShell/ush.c **** 
+ 246:./UserSrc/Libs/uShell/ush.c **** int USH_Getchar()
+ 247:./UserSrc/Libs/uShell/ush.c **** {
+ 470              		.loc 1 247 1 is_stmt 1 view -0
+ 471              		.cfi_startproc
+ 472              		@ args = 0, pretend = 0, frame = 0
+ 473              		@ frame_needed = 0, uses_anonymous_args = 0
+ 474 0000 08B5     		push	{r3, lr}
+ 475              	.LCFI9:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 14
+
+
+ 476              		.cfi_def_cfa_offset 8
+ 477              		.cfi_offset 3, -8
+ 478              		.cfi_offset 14, -4
+ 248:./UserSrc/Libs/uShell/ush.c ****     return USH_mGetchar(&gShell);
+ 479              		.loc 1 248 5 view .LVU108
+ 480              		.loc 1 248 12 is_stmt 0 view .LVU109
+ 481 0002 0248     		ldr	r0, .L34
+ 482 0004 FFF7FEFF 		bl	USH_mGetchar
+ 483              	.LVL34:
+ 249:./UserSrc/Libs/uShell/ush.c **** }
+ 484              		.loc 1 249 1 view .LVU110
+ 485 0008 08BD     		pop	{r3, pc}
+ 486              	.L35:
+ 487 000a 00BF     		.align	2
+ 488              	.L34:
+ 489 000c 00000000 		.word	gShell
+ 490              		.cfi_endproc
+ 491              	.LFE9:
+ 493              		.section	.rodata.USH_Thread_Entry.str1.4,"aMS",%progbits,1
+ 494              		.align	2
+ 495              	.LC2:
+ 496 0000 0D0A5B55 		.ascii	"\015\012[USH] ERROR: There is no input source.\015\012"
+ 496      53485D20 
+ 496      4552524F 
+ 496      523A2054 
+ 496      68657265 
+ 497 002a 55534820 		.ascii	"USH stopped!\000"
+ 497      73746F70 
+ 497      70656421 
+ 497      00
+ 498 0037 00       		.align	2
+ 499              	.LC3:
+ 500 0038 256300   		.ascii	"%c\000"
+ 501 003b 00       		.align	2
+ 502              	.LC4:
+ 503 003c 0800     		.ascii	"\010\000"
+ 504 003e 0000     		.align	2
+ 505              	.LC5:
+ 506 0040 08257320 		.ascii	"\010%s  \010\000"
+ 506      200800
+ 507 0047 00       		.align	2
+ 508              	.LC6:
+ 509 0048 08200800 		.ascii	"\010 \010\000"
+ 510              		.align	2
+ 511              	.LC7:
+ 512 004c 0D0A00   		.ascii	"\015\012\000"
+ 513 004f 00       		.align	2
+ 514              	.LC8:
+ 515 0050 257300   		.ascii	"%s\000"
+ 516              		.section	.text.USH_Thread_Entry,"ax",%progbits
+ 517              		.align	1
+ 518              		.global	USH_Thread_Entry
+ 519              		.syntax unified
+ 520              		.thumb
+ 521              		.thumb_func
+ 523              	USH_Thread_Entry:
+ 524              	.LVL35:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 15
+
+
+ 525              	.LFB10:
+ 250:./UserSrc/Libs/uShell/ush.c **** 
+ 251:./UserSrc/Libs/uShell/ush.c **** #ifdef USH_USING_AUTH
+ 252:./UserSrc/Libs/uShell/ush.c **** int USH_SetPassword(const char* passwd)
+ 253:./UserSrc/Libs/uShell/ush.c **** {
+ 254:./UserSrc/Libs/uShell/ush.c ****     int32_t pw_len = ush_strlen((const uint8_t*)passwd);
+ 255:./UserSrc/Libs/uShell/ush.c ****     if (pw_len < USH_AUTH_PASSWD_MIN || pw_len > USH_AUTH_PASSWD_MAX)
+ 256:./UserSrc/Libs/uShell/ush.c ****     {
+ 257:./UserSrc/Libs/uShell/ush.c ****         return USH_ERROR_FAILED;
+ 258:./UserSrc/Libs/uShell/ush.c ****     }
+ 259:./UserSrc/Libs/uShell/ush.c ****     ush_strncpy(gShell.password, (const uint8_t*)passwd, USH_AUTH_PASSWD_MAX);
+ 260:./UserSrc/Libs/uShell/ush.c ****     return USH_ERROR_OK;
+ 261:./UserSrc/Libs/uShell/ush.c **** }
+ 262:./UserSrc/Libs/uShell/ush.c **** #endif
+ 263:./UserSrc/Libs/uShell/ush.c **** 
+ 264:./UserSrc/Libs/uShell/ush.c **** void USH_Thread_Entry(void *params)
+ 265:./UserSrc/Libs/uShell/ush.c **** {
+ 526              		.loc 1 265 1 is_stmt 1 view -0
+ 527              		.cfi_startproc
+ 528              		@ args = 0, pretend = 0, frame = 0
+ 529              		@ frame_needed = 0, uses_anonymous_args = 0
+ 530              		.loc 1 265 1 is_stmt 0 view .LVU112
+ 531 0000 38B5     		push	{r3, r4, r5, lr}
+ 532              	.LCFI10:
+ 533              		.cfi_def_cfa_offset 16
+ 534              		.cfi_offset 3, -16
+ 535              		.cfi_offset 4, -12
+ 536              		.cfi_offset 5, -8
+ 537              		.cfi_offset 14, -4
+ 266:./UserSrc/Libs/uShell/ush.c ****     int ch;
+ 538              		.loc 1 266 5 is_stmt 1 view .LVU113
+ 267:./UserSrc/Libs/uShell/ush.c ****     USH_Shell_t *shell = &gShell;
+ 539              		.loc 1 267 5 view .LVU114
+ 540              	.LVL36:
+ 268:./UserSrc/Libs/uShell/ush.c **** 
+ 269:./UserSrc/Libs/uShell/ush.c ****     // Check input source
+ 270:./UserSrc/Libs/uShell/ush.c ****     if(!shell->fcnGetChar)
+ 541              		.loc 1 270 5 view .LVU115
+ 542              		.loc 1 270 14 is_stmt 0 view .LVU116
+ 543 0002 BC4B     		ldr	r3, .L86
+ 544 0004 D3F88430 		ldr	r3, [r3, #132]
+ 545              		.loc 1 270 7 view .LVU117
+ 546 0008 33B1     		cbz	r3, .L77
+ 271:./UserSrc/Libs/uShell/ush.c ****     {
+ 272:./UserSrc/Libs/uShell/ush.c ****         USH_Printf("\r\n[USH] ERROR: There is no input source.\r\nUSH stopped!");
+ 273:./UserSrc/Libs/uShell/ush.c ****         return;
+ 274:./UserSrc/Libs/uShell/ush.c ****     }
+ 275:./UserSrc/Libs/uShell/ush.c **** 
+ 276:./UserSrc/Libs/uShell/ush.c **** #ifdef USH_USING_AUTH
+ 277:./UserSrc/Libs/uShell/ush.c ****     /* set the default password when the password isn't setting */
+ 278:./UserSrc/Libs/uShell/ush.c ****     if (ush_strlen(USH_GetPassword(shell)) == 0)
+ 279:./UserSrc/Libs/uShell/ush.c ****     {
+ 280:./UserSrc/Libs/uShell/ush.c ****         if (USH_SetPassword(USH_AUTH_DEFAULT_PASSWD) != USH_ERROR_OK)
+ 281:./UserSrc/Libs/uShell/ush.c ****         {
+ 282:./UserSrc/Libs/uShell/ush.c ****             USH_Printf("USH password set failed.\r\n");
+ 283:./UserSrc/Libs/uShell/ush.c ****         }
+ 284:./UserSrc/Libs/uShell/ush.c ****     }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 16
+
+
+ 285:./UserSrc/Libs/uShell/ush.c ****     /* waiting authenticate success */
+ 286:./UserSrc/Libs/uShell/ush.c ****     USH_WaitAuth(shell);
+ 287:./UserSrc/Libs/uShell/ush.c **** #endif
+ 288:./UserSrc/Libs/uShell/ush.c **** 
+ 289:./UserSrc/Libs/uShell/ush.c ****     // Register build-in CMD
+ 290:./UserSrc/Libs/uShell/ush.c ****     USH_CMD_RegisterBuildinCommands();
+ 547              		.loc 1 290 5 is_stmt 1 view .LVU118
+ 548 000a FFF7FEFF 		bl	USH_CMD_RegisterBuildinCommands
+ 549              	.LVL37:
+ 291:./UserSrc/Libs/uShell/ush.c **** 
+ 292:./UserSrc/Libs/uShell/ush.c ****     USH_Printf(USH_GetPrompt());
+ 550              		.loc 1 292 5 view .LVU119
+ 551 000e FFF7FEFF 		bl	USH_GetPrompt
+ 552              	.LVL38:
+ 553              		.loc 1 292 5 is_stmt 0 discriminator 1 view .LVU120
+ 554 0012 FFF7FEFF 		bl	USH_Printf
+ 555              	.LVL39:
+ 556 0016 06E0     		b	.L38
+ 557              	.LVL40:
+ 558              	.L77:
+ 272:./UserSrc/Libs/uShell/ush.c ****         return;
+ 559              		.loc 1 272 9 is_stmt 1 view .LVU121
+ 560 0018 B748     		ldr	r0, .L86+4
+ 561              	.LVL41:
+ 272:./UserSrc/Libs/uShell/ush.c ****         return;
+ 562              		.loc 1 272 9 is_stmt 0 view .LVU122
+ 563 001a FFF7FEFF 		bl	USH_Printf
+ 564              	.LVL42:
+ 273:./UserSrc/Libs/uShell/ush.c ****     }
+ 565              		.loc 1 273 9 is_stmt 1 view .LVU123
+ 293:./UserSrc/Libs/uShell/ush.c ****     while (1)
+ 294:./UserSrc/Libs/uShell/ush.c ****     {
+ 295:./UserSrc/Libs/uShell/ush.c ****         ch = USH_mGetchar(shell);
+ 296:./UserSrc/Libs/uShell/ush.c **** 
+ 297:./UserSrc/Libs/uShell/ush.c ****         if(ch < 0)
+ 298:./UserSrc/Libs/uShell/ush.c ****         {
+ 299:./UserSrc/Libs/uShell/ush.c ****             continue;
+ 300:./UserSrc/Libs/uShell/ush.c ****         }
+ 301:./UserSrc/Libs/uShell/ush.c **** 
+ 302:./UserSrc/Libs/uShell/ush.c ****         /*
+ 303:./UserSrc/Libs/uShell/ush.c ****          * handle control key
+ 304:./UserSrc/Libs/uShell/ush.c ****          * up key  : 0x1b 0x5b 0x41
+ 305:./UserSrc/Libs/uShell/ush.c ****          * down key: 0x1b 0x5b 0x42
+ 306:./UserSrc/Libs/uShell/ush.c ****          * right key:0x1b 0x5b 0x43
+ 307:./UserSrc/Libs/uShell/ush.c ****          * left key: 0x1b 0x5b 0x44
+ 308:./UserSrc/Libs/uShell/ush.c ****          */
+ 309:./UserSrc/Libs/uShell/ush.c ****         if (ch == 0x1b)
+ 310:./UserSrc/Libs/uShell/ush.c ****         {
+ 311:./UserSrc/Libs/uShell/ush.c ****             shell->stat = WAIT_SPEC_KEY;
+ 312:./UserSrc/Libs/uShell/ush.c ****             continue;
+ 313:./UserSrc/Libs/uShell/ush.c ****         }
+ 314:./UserSrc/Libs/uShell/ush.c ****         else if (shell->stat == WAIT_SPEC_KEY)
+ 315:./UserSrc/Libs/uShell/ush.c ****         {
+ 316:./UserSrc/Libs/uShell/ush.c ****             if (ch == 0x5b)
+ 317:./UserSrc/Libs/uShell/ush.c ****             {
+ 318:./UserSrc/Libs/uShell/ush.c ****                 shell->stat = WAIT_FUNC_KEY;
+ 319:./UserSrc/Libs/uShell/ush.c ****                 continue;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 17
+
+
+ 320:./UserSrc/Libs/uShell/ush.c ****             }
+ 321:./UserSrc/Libs/uShell/ush.c **** 
+ 322:./UserSrc/Libs/uShell/ush.c ****             shell->stat = WAIT_NORMAL;
+ 323:./UserSrc/Libs/uShell/ush.c ****         }
+ 324:./UserSrc/Libs/uShell/ush.c ****         else if (shell->stat == WAIT_FUNC_KEY)
+ 325:./UserSrc/Libs/uShell/ush.c ****         {
+ 326:./UserSrc/Libs/uShell/ush.c ****             shell->stat = WAIT_NORMAL;
+ 327:./UserSrc/Libs/uShell/ush.c **** 
+ 328:./UserSrc/Libs/uShell/ush.c ****             if(ch == 0x41) /* UP key */
+ 329:./UserSrc/Libs/uShell/ush.c ****             {
+ 330:./UserSrc/Libs/uShell/ush.c **** #ifdef USH_USING_HISTORY
+ 331:./UserSrc/Libs/uShell/ush.c ****                 /* prev history */
+ 332:./UserSrc/Libs/uShell/ush.c ****                 if (shell->current_history > 0)
+ 333:./UserSrc/Libs/uShell/ush.c ****                     shell->current_history --;
+ 334:./UserSrc/Libs/uShell/ush.c ****                 else
+ 335:./UserSrc/Libs/uShell/ush.c ****                 {
+ 336:./UserSrc/Libs/uShell/ush.c ****                     shell->current_history = 0;
+ 337:./UserSrc/Libs/uShell/ush.c ****                     continue;
+ 338:./UserSrc/Libs/uShell/ush.c ****                 }
+ 339:./UserSrc/Libs/uShell/ush.c **** 
+ 340:./UserSrc/Libs/uShell/ush.c ****                 /* copy the history command */
+ 341:./UserSrc/Libs/uShell/ush.c ****                 ush_memcpy(shell->line, &shell->cmd_history[shell->current_history][0],
+ 342:./UserSrc/Libs/uShell/ush.c ****                        USH_CFG_CMD_SIZE);
+ 343:./UserSrc/Libs/uShell/ush.c ****                 shell->line_curpos = shell->line_position = ush_strlen(shell->line);
+ 344:./UserSrc/Libs/uShell/ush.c ****                 USH_HistoryHandle(shell);
+ 345:./UserSrc/Libs/uShell/ush.c **** #endif
+ 346:./UserSrc/Libs/uShell/ush.c ****                 continue;
+ 347:./UserSrc/Libs/uShell/ush.c ****             }
+ 348:./UserSrc/Libs/uShell/ush.c ****             else if(ch == 0x42) /* DOWN key */
+ 349:./UserSrc/Libs/uShell/ush.c ****             {
+ 350:./UserSrc/Libs/uShell/ush.c **** #ifdef USH_USING_HISTORY                
+ 351:./UserSrc/Libs/uShell/ush.c ****                 /* next history */
+ 352:./UserSrc/Libs/uShell/ush.c ****                 if (shell->current_history < shell->history_count - 1)
+ 353:./UserSrc/Libs/uShell/ush.c ****                     shell->current_history ++;
+ 354:./UserSrc/Libs/uShell/ush.c ****                 else
+ 355:./UserSrc/Libs/uShell/ush.c ****                 {
+ 356:./UserSrc/Libs/uShell/ush.c ****                     /* set to the end of history */
+ 357:./UserSrc/Libs/uShell/ush.c ****                     if (shell->history_count != 0)
+ 358:./UserSrc/Libs/uShell/ush.c ****                         shell->current_history = shell->history_count - 1;
+ 359:./UserSrc/Libs/uShell/ush.c ****                     else
+ 360:./UserSrc/Libs/uShell/ush.c ****                         continue;
+ 361:./UserSrc/Libs/uShell/ush.c ****                 }
+ 362:./UserSrc/Libs/uShell/ush.c **** 
+ 363:./UserSrc/Libs/uShell/ush.c ****                 ush_memcpy(shell->line, &shell->cmd_history[shell->current_history][0],
+ 364:./UserSrc/Libs/uShell/ush.c ****                        USH_CFG_CMD_SIZE);
+ 365:./UserSrc/Libs/uShell/ush.c ****                 shell->line_curpos = shell->line_position = ush_strlen(shell->line);
+ 366:./UserSrc/Libs/uShell/ush.c ****                 USH_HistoryHandle(shell);
+ 367:./UserSrc/Libs/uShell/ush.c **** #endif
+ 368:./UserSrc/Libs/uShell/ush.c ****                 continue;
+ 369:./UserSrc/Libs/uShell/ush.c ****             }
+ 370:./UserSrc/Libs/uShell/ush.c ****             else if(ch == 0x43) /* RIGHT key */
+ 371:./UserSrc/Libs/uShell/ush.c ****             {
+ 372:./UserSrc/Libs/uShell/ush.c ****                 if (shell->line_curpos < shell->line_position)
+ 373:./UserSrc/Libs/uShell/ush.c ****                 {
+ 374:./UserSrc/Libs/uShell/ush.c ****                     USH_Printf("%c", shell->line[shell->line_curpos]);
+ 375:./UserSrc/Libs/uShell/ush.c ****                     shell->line_curpos ++;
+ 376:./UserSrc/Libs/uShell/ush.c ****                 }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 18
+
+
+ 377:./UserSrc/Libs/uShell/ush.c ****                 continue;
+ 378:./UserSrc/Libs/uShell/ush.c ****             }
+ 379:./UserSrc/Libs/uShell/ush.c ****             else if(ch == 0x44) /* LEFT key */
+ 380:./UserSrc/Libs/uShell/ush.c ****             {
+ 381:./UserSrc/Libs/uShell/ush.c ****                 if (shell->line_curpos)
+ 382:./UserSrc/Libs/uShell/ush.c ****                 {
+ 383:./UserSrc/Libs/uShell/ush.c ****                     USH_Printf("\b");
+ 384:./UserSrc/Libs/uShell/ush.c ****                     shell->line_curpos --;
+ 385:./UserSrc/Libs/uShell/ush.c ****                 }
+ 386:./UserSrc/Libs/uShell/ush.c ****                 continue;
+ 387:./UserSrc/Libs/uShell/ush.c ****             }
+ 388:./UserSrc/Libs/uShell/ush.c ****         }
+ 389:./UserSrc/Libs/uShell/ush.c **** 
+ 390:./UserSrc/Libs/uShell/ush.c ****         /* received null or error */
+ 391:./UserSrc/Libs/uShell/ush.c ****         if (ch == '\0' || ch == 0xFF) continue;
+ 392:./UserSrc/Libs/uShell/ush.c ****         /* handle tab key */
+ 393:./UserSrc/Libs/uShell/ush.c ****         else if (ch == '\t')
+ 394:./UserSrc/Libs/uShell/ush.c ****         {
+ 395:./UserSrc/Libs/uShell/ush.c ****             int i;
+ 396:./UserSrc/Libs/uShell/ush.c ****             /* move the cursor to the beginning of line */
+ 397:./UserSrc/Libs/uShell/ush.c ****             for (i = 0; i < shell->line_curpos; i++)
+ 398:./UserSrc/Libs/uShell/ush.c ****                 USH_Printf("\b");
+ 399:./UserSrc/Libs/uShell/ush.c **** 
+ 400:./UserSrc/Libs/uShell/ush.c ****             /* auto complete */
+ 401:./UserSrc/Libs/uShell/ush.c ****             USH_CMD_AutoComplete(&shell->line[0]);
+ 402:./UserSrc/Libs/uShell/ush.c ****             /* re-calculate position */
+ 403:./UserSrc/Libs/uShell/ush.c ****             shell->line_curpos = shell->line_position = ush_strlen(shell->line);
+ 404:./UserSrc/Libs/uShell/ush.c ****             continue;
+ 405:./UserSrc/Libs/uShell/ush.c ****         }
+ 406:./UserSrc/Libs/uShell/ush.c ****         /* handle backspace key */
+ 407:./UserSrc/Libs/uShell/ush.c ****         else if (ch == 0x7f || ch == 0x08)
+ 408:./UserSrc/Libs/uShell/ush.c ****         {
+ 409:./UserSrc/Libs/uShell/ush.c ****             /* note that shell->line_curpos >= 0 */
+ 410:./UserSrc/Libs/uShell/ush.c ****             if (shell->line_curpos == 0)
+ 411:./UserSrc/Libs/uShell/ush.c ****                 continue;
+ 412:./UserSrc/Libs/uShell/ush.c **** 
+ 413:./UserSrc/Libs/uShell/ush.c ****             shell->line_position--;
+ 414:./UserSrc/Libs/uShell/ush.c ****             shell->line_curpos--;
+ 415:./UserSrc/Libs/uShell/ush.c **** 
+ 416:./UserSrc/Libs/uShell/ush.c ****             if (shell->line_position > shell->line_curpos)
+ 417:./UserSrc/Libs/uShell/ush.c ****             {
+ 418:./UserSrc/Libs/uShell/ush.c ****                 int i;
+ 419:./UserSrc/Libs/uShell/ush.c **** 
+ 420:./UserSrc/Libs/uShell/ush.c ****                 ush_memmove(&shell->line[shell->line_curpos],
+ 421:./UserSrc/Libs/uShell/ush.c ****                            &shell->line[shell->line_curpos + 1],
+ 422:./UserSrc/Libs/uShell/ush.c ****                            shell->line_position - shell->line_curpos);
+ 423:./UserSrc/Libs/uShell/ush.c ****                 shell->line[shell->line_position] = 0;
+ 424:./UserSrc/Libs/uShell/ush.c **** 
+ 425:./UserSrc/Libs/uShell/ush.c ****                 USH_Printf("\b%s  \b", &shell->line[shell->line_curpos]);
+ 426:./UserSrc/Libs/uShell/ush.c **** 
+ 427:./UserSrc/Libs/uShell/ush.c ****                 /* move the cursor to the origin position */
+ 428:./UserSrc/Libs/uShell/ush.c ****                 for (i = shell->line_curpos; i <= shell->line_position; i++)
+ 429:./UserSrc/Libs/uShell/ush.c ****                     USH_Printf("\b");
+ 430:./UserSrc/Libs/uShell/ush.c ****             }
+ 431:./UserSrc/Libs/uShell/ush.c ****             else
+ 432:./UserSrc/Libs/uShell/ush.c ****             {
+ 433:./UserSrc/Libs/uShell/ush.c ****                 USH_Printf("\b \b");
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 19
+
+
+ 434:./UserSrc/Libs/uShell/ush.c ****                 shell->line[shell->line_position] = 0;
+ 435:./UserSrc/Libs/uShell/ush.c ****             }
+ 436:./UserSrc/Libs/uShell/ush.c **** 
+ 437:./UserSrc/Libs/uShell/ush.c ****             continue;
+ 438:./UserSrc/Libs/uShell/ush.c ****         }
+ 439:./UserSrc/Libs/uShell/ush.c **** 
+ 440:./UserSrc/Libs/uShell/ush.c ****         /* handle end of line, break */
+ 441:./UserSrc/Libs/uShell/ush.c ****         if (ch == '\r' || ch == '\n')
+ 442:./UserSrc/Libs/uShell/ush.c ****         {
+ 443:./UserSrc/Libs/uShell/ush.c **** #ifdef USH_USING_HISTORY
+ 444:./UserSrc/Libs/uShell/ush.c ****             USH_HistoryPush(shell);
+ 445:./UserSrc/Libs/uShell/ush.c **** #endif            
+ 446:./UserSrc/Libs/uShell/ush.c ****             USH_Printf("\r\n");
+ 447:./UserSrc/Libs/uShell/ush.c ****             USH_CMD_Exec(shell->line, shell->line_position);
+ 448:./UserSrc/Libs/uShell/ush.c **** 
+ 449:./UserSrc/Libs/uShell/ush.c ****             // End of process
+ 450:./UserSrc/Libs/uShell/ush.c ****             USH_Printf(USH_GetPrompt());
+ 451:./UserSrc/Libs/uShell/ush.c ****             ush_memset(shell->line, 0, sizeof(shell->line));
+ 452:./UserSrc/Libs/uShell/ush.c ****             shell->line_curpos = shell->line_position = 0;
+ 453:./UserSrc/Libs/uShell/ush.c ****             continue;
+ 454:./UserSrc/Libs/uShell/ush.c ****         }
+ 455:./UserSrc/Libs/uShell/ush.c **** 
+ 456:./UserSrc/Libs/uShell/ush.c ****         /* it's a large line, discard it */
+ 457:./UserSrc/Libs/uShell/ush.c ****         if (shell->line_position >= USH_CFG_CMD_SIZE)
+ 458:./UserSrc/Libs/uShell/ush.c ****             shell->line_position = 0;
+ 459:./UserSrc/Libs/uShell/ush.c **** 
+ 460:./UserSrc/Libs/uShell/ush.c ****         /* normal character */
+ 461:./UserSrc/Libs/uShell/ush.c ****         if (shell->line_curpos < shell->line_position)
+ 462:./UserSrc/Libs/uShell/ush.c ****         {
+ 463:./UserSrc/Libs/uShell/ush.c ****             int i;
+ 464:./UserSrc/Libs/uShell/ush.c **** 
+ 465:./UserSrc/Libs/uShell/ush.c ****             ush_memmove(&shell->line[shell->line_curpos + 1],
+ 466:./UserSrc/Libs/uShell/ush.c ****                        &shell->line[shell->line_curpos],
+ 467:./UserSrc/Libs/uShell/ush.c ****                        shell->line_position - shell->line_curpos);
+ 468:./UserSrc/Libs/uShell/ush.c ****             shell->line[shell->line_curpos] = ch;
+ 469:./UserSrc/Libs/uShell/ush.c ****             USH_Printf("%s", &shell->line[shell->line_curpos]);
+ 470:./UserSrc/Libs/uShell/ush.c **** 
+ 471:./UserSrc/Libs/uShell/ush.c ****             /* move the cursor to new position */
+ 472:./UserSrc/Libs/uShell/ush.c ****             for (i = shell->line_curpos; i < shell->line_position; i++)
+ 473:./UserSrc/Libs/uShell/ush.c ****                 USH_Printf("\b");
+ 474:./UserSrc/Libs/uShell/ush.c ****         }
+ 475:./UserSrc/Libs/uShell/ush.c ****         else
+ 476:./UserSrc/Libs/uShell/ush.c ****         {
+ 477:./UserSrc/Libs/uShell/ush.c ****             shell->line[shell->line_position] = ch;
+ 478:./UserSrc/Libs/uShell/ush.c ****             USH_Printf("%c", ch);
+ 479:./UserSrc/Libs/uShell/ush.c ****         }
+ 480:./UserSrc/Libs/uShell/ush.c **** 
+ 481:./UserSrc/Libs/uShell/ush.c ****         shell->line_position ++;
+ 482:./UserSrc/Libs/uShell/ush.c ****         shell->line_curpos++;
+ 483:./UserSrc/Libs/uShell/ush.c ****         if (shell->line_position >= USH_CFG_CMD_SIZE)
+ 484:./UserSrc/Libs/uShell/ush.c ****         {
+ 485:./UserSrc/Libs/uShell/ush.c ****             /* clear command line */
+ 486:./UserSrc/Libs/uShell/ush.c ****             shell->line_position = 0;
+ 487:./UserSrc/Libs/uShell/ush.c ****             shell->line_curpos = 0;
+ 488:./UserSrc/Libs/uShell/ush.c ****         }
+ 489:./UserSrc/Libs/uShell/ush.c ****     }
+ 490:./UserSrc/Libs/uShell/ush.c **** }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 20
+
+
+ 566              		.loc 1 490 1 is_stmt 0 view .LVU124
+ 567 001e 38BD     		pop	{r3, r4, r5, pc}
+ 568              	.LVL43:
+ 569              	.L78:
+ 311:./UserSrc/Libs/uShell/ush.c ****             continue;
+ 570              		.loc 1 311 13 is_stmt 1 view .LVU125
+ 311:./UserSrc/Libs/uShell/ush.c ****             continue;
+ 571              		.loc 1 311 25 is_stmt 0 view .LVU126
+ 572 0020 B44B     		ldr	r3, .L86
+ 573 0022 0122     		movs	r2, #1
+ 574 0024 1A70     		strb	r2, [r3]
+ 312:./UserSrc/Libs/uShell/ush.c ****         }
+ 575              		.loc 1 312 13 is_stmt 1 view .LVU127
+ 576              	.LVL44:
+ 577              	.L38:
+ 293:./UserSrc/Libs/uShell/ush.c ****     while (1)
+ 578              		.loc 1 293 5 view .LVU128
+ 295:./UserSrc/Libs/uShell/ush.c **** 
+ 579              		.loc 1 295 9 view .LVU129
+ 295:./UserSrc/Libs/uShell/ush.c **** 
+ 580              		.loc 1 295 14 is_stmt 0 view .LVU130
+ 581 0026 B348     		ldr	r0, .L86
+ 582 0028 FFF7FEFF 		bl	USH_mGetchar
+ 583              	.LVL45:
+ 297:./UserSrc/Libs/uShell/ush.c ****         {
+ 584              		.loc 1 297 9 is_stmt 1 view .LVU131
+ 297:./UserSrc/Libs/uShell/ush.c ****         {
+ 585              		.loc 1 297 11 is_stmt 0 view .LVU132
+ 586 002c 041E     		subs	r4, r0, #0
+ 587 002e FADB     		blt	.L38
+ 309:./UserSrc/Libs/uShell/ush.c ****         {
+ 588              		.loc 1 309 9 is_stmt 1 view .LVU133
+ 309:./UserSrc/Libs/uShell/ush.c ****         {
+ 589              		.loc 1 309 12 is_stmt 0 view .LVU134
+ 590 0030 1B2C     		cmp	r4, #27
+ 591 0032 F5D0     		beq	.L78
+ 314:./UserSrc/Libs/uShell/ush.c ****         {
+ 592              		.loc 1 314 14 is_stmt 1 view .LVU135
+ 314:./UserSrc/Libs/uShell/ush.c ****         {
+ 593              		.loc 1 314 23 is_stmt 0 view .LVU136
+ 594 0034 AF4B     		ldr	r3, .L86
+ 595 0036 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 314:./UserSrc/Libs/uShell/ush.c ****         {
+ 596              		.loc 1 314 17 view .LVU137
+ 597 0038 012B     		cmp	r3, #1
+ 598 003a 29D0     		beq	.L79
+ 324:./UserSrc/Libs/uShell/ush.c ****         {
+ 599              		.loc 1 324 14 is_stmt 1 view .LVU138
+ 324:./UserSrc/Libs/uShell/ush.c ****         {
+ 600              		.loc 1 324 17 is_stmt 0 view .LVU139
+ 601 003c 022B     		cmp	r3, #2
+ 602 003e 31D0     		beq	.L80
+ 603              	.L43:
+ 391:./UserSrc/Libs/uShell/ush.c ****         /* handle tab key */
+ 604              		.loc 1 391 9 is_stmt 1 view .LVU140
+ 605 0040 0D2C     		cmp	r4, #13
+ 606 0042 00F3B080 		bgt	.L54
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 21
+
+
+ 607 0046 002C     		cmp	r4, #0
+ 608 0048 C0F2B280 		blt	.L55
+ 609 004c 0D2C     		cmp	r4, #13
+ 610 004e 00F2AF80 		bhi	.L55
+ 611 0052 01A3     		adr	r3, .L57
+ 612 0054 53F824F0 		ldr	pc, [r3, r4, lsl #2]
+ 613              		.p2align 2
+ 614              	.L57:
+ 615 0058 27000000 		.word	.L38+1
+ 616 005c B1010000 		.word	.L55+1
+ 617 0060 B1010000 		.word	.L55+1
+ 618 0064 B1010000 		.word	.L55+1
+ 619 0068 B1010000 		.word	.L55+1
+ 620 006c B1010000 		.word	.L55+1
+ 621 0070 B1010000 		.word	.L55+1
+ 622 0074 B1010000 		.word	.L55+1
+ 623 0078 3D020000 		.word	.L59+1
+ 624 007c 39020000 		.word	.L70+1
+ 625 0080 BB020000 		.word	.L56+1
+ 626 0084 B1010000 		.word	.L55+1
+ 627 0088 B1010000 		.word	.L55+1
+ 628 008c BB020000 		.word	.L56+1
+ 629              		.p2align 1
+ 630              	.L79:
+ 316:./UserSrc/Libs/uShell/ush.c ****             {
+ 631              		.loc 1 316 13 view .LVU141
+ 316:./UserSrc/Libs/uShell/ush.c ****             {
+ 632              		.loc 1 316 16 is_stmt 0 view .LVU142
+ 633 0090 5B2C     		cmp	r4, #91
+ 634 0092 03D0     		beq	.L81
+ 322:./UserSrc/Libs/uShell/ush.c ****         }
+ 635              		.loc 1 322 13 is_stmt 1 view .LVU143
+ 322:./UserSrc/Libs/uShell/ush.c ****         }
+ 636              		.loc 1 322 25 is_stmt 0 view .LVU144
+ 637 0094 974B     		ldr	r3, .L86
+ 638 0096 0022     		movs	r2, #0
+ 639 0098 1A70     		strb	r2, [r3]
+ 640 009a D1E7     		b	.L43
+ 641              	.L81:
+ 318:./UserSrc/Libs/uShell/ush.c ****                 continue;
+ 642              		.loc 1 318 17 is_stmt 1 view .LVU145
+ 318:./UserSrc/Libs/uShell/ush.c ****                 continue;
+ 643              		.loc 1 318 29 is_stmt 0 view .LVU146
+ 644 009c 954B     		ldr	r3, .L86
+ 645 009e 0222     		movs	r2, #2
+ 646 00a0 1A70     		strb	r2, [r3]
+ 319:./UserSrc/Libs/uShell/ush.c ****             }
+ 647              		.loc 1 319 17 is_stmt 1 view .LVU147
+ 648 00a2 C0E7     		b	.L38
+ 649              	.L80:
+ 326:./UserSrc/Libs/uShell/ush.c **** 
+ 650              		.loc 1 326 13 view .LVU148
+ 326:./UserSrc/Libs/uShell/ush.c **** 
+ 651              		.loc 1 326 25 is_stmt 0 view .LVU149
+ 652 00a4 934B     		ldr	r3, .L86
+ 653 00a6 0022     		movs	r2, #0
+ 654 00a8 1A70     		strb	r2, [r3]
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 22
+
+
+ 328:./UserSrc/Libs/uShell/ush.c ****             {
+ 655              		.loc 1 328 13 is_stmt 1 view .LVU150
+ 656 00aa A4F14103 		sub	r3, r4, #65
+ 657 00ae 032B     		cmp	r3, #3
+ 658 00b0 C6D8     		bhi	.L43
+ 659 00b2 DFE803F0 		tbb	[pc, r3]
+ 660              	.L45:
+ 661 00b6 02       		.byte	(.L48-.L45)/2
+ 662 00b7 27       		.byte	(.L47-.L45)/2
+ 663 00b8 54       		.byte	(.L46-.L45)/2
+ 664 00b9 68       		.byte	(.L44-.L45)/2
+ 665              		.p2align 1
+ 666              	.L48:
+ 332:./UserSrc/Libs/uShell/ush.c ****                     shell->current_history --;
+ 667              		.loc 1 332 17 view .LVU151
+ 332:./UserSrc/Libs/uShell/ush.c ****                     shell->current_history --;
+ 668              		.loc 1 332 26 is_stmt 0 view .LVU152
+ 669 00ba 8E4B     		ldr	r3, .L86
+ 670 00bc B3F88830 		ldrh	r3, [r3, #136]
+ 332:./UserSrc/Libs/uShell/ush.c ****                     shell->current_history --;
+ 671              		.loc 1 332 20 view .LVU153
+ 672 00c0 23B9     		cbnz	r3, .L82
+ 336:./UserSrc/Libs/uShell/ush.c ****                     continue;
+ 673              		.loc 1 336 21 is_stmt 1 view .LVU154
+ 336:./UserSrc/Libs/uShell/ush.c ****                     continue;
+ 674              		.loc 1 336 44 is_stmt 0 view .LVU155
+ 675 00c2 8C4B     		ldr	r3, .L86
+ 676 00c4 0022     		movs	r2, #0
+ 677 00c6 A3F88820 		strh	r2, [r3, #136]	@ movhi
+ 337:./UserSrc/Libs/uShell/ush.c ****                 }
+ 678              		.loc 1 337 21 is_stmt 1 view .LVU156
+ 679 00ca ACE7     		b	.L38
+ 680              	.L82:
+ 333:./UserSrc/Libs/uShell/ush.c ****                 else
+ 681              		.loc 1 333 21 view .LVU157
+ 333:./UserSrc/Libs/uShell/ush.c ****                 else
+ 682              		.loc 1 333 44 is_stmt 0 view .LVU158
+ 683 00cc 013B     		subs	r3, r3, #1
+ 684 00ce 9BB2     		uxth	r3, r3
+ 685 00d0 884C     		ldr	r4, .L86
+ 686 00d2 A4F88830 		strh	r3, [r4, #136]	@ movhi
+ 341:./UserSrc/Libs/uShell/ush.c ****                        USH_CFG_CMD_SIZE);
+ 687              		.loc 1 341 17 is_stmt 1 view .LVU159
+ 341:./UserSrc/Libs/uShell/ush.c ****                        USH_CFG_CMD_SIZE);
+ 688              		.loc 1 341 41 is_stmt 0 view .LVU160
+ 689 00d6 C3EB0313 		rsb	r3, r3, r3, lsl #4
+ 690 00da D900     		lsls	r1, r3, #3
+ 691 00dc 8831     		adds	r1, r1, #136
+ 692 00de 2144     		add	r1, r1, r4
+ 341:./UserSrc/Libs/uShell/ush.c ****                        USH_CFG_CMD_SIZE);
+ 693              		.loc 1 341 17 view .LVU161
+ 694 00e0 651C     		adds	r5, r4, #1
+ 695 00e2 7822     		movs	r2, #120
+ 696 00e4 0431     		adds	r1, r1, #4
+ 697 00e6 2846     		mov	r0, r5
+ 698              	.LVL46:
+ 341:./UserSrc/Libs/uShell/ush.c ****                        USH_CFG_CMD_SIZE);
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 23
+
+
+ 699              		.loc 1 341 17 view .LVU162
+ 700 00e8 FFF7FEFF 		bl	ush_memcpy
+ 701              	.LVL47:
+ 343:./UserSrc/Libs/uShell/ush.c ****                 USH_HistoryHandle(shell);
+ 702              		.loc 1 343 17 is_stmt 1 view .LVU163
+ 343:./UserSrc/Libs/uShell/ush.c ****                 USH_HistoryHandle(shell);
+ 703              		.loc 1 343 61 is_stmt 0 view .LVU164
+ 704 00ec 2846     		mov	r0, r5
+ 705 00ee FFF7FEFF 		bl	ush_strlen
+ 706              	.LVL48:
+ 343:./UserSrc/Libs/uShell/ush.c ****                 USH_HistoryHandle(shell);
+ 707              		.loc 1 343 59 discriminator 1 view .LVU165
+ 708 00f2 C3B2     		uxtb	r3, r0
+ 709 00f4 84F87930 		strb	r3, [r4, #121]
+ 343:./UserSrc/Libs/uShell/ush.c ****                 USH_HistoryHandle(shell);
+ 710              		.loc 1 343 36 discriminator 1 view .LVU166
+ 711 00f8 84F87A30 		strb	r3, [r4, #122]
+ 344:./UserSrc/Libs/uShell/ush.c **** #endif
+ 712              		.loc 1 344 17 is_stmt 1 view .LVU167
+ 713 00fc 2046     		mov	r0, r4
+ 714 00fe FFF7FEFF 		bl	USH_HistoryHandle
+ 715              	.LVL49:
+ 346:./UserSrc/Libs/uShell/ush.c ****             }
+ 716              		.loc 1 346 17 view .LVU168
+ 717 0102 90E7     		b	.L38
+ 718              	.LVL50:
+ 719              	.L47:
+ 352:./UserSrc/Libs/uShell/ush.c ****                     shell->current_history ++;
+ 720              		.loc 1 352 17 view .LVU169
+ 352:./UserSrc/Libs/uShell/ush.c ****                     shell->current_history ++;
+ 721              		.loc 1 352 26 is_stmt 0 view .LVU170
+ 722 0104 7B4B     		ldr	r3, .L86
+ 723 0106 B3F88820 		ldrh	r2, [r3, #136]
+ 352:./UserSrc/Libs/uShell/ush.c ****                     shell->current_history ++;
+ 724              		.loc 1 352 51 view .LVU171
+ 725 010a B3F88A30 		ldrh	r3, [r3, #138]
+ 352:./UserSrc/Libs/uShell/ush.c ****                     shell->current_history ++;
+ 726              		.loc 1 352 67 view .LVU172
+ 727 010e 591E     		subs	r1, r3, #1
+ 352:./UserSrc/Libs/uShell/ush.c ****                     shell->current_history ++;
+ 728              		.loc 1 352 20 view .LVU173
+ 729 0110 8A42     		cmp	r2, r1
+ 730 0112 1FDB     		blt	.L83
+ 357:./UserSrc/Libs/uShell/ush.c ****                         shell->current_history = shell->history_count - 1;
+ 731              		.loc 1 357 21 is_stmt 1 view .LVU174
+ 357:./UserSrc/Libs/uShell/ush.c ****                         shell->current_history = shell->history_count - 1;
+ 732              		.loc 1 357 24 is_stmt 0 view .LVU175
+ 733 0114 002B     		cmp	r3, #0
+ 734 0116 86D0     		beq	.L38
+ 358:./UserSrc/Libs/uShell/ush.c ****                     else
+ 735              		.loc 1 358 25 is_stmt 1 view .LVU176
+ 358:./UserSrc/Libs/uShell/ush.c ****                     else
+ 736              		.loc 1 358 71 is_stmt 0 view .LVU177
+ 737 0118 013B     		subs	r3, r3, #1
+ 358:./UserSrc/Libs/uShell/ush.c ****                     else
+ 738              		.loc 1 358 48 view .LVU178
+ 739 011a 764A     		ldr	r2, .L86
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 24
+
+
+ 740 011c A2F88830 		strh	r3, [r2, #136]	@ movhi
+ 741              	.L51:
+ 363:./UserSrc/Libs/uShell/ush.c ****                        USH_CFG_CMD_SIZE);
+ 742              		.loc 1 363 17 is_stmt 1 view .LVU179
+ 363:./UserSrc/Libs/uShell/ush.c ****                        USH_CFG_CMD_SIZE);
+ 743              		.loc 1 363 66 is_stmt 0 view .LVU180
+ 744 0120 744C     		ldr	r4, .L86
+ 745 0122 B4F88830 		ldrh	r3, [r4, #136]
+ 363:./UserSrc/Libs/uShell/ush.c ****                        USH_CFG_CMD_SIZE);
+ 746              		.loc 1 363 41 view .LVU181
+ 747 0126 C3EB0311 		rsb	r1, r3, r3, lsl #4
+ 748 012a C900     		lsls	r1, r1, #3
+ 749 012c 8831     		adds	r1, r1, #136
+ 750 012e 2144     		add	r1, r1, r4
+ 363:./UserSrc/Libs/uShell/ush.c ****                        USH_CFG_CMD_SIZE);
+ 751              		.loc 1 363 17 view .LVU182
+ 752 0130 651C     		adds	r5, r4, #1
+ 753 0132 7822     		movs	r2, #120
+ 754 0134 0431     		adds	r1, r1, #4
+ 755 0136 2846     		mov	r0, r5
+ 756              	.LVL51:
+ 363:./UserSrc/Libs/uShell/ush.c ****                        USH_CFG_CMD_SIZE);
+ 757              		.loc 1 363 17 view .LVU183
+ 758 0138 FFF7FEFF 		bl	ush_memcpy
+ 759              	.LVL52:
+ 365:./UserSrc/Libs/uShell/ush.c ****                 USH_HistoryHandle(shell);
+ 760              		.loc 1 365 17 is_stmt 1 view .LVU184
+ 365:./UserSrc/Libs/uShell/ush.c ****                 USH_HistoryHandle(shell);
+ 761              		.loc 1 365 61 is_stmt 0 view .LVU185
+ 762 013c 2846     		mov	r0, r5
+ 763 013e FFF7FEFF 		bl	ush_strlen
+ 764              	.LVL53:
+ 365:./UserSrc/Libs/uShell/ush.c ****                 USH_HistoryHandle(shell);
+ 765              		.loc 1 365 59 discriminator 1 view .LVU186
+ 766 0142 C0B2     		uxtb	r0, r0
+ 767 0144 84F87900 		strb	r0, [r4, #121]
+ 365:./UserSrc/Libs/uShell/ush.c ****                 USH_HistoryHandle(shell);
+ 768              		.loc 1 365 36 discriminator 1 view .LVU187
+ 769 0148 84F87A00 		strb	r0, [r4, #122]
+ 366:./UserSrc/Libs/uShell/ush.c **** #endif
+ 770              		.loc 1 366 17 is_stmt 1 view .LVU188
+ 771 014c 2046     		mov	r0, r4
+ 772 014e FFF7FEFF 		bl	USH_HistoryHandle
+ 773              	.LVL54:
+ 368:./UserSrc/Libs/uShell/ush.c ****             }
+ 774              		.loc 1 368 17 view .LVU189
+ 775 0152 68E7     		b	.L38
+ 776              	.LVL55:
+ 777              	.L83:
+ 353:./UserSrc/Libs/uShell/ush.c ****                 else
+ 778              		.loc 1 353 21 view .LVU190
+ 353:./UserSrc/Libs/uShell/ush.c ****                 else
+ 779              		.loc 1 353 44 is_stmt 0 view .LVU191
+ 780 0154 0132     		adds	r2, r2, #1
+ 781 0156 674B     		ldr	r3, .L86
+ 782 0158 A3F88820 		strh	r2, [r3, #136]	@ movhi
+ 783 015c E0E7     		b	.L51
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 25
+
+
+ 784              	.L46:
+ 372:./UserSrc/Libs/uShell/ush.c ****                 {
+ 785              		.loc 1 372 17 is_stmt 1 view .LVU192
+ 372:./UserSrc/Libs/uShell/ush.c ****                 {
+ 786              		.loc 1 372 26 is_stmt 0 view .LVU193
+ 787 015e 654B     		ldr	r3, .L86
+ 788 0160 93F87A20 		ldrb	r2, [r3, #122]	@ zero_extendqisi2
+ 372:./UserSrc/Libs/uShell/ush.c ****                 {
+ 789              		.loc 1 372 47 view .LVU194
+ 790 0164 93F87930 		ldrb	r3, [r3, #121]	@ zero_extendqisi2
+ 372:./UserSrc/Libs/uShell/ush.c ****                 {
+ 791              		.loc 1 372 20 view .LVU195
+ 792 0168 9A42     		cmp	r2, r3
+ 793 016a BFF45CAF 		bcs	.L38
+ 374:./UserSrc/Libs/uShell/ush.c ****                     shell->line_curpos ++;
+ 794              		.loc 1 374 21 is_stmt 1 view .LVU196
+ 374:./UserSrc/Libs/uShell/ush.c ****                     shell->line_curpos ++;
+ 795              		.loc 1 374 49 is_stmt 0 view .LVU197
+ 796 016e 614C     		ldr	r4, .L86
+ 797 0170 2244     		add	r2, r2, r4
+ 374:./UserSrc/Libs/uShell/ush.c ****                     shell->line_curpos ++;
+ 798              		.loc 1 374 21 view .LVU198
+ 799 0172 5178     		ldrb	r1, [r2, #1]	@ zero_extendqisi2
+ 800 0174 6148     		ldr	r0, .L86+8
+ 801              	.LVL56:
+ 374:./UserSrc/Libs/uShell/ush.c ****                     shell->line_curpos ++;
+ 802              		.loc 1 374 21 view .LVU199
+ 803 0176 FFF7FEFF 		bl	USH_Printf
+ 804              	.LVL57:
+ 375:./UserSrc/Libs/uShell/ush.c ****                 }
+ 805              		.loc 1 375 21 is_stmt 1 view .LVU200
+ 375:./UserSrc/Libs/uShell/ush.c ****                 }
+ 806              		.loc 1 375 26 is_stmt 0 view .LVU201
+ 807 017a 94F87A30 		ldrb	r3, [r4, #122]	@ zero_extendqisi2
+ 375:./UserSrc/Libs/uShell/ush.c ****                 }
+ 808              		.loc 1 375 40 view .LVU202
+ 809 017e 0133     		adds	r3, r3, #1
+ 810 0180 84F87A30 		strb	r3, [r4, #122]
+ 377:./UserSrc/Libs/uShell/ush.c ****             }
+ 811              		.loc 1 377 17 is_stmt 1 view .LVU203
+ 812 0184 4FE7     		b	.L38
+ 813              	.LVL58:
+ 814              	.L44:
+ 381:./UserSrc/Libs/uShell/ush.c ****                 {
+ 815              		.loc 1 381 17 view .LVU204
+ 381:./UserSrc/Libs/uShell/ush.c ****                 {
+ 816              		.loc 1 381 26 is_stmt 0 view .LVU205
+ 817 0186 5B4B     		ldr	r3, .L86
+ 818 0188 93F87A30 		ldrb	r3, [r3, #122]	@ zero_extendqisi2
+ 381:./UserSrc/Libs/uShell/ush.c ****                 {
+ 819              		.loc 1 381 20 view .LVU206
+ 820 018c 002B     		cmp	r3, #0
+ 821 018e 3FF44AAF 		beq	.L38
+ 383:./UserSrc/Libs/uShell/ush.c ****                     shell->line_curpos --;
+ 822              		.loc 1 383 21 is_stmt 1 view .LVU207
+ 823 0192 5B48     		ldr	r0, .L86+12
+ 824              	.LVL59:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 26
+
+
+ 383:./UserSrc/Libs/uShell/ush.c ****                     shell->line_curpos --;
+ 825              		.loc 1 383 21 is_stmt 0 view .LVU208
+ 826 0194 FFF7FEFF 		bl	USH_Printf
+ 827              	.LVL60:
+ 384:./UserSrc/Libs/uShell/ush.c ****                 }
+ 828              		.loc 1 384 21 is_stmt 1 view .LVU209
+ 384:./UserSrc/Libs/uShell/ush.c ****                 }
+ 829              		.loc 1 384 26 is_stmt 0 view .LVU210
+ 830 0198 564A     		ldr	r2, .L86
+ 831 019a 92F87A30 		ldrb	r3, [r2, #122]	@ zero_extendqisi2
+ 384:./UserSrc/Libs/uShell/ush.c ****                 }
+ 832              		.loc 1 384 40 view .LVU211
+ 833 019e 013B     		subs	r3, r3, #1
+ 834 01a0 82F87A30 		strb	r3, [r2, #122]
+ 386:./UserSrc/Libs/uShell/ush.c ****             }
+ 835              		.loc 1 386 17 is_stmt 1 view .LVU212
+ 836 01a4 3FE7     		b	.L38
+ 837              	.LVL61:
+ 838              	.L54:
+ 386:./UserSrc/Libs/uShell/ush.c ****             }
+ 839              		.loc 1 386 17 is_stmt 0 view .LVU213
+ 840 01a6 7F2C     		cmp	r4, #127
+ 841 01a8 48D0     		beq	.L59
+ 842 01aa FF2C     		cmp	r4, #255
+ 843 01ac 3FF43BAF 		beq	.L38
+ 844              	.L55:
+ 457:./UserSrc/Libs/uShell/ush.c ****             shell->line_position = 0;
+ 845              		.loc 1 457 9 is_stmt 1 view .LVU214
+ 457:./UserSrc/Libs/uShell/ush.c ****             shell->line_position = 0;
+ 846              		.loc 1 457 18 is_stmt 0 view .LVU215
+ 847 01b0 504B     		ldr	r3, .L86
+ 848 01b2 93F87930 		ldrb	r3, [r3, #121]	@ zero_extendqisi2
+ 457:./UserSrc/Libs/uShell/ush.c ****             shell->line_position = 0;
+ 849              		.loc 1 457 12 view .LVU216
+ 850 01b6 772B     		cmp	r3, #119
+ 851 01b8 03D9     		bls	.L65
+ 458:./UserSrc/Libs/uShell/ush.c **** 
+ 852              		.loc 1 458 13 is_stmt 1 view .LVU217
+ 458:./UserSrc/Libs/uShell/ush.c **** 
+ 853              		.loc 1 458 34 is_stmt 0 view .LVU218
+ 854 01ba 4E4B     		ldr	r3, .L86
+ 855 01bc 0022     		movs	r2, #0
+ 856 01be 83F87920 		strb	r2, [r3, #121]
+ 857              	.L65:
+ 461:./UserSrc/Libs/uShell/ush.c ****         {
+ 858              		.loc 1 461 9 is_stmt 1 view .LVU219
+ 461:./UserSrc/Libs/uShell/ush.c ****         {
+ 859              		.loc 1 461 18 is_stmt 0 view .LVU220
+ 860 01c2 4C4B     		ldr	r3, .L86
+ 861 01c4 93F87A20 		ldrb	r2, [r3, #122]	@ zero_extendqisi2
+ 461:./UserSrc/Libs/uShell/ush.c ****         {
+ 862              		.loc 1 461 39 view .LVU221
+ 863 01c8 93F87930 		ldrb	r3, [r3, #121]	@ zero_extendqisi2
+ 461:./UserSrc/Libs/uShell/ush.c ****         {
+ 864              		.loc 1 461 12 view .LVU222
+ 865 01cc 9A42     		cmp	r2, r3
+ 866 01ce C0F0A180 		bcc	.L84
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 27
+
+
+ 477:./UserSrc/Libs/uShell/ush.c ****             USH_Printf("%c", ch);
+ 867              		.loc 1 477 13 is_stmt 1 view .LVU223
+ 477:./UserSrc/Libs/uShell/ush.c ****             USH_Printf("%c", ch);
+ 868              		.loc 1 477 47 is_stmt 0 view .LVU224
+ 869 01d2 484A     		ldr	r2, .L86
+ 870 01d4 1A44     		add	r2, r2, r3
+ 871 01d6 5470     		strb	r4, [r2, #1]
+ 478:./UserSrc/Libs/uShell/ush.c ****         }
+ 872              		.loc 1 478 13 is_stmt 1 view .LVU225
+ 873 01d8 2146     		mov	r1, r4
+ 874 01da 4848     		ldr	r0, .L86+8
+ 875              	.LVL62:
+ 478:./UserSrc/Libs/uShell/ush.c ****         }
+ 876              		.loc 1 478 13 is_stmt 0 view .LVU226
+ 877 01dc FFF7FEFF 		bl	USH_Printf
+ 878              	.LVL63:
+ 879              	.L69:
+ 481:./UserSrc/Libs/uShell/ush.c ****         shell->line_curpos++;
+ 880              		.loc 1 481 9 is_stmt 1 view .LVU227
+ 481:./UserSrc/Libs/uShell/ush.c ****         shell->line_curpos++;
+ 881              		.loc 1 481 14 is_stmt 0 view .LVU228
+ 882 01e0 444A     		ldr	r2, .L86
+ 883 01e2 92F87930 		ldrb	r3, [r2, #121]	@ zero_extendqisi2
+ 481:./UserSrc/Libs/uShell/ush.c ****         shell->line_curpos++;
+ 884              		.loc 1 481 30 view .LVU229
+ 885 01e6 0133     		adds	r3, r3, #1
+ 886 01e8 DBB2     		uxtb	r3, r3
+ 887 01ea 82F87930 		strb	r3, [r2, #121]
+ 482:./UserSrc/Libs/uShell/ush.c ****         if (shell->line_position >= USH_CFG_CMD_SIZE)
+ 888              		.loc 1 482 9 is_stmt 1 view .LVU230
+ 482:./UserSrc/Libs/uShell/ush.c ****         if (shell->line_position >= USH_CFG_CMD_SIZE)
+ 889              		.loc 1 482 14 is_stmt 0 view .LVU231
+ 890 01ee 92F87A10 		ldrb	r1, [r2, #122]	@ zero_extendqisi2
+ 482:./UserSrc/Libs/uShell/ush.c ****         if (shell->line_position >= USH_CFG_CMD_SIZE)
+ 891              		.loc 1 482 27 view .LVU232
+ 892 01f2 0131     		adds	r1, r1, #1
+ 893 01f4 82F87A10 		strb	r1, [r2, #122]
+ 483:./UserSrc/Libs/uShell/ush.c ****         {
+ 894              		.loc 1 483 9 is_stmt 1 view .LVU233
+ 483:./UserSrc/Libs/uShell/ush.c ****         {
+ 895              		.loc 1 483 12 is_stmt 0 view .LVU234
+ 896 01f8 772B     		cmp	r3, #119
+ 897 01fa 7FF614AF 		bls	.L38
+ 486:./UserSrc/Libs/uShell/ush.c ****             shell->line_curpos = 0;
+ 898              		.loc 1 486 13 is_stmt 1 view .LVU235
+ 486:./UserSrc/Libs/uShell/ush.c ****             shell->line_curpos = 0;
+ 899              		.loc 1 486 34 is_stmt 0 view .LVU236
+ 900 01fe 1346     		mov	r3, r2
+ 901 0200 0022     		movs	r2, #0
+ 902 0202 83F87920 		strb	r2, [r3, #121]
+ 487:./UserSrc/Libs/uShell/ush.c ****         }
+ 903              		.loc 1 487 13 is_stmt 1 view .LVU237
+ 487:./UserSrc/Libs/uShell/ush.c ****         }
+ 904              		.loc 1 487 32 is_stmt 0 view .LVU238
+ 905 0206 83F87A20 		strb	r2, [r3, #122]
+ 906 020a 0CE7     		b	.L38
+ 907              	.LVL64:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 28
+
+
+ 908              	.L60:
+ 909              	.LBB3:
+ 398:./UserSrc/Libs/uShell/ush.c **** 
+ 910              		.loc 1 398 17 is_stmt 1 view .LVU239
+ 911 020c 3C48     		ldr	r0, .L86+12
+ 912 020e FFF7FEFF 		bl	USH_Printf
+ 913              	.LVL65:
+ 397:./UserSrc/Libs/uShell/ush.c ****                 USH_Printf("\b");
+ 914              		.loc 1 397 50 discriminator 3 view .LVU240
+ 915 0212 0134     		adds	r4, r4, #1
+ 916              	.LVL66:
+ 917              	.L58:
+ 397:./UserSrc/Libs/uShell/ush.c ****                 USH_Printf("\b");
+ 918              		.loc 1 397 27 discriminator 1 view .LVU241
+ 397:./UserSrc/Libs/uShell/ush.c ****                 USH_Printf("\b");
+ 919              		.loc 1 397 34 is_stmt 0 discriminator 1 view .LVU242
+ 920 0214 374B     		ldr	r3, .L86
+ 921 0216 93F87A30 		ldrb	r3, [r3, #122]	@ zero_extendqisi2
+ 397:./UserSrc/Libs/uShell/ush.c ****                 USH_Printf("\b");
+ 922              		.loc 1 397 27 discriminator 1 view .LVU243
+ 923 021a A342     		cmp	r3, r4
+ 924 021c F6DC     		bgt	.L60
+ 401:./UserSrc/Libs/uShell/ush.c ****             /* re-calculate position */
+ 925              		.loc 1 401 13 is_stmt 1 view .LVU244
+ 926 021e 394C     		ldr	r4, .L86+16
+ 927              	.LVL67:
+ 401:./UserSrc/Libs/uShell/ush.c ****             /* re-calculate position */
+ 928              		.loc 1 401 13 is_stmt 0 view .LVU245
+ 929 0220 2046     		mov	r0, r4
+ 930 0222 FFF7FEFF 		bl	USH_CMD_AutoComplete
+ 931              	.LVL68:
+ 403:./UserSrc/Libs/uShell/ush.c ****             continue;
+ 932              		.loc 1 403 13 is_stmt 1 view .LVU246
+ 403:./UserSrc/Libs/uShell/ush.c ****             continue;
+ 933              		.loc 1 403 57 is_stmt 0 view .LVU247
+ 934 0226 2046     		mov	r0, r4
+ 935 0228 FFF7FEFF 		bl	ush_strlen
+ 936              	.LVL69:
+ 403:./UserSrc/Libs/uShell/ush.c ****             continue;
+ 937              		.loc 1 403 55 discriminator 1 view .LVU248
+ 938 022c C3B2     		uxtb	r3, r0
+ 939 022e 84F87830 		strb	r3, [r4, #120]
+ 403:./UserSrc/Libs/uShell/ush.c ****             continue;
+ 940              		.loc 1 403 32 discriminator 1 view .LVU249
+ 941 0232 84F87930 		strb	r3, [r4, #121]
+ 404:./UserSrc/Libs/uShell/ush.c ****         }
+ 942              		.loc 1 404 13 is_stmt 1 view .LVU250
+ 943 0236 F6E6     		b	.L38
+ 944              	.LVL70:
+ 945              	.L70:
+ 404:./UserSrc/Libs/uShell/ush.c ****         }
+ 946              		.loc 1 404 13 is_stmt 0 view .LVU251
+ 947              	.LBE3:
+ 265:./UserSrc/Libs/uShell/ush.c ****     int ch;
+ 948              		.loc 1 265 1 view .LVU252
+ 949 0238 0024     		movs	r4, #0
+ 950 023a EBE7     		b	.L58
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 29
+
+
+ 951              	.L59:
+ 410:./UserSrc/Libs/uShell/ush.c ****                 continue;
+ 952              		.loc 1 410 13 is_stmt 1 view .LVU253
+ 410:./UserSrc/Libs/uShell/ush.c ****                 continue;
+ 953              		.loc 1 410 22 is_stmt 0 view .LVU254
+ 954 023c 2D4B     		ldr	r3, .L86
+ 955 023e 93F87A30 		ldrb	r3, [r3, #122]	@ zero_extendqisi2
+ 410:./UserSrc/Libs/uShell/ush.c ****                 continue;
+ 956              		.loc 1 410 16 view .LVU255
+ 957 0242 002B     		cmp	r3, #0
+ 958 0244 3FF4EFAE 		beq	.L38
+ 413:./UserSrc/Libs/uShell/ush.c ****             shell->line_curpos--;
+ 959              		.loc 1 413 13 is_stmt 1 view .LVU256
+ 413:./UserSrc/Libs/uShell/ush.c ****             shell->line_curpos--;
+ 960              		.loc 1 413 18 is_stmt 0 view .LVU257
+ 961 0248 2A49     		ldr	r1, .L86
+ 962 024a 91F87920 		ldrb	r2, [r1, #121]	@ zero_extendqisi2
+ 413:./UserSrc/Libs/uShell/ush.c ****             shell->line_curpos--;
+ 963              		.loc 1 413 33 view .LVU258
+ 964 024e 013A     		subs	r2, r2, #1
+ 965 0250 D2B2     		uxtb	r2, r2
+ 966 0252 81F87920 		strb	r2, [r1, #121]
+ 414:./UserSrc/Libs/uShell/ush.c **** 
+ 967              		.loc 1 414 13 is_stmt 1 view .LVU259
+ 414:./UserSrc/Libs/uShell/ush.c **** 
+ 968              		.loc 1 414 31 is_stmt 0 view .LVU260
+ 969 0256 013B     		subs	r3, r3, #1
+ 970 0258 DBB2     		uxtb	r3, r3
+ 971 025a 81F87A30 		strb	r3, [r1, #122]
+ 416:./UserSrc/Libs/uShell/ush.c ****             {
+ 972              		.loc 1 416 13 is_stmt 1 view .LVU261
+ 416:./UserSrc/Libs/uShell/ush.c ****             {
+ 973              		.loc 1 416 16 is_stmt 0 view .LVU262
+ 974 025e 9A42     		cmp	r2, r3
+ 975 0260 09D8     		bhi	.L85
+ 433:./UserSrc/Libs/uShell/ush.c ****                 shell->line[shell->line_position] = 0;
+ 976              		.loc 1 433 17 is_stmt 1 view .LVU263
+ 977 0262 2948     		ldr	r0, .L86+20
+ 978              	.LVL71:
+ 433:./UserSrc/Libs/uShell/ush.c ****                 shell->line[shell->line_position] = 0;
+ 979              		.loc 1 433 17 is_stmt 0 view .LVU264
+ 980 0264 FFF7FEFF 		bl	USH_Printf
+ 981              	.LVL72:
+ 434:./UserSrc/Libs/uShell/ush.c ****             }
+ 982              		.loc 1 434 17 is_stmt 1 view .LVU265
+ 434:./UserSrc/Libs/uShell/ush.c ****             }
+ 983              		.loc 1 434 34 is_stmt 0 view .LVU266
+ 984 0268 224B     		ldr	r3, .L86
+ 985 026a 93F87920 		ldrb	r2, [r3, #121]	@ zero_extendqisi2
+ 434:./UserSrc/Libs/uShell/ush.c ****             }
+ 986              		.loc 1 434 51 view .LVU267
+ 987 026e 1344     		add	r3, r3, r2
+ 988 0270 0022     		movs	r2, #0
+ 989 0272 5A70     		strb	r2, [r3, #1]
+ 437:./UserSrc/Libs/uShell/ush.c ****         }
+ 990              		.loc 1 437 13 is_stmt 1 view .LVU268
+ 991 0274 D7E6     		b	.L38
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 30
+
+
+ 992              	.LVL73:
+ 993              	.L85:
+ 994              	.LBB4:
+ 418:./UserSrc/Libs/uShell/ush.c **** 
+ 995              		.loc 1 418 17 view .LVU269
+ 420:./UserSrc/Libs/uShell/ush.c ****                            &shell->line[shell->line_curpos + 1],
+ 996              		.loc 1 420 17 view .LVU270
+ 420:./UserSrc/Libs/uShell/ush.c ****                            &shell->line[shell->line_curpos + 1],
+ 997              		.loc 1 420 29 is_stmt 0 view .LVU271
+ 998 0276 0C46     		mov	r4, r1
+ 999 0278 5818     		adds	r0, r3, r1
+ 1000              	.LVL74:
+ 421:./UserSrc/Libs/uShell/ush.c ****                            shell->line_position - shell->line_curpos);
+ 1001              		.loc 1 421 60 view .LVU272
+ 1002 027a 591C     		adds	r1, r3, #1
+ 421:./UserSrc/Libs/uShell/ush.c ****                            shell->line_position - shell->line_curpos);
+ 1003              		.loc 1 421 28 view .LVU273
+ 1004 027c 2144     		add	r1, r1, r4
+ 420:./UserSrc/Libs/uShell/ush.c ****                            &shell->line[shell->line_curpos + 1],
+ 1005              		.loc 1 420 17 view .LVU274
+ 1006 027e D21A     		subs	r2, r2, r3
+ 1007 0280 0131     		adds	r1, r1, #1
+ 1008 0282 0130     		adds	r0, r0, #1
+ 1009 0284 FFF7FEFF 		bl	ush_memmove
+ 1010              	.LVL75:
+ 423:./UserSrc/Libs/uShell/ush.c **** 
+ 1011              		.loc 1 423 17 is_stmt 1 view .LVU275
+ 423:./UserSrc/Libs/uShell/ush.c **** 
+ 1012              		.loc 1 423 34 is_stmt 0 view .LVU276
+ 1013 0288 94F87930 		ldrb	r3, [r4, #121]	@ zero_extendqisi2
+ 423:./UserSrc/Libs/uShell/ush.c **** 
+ 1014              		.loc 1 423 51 view .LVU277
+ 1015 028c 2344     		add	r3, r3, r4
+ 1016 028e 0022     		movs	r2, #0
+ 1017 0290 5A70     		strb	r2, [r3, #1]
+ 425:./UserSrc/Libs/uShell/ush.c **** 
+ 1018              		.loc 1 425 17 is_stmt 1 view .LVU278
+ 425:./UserSrc/Libs/uShell/ush.c **** 
+ 1019              		.loc 1 425 58 is_stmt 0 view .LVU279
+ 1020 0292 94F87A10 		ldrb	r1, [r4, #122]	@ zero_extendqisi2
+ 425:./UserSrc/Libs/uShell/ush.c **** 
+ 1021              		.loc 1 425 17 view .LVU280
+ 1022 0296 2144     		add	r1, r1, r4
+ 1023 0298 0131     		adds	r1, r1, #1
+ 1024 029a 1C48     		ldr	r0, .L86+24
+ 1025 029c FFF7FEFF 		bl	USH_Printf
+ 1026              	.LVL76:
+ 428:./UserSrc/Libs/uShell/ush.c ****                     USH_Printf("\b");
+ 1027              		.loc 1 428 17 is_stmt 1 view .LVU281
+ 428:./UserSrc/Libs/uShell/ush.c ****                     USH_Printf("\b");
+ 1028              		.loc 1 428 31 is_stmt 0 view .LVU282
+ 1029 02a0 94F87A40 		ldrb	r4, [r4, #122]	@ zero_extendqisi2
+ 1030              	.LVL77:
+ 1031              	.L62:
+ 428:./UserSrc/Libs/uShell/ush.c ****                     USH_Printf("\b");
+ 1032              		.loc 1 428 48 is_stmt 1 discriminator 1 view .LVU283
+ 428:./UserSrc/Libs/uShell/ush.c ****                     USH_Printf("\b");
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 31
+
+
+ 1033              		.loc 1 428 56 is_stmt 0 discriminator 1 view .LVU284
+ 1034 02a4 134B     		ldr	r3, .L86
+ 1035 02a6 93F87930 		ldrb	r3, [r3, #121]	@ zero_extendqisi2
+ 428:./UserSrc/Libs/uShell/ush.c ****                     USH_Printf("\b");
+ 1036              		.loc 1 428 48 discriminator 1 view .LVU285
+ 1037 02aa A342     		cmp	r3, r4
+ 1038 02ac FFF6BBAE 		blt	.L38
+ 429:./UserSrc/Libs/uShell/ush.c ****             }
+ 1039              		.loc 1 429 21 is_stmt 1 view .LVU286
+ 1040 02b0 1348     		ldr	r0, .L86+12
+ 1041 02b2 FFF7FEFF 		bl	USH_Printf
+ 1042              	.LVL78:
+ 428:./UserSrc/Libs/uShell/ush.c ****                     USH_Printf("\b");
+ 1043              		.loc 1 428 74 discriminator 3 view .LVU287
+ 1044 02b6 0134     		adds	r4, r4, #1
+ 1045              	.LVL79:
+ 428:./UserSrc/Libs/uShell/ush.c ****                     USH_Printf("\b");
+ 1046              		.loc 1 428 74 is_stmt 0 discriminator 3 view .LVU288
+ 1047 02b8 F4E7     		b	.L62
+ 1048              	.LVL80:
+ 1049              	.L56:
+ 428:./UserSrc/Libs/uShell/ush.c ****                     USH_Printf("\b");
+ 1050              		.loc 1 428 74 discriminator 3 view .LVU289
+ 1051              	.LBE4:
+ 444:./UserSrc/Libs/uShell/ush.c **** #endif            
+ 1052              		.loc 1 444 13 is_stmt 1 view .LVU290
+ 1053 02ba 0E4C     		ldr	r4, .L86
+ 1054 02bc 2046     		mov	r0, r4
+ 1055              	.LVL81:
+ 444:./UserSrc/Libs/uShell/ush.c **** #endif            
+ 1056              		.loc 1 444 13 is_stmt 0 view .LVU291
+ 1057 02be FFF7FEFF 		bl	USH_HistoryPush
+ 1058              	.LVL82:
+ 446:./UserSrc/Libs/uShell/ush.c ****             USH_CMD_Exec(shell->line, shell->line_position);
+ 1059              		.loc 1 446 13 is_stmt 1 view .LVU292
+ 1060 02c2 1348     		ldr	r0, .L86+28
+ 1061 02c4 FFF7FEFF 		bl	USH_Printf
+ 1062              	.LVL83:
+ 447:./UserSrc/Libs/uShell/ush.c **** 
+ 1063              		.loc 1 447 13 view .LVU293
+ 1064 02c8 651C     		adds	r5, r4, #1
+ 1065 02ca 94F87910 		ldrb	r1, [r4, #121]	@ zero_extendqisi2
+ 1066 02ce 2846     		mov	r0, r5
+ 1067 02d0 FFF7FEFF 		bl	USH_CMD_Exec
+ 1068              	.LVL84:
+ 450:./UserSrc/Libs/uShell/ush.c ****             ush_memset(shell->line, 0, sizeof(shell->line));
+ 1069              		.loc 1 450 13 view .LVU294
+ 1070 02d4 FFF7FEFF 		bl	USH_GetPrompt
+ 1071              	.LVL85:
+ 450:./UserSrc/Libs/uShell/ush.c ****             ush_memset(shell->line, 0, sizeof(shell->line));
+ 1072              		.loc 1 450 13 is_stmt 0 discriminator 1 view .LVU295
+ 1073 02d8 FFF7FEFF 		bl	USH_Printf
+ 1074              	.LVL86:
+ 451:./UserSrc/Libs/uShell/ush.c ****             shell->line_curpos = shell->line_position = 0;
+ 1075              		.loc 1 451 13 is_stmt 1 view .LVU296
+ 1076 02dc 7822     		movs	r2, #120
+ 1077 02de 0021     		movs	r1, #0
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 32
+
+
+ 1078 02e0 2846     		mov	r0, r5
+ 1079 02e2 FFF7FEFF 		bl	ush_memset
+ 1080              	.LVL87:
+ 452:./UserSrc/Libs/uShell/ush.c ****             continue;
+ 1081              		.loc 1 452 13 view .LVU297
+ 452:./UserSrc/Libs/uShell/ush.c ****             continue;
+ 1082              		.loc 1 452 55 is_stmt 0 view .LVU298
+ 1083 02e6 0023     		movs	r3, #0
+ 1084 02e8 84F87930 		strb	r3, [r4, #121]
+ 452:./UserSrc/Libs/uShell/ush.c ****             continue;
+ 1085              		.loc 1 452 32 view .LVU299
+ 1086 02ec 84F87A30 		strb	r3, [r4, #122]
+ 453:./UserSrc/Libs/uShell/ush.c ****         }
+ 1087              		.loc 1 453 13 is_stmt 1 view .LVU300
+ 1088 02f0 99E6     		b	.L38
+ 1089              	.L87:
+ 1090 02f2 00BF     		.align	2
+ 1091              	.L86:
+ 1092 02f4 00000000 		.word	gShell
+ 1093 02f8 00000000 		.word	.LC2
+ 1094 02fc 38000000 		.word	.LC3
+ 1095 0300 3C000000 		.word	.LC4
+ 1096 0304 01000000 		.word	gShell+1
+ 1097 0308 48000000 		.word	.LC6
+ 1098 030c 40000000 		.word	.LC5
+ 1099 0310 4C000000 		.word	.LC7
+ 1100              	.LVL88:
+ 1101              	.L84:
+ 1102              	.LBB5:
+ 463:./UserSrc/Libs/uShell/ush.c **** 
+ 1103              		.loc 1 463 13 view .LVU301
+ 465:./UserSrc/Libs/uShell/ush.c ****                        &shell->line[shell->line_curpos],
+ 1104              		.loc 1 465 13 view .LVU302
+ 465:./UserSrc/Libs/uShell/ush.c ****                        &shell->line[shell->line_curpos],
+ 1105              		.loc 1 465 57 is_stmt 0 view .LVU303
+ 1106 0314 501C     		adds	r0, r2, #1
+ 1107              	.LVL89:
+ 465:./UserSrc/Libs/uShell/ush.c ****                        &shell->line[shell->line_curpos],
+ 1108              		.loc 1 465 25 view .LVU304
+ 1109 0316 0E4D     		ldr	r5, .L88
+ 1110 0318 2844     		add	r0, r0, r5
+ 466:./UserSrc/Libs/uShell/ush.c ****                        shell->line_position - shell->line_curpos);
+ 1111              		.loc 1 466 24 view .LVU305
+ 1112 031a 5119     		adds	r1, r2, r5
+ 465:./UserSrc/Libs/uShell/ush.c ****                        &shell->line[shell->line_curpos],
+ 1113              		.loc 1 465 13 view .LVU306
+ 1114 031c 9A1A     		subs	r2, r3, r2
+ 1115 031e 0131     		adds	r1, r1, #1
+ 1116 0320 0130     		adds	r0, r0, #1
+ 1117 0322 FFF7FEFF 		bl	ush_memmove
+ 1118              	.LVL90:
+ 468:./UserSrc/Libs/uShell/ush.c ****             USH_Printf("%s", &shell->line[shell->line_curpos]);
+ 1119              		.loc 1 468 13 is_stmt 1 view .LVU307
+ 468:./UserSrc/Libs/uShell/ush.c ****             USH_Printf("%s", &shell->line[shell->line_curpos]);
+ 1120              		.loc 1 468 30 is_stmt 0 view .LVU308
+ 1121 0326 95F87A10 		ldrb	r1, [r5, #122]	@ zero_extendqisi2
+ 468:./UserSrc/Libs/uShell/ush.c ****             USH_Printf("%s", &shell->line[shell->line_curpos]);
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 33
+
+
+ 1122              		.loc 1 468 45 view .LVU309
+ 1123 032a 2944     		add	r1, r1, r5
+ 1124 032c 01F8014F 		strb	r4, [r1, #1]!
+ 469:./UserSrc/Libs/uShell/ush.c **** 
+ 1125              		.loc 1 469 13 is_stmt 1 view .LVU310
+ 1126 0330 0848     		ldr	r0, .L88+4
+ 1127 0332 FFF7FEFF 		bl	USH_Printf
+ 1128              	.LVL91:
+ 472:./UserSrc/Libs/uShell/ush.c ****                 USH_Printf("\b");
+ 1129              		.loc 1 472 13 view .LVU311
+ 472:./UserSrc/Libs/uShell/ush.c ****                 USH_Printf("\b");
+ 1130              		.loc 1 472 27 is_stmt 0 view .LVU312
+ 1131 0336 95F87A40 		ldrb	r4, [r5, #122]	@ zero_extendqisi2
+ 1132              	.LVL92:
+ 472:./UserSrc/Libs/uShell/ush.c ****                 USH_Printf("\b");
+ 1133              		.loc 1 472 13 view .LVU313
+ 1134 033a 03E0     		b	.L67
+ 1135              	.L68:
+ 473:./UserSrc/Libs/uShell/ush.c ****         }
+ 1136              		.loc 1 473 17 is_stmt 1 view .LVU314
+ 1137 033c 0648     		ldr	r0, .L88+8
+ 1138 033e FFF7FEFF 		bl	USH_Printf
+ 1139              	.LVL93:
+ 472:./UserSrc/Libs/uShell/ush.c ****                 USH_Printf("\b");
+ 1140              		.loc 1 472 69 discriminator 3 view .LVU315
+ 1141 0342 0134     		adds	r4, r4, #1
+ 1142              	.LVL94:
+ 1143              	.L67:
+ 472:./UserSrc/Libs/uShell/ush.c ****                 USH_Printf("\b");
+ 1144              		.loc 1 472 44 discriminator 1 view .LVU316
+ 472:./UserSrc/Libs/uShell/ush.c ****                 USH_Printf("\b");
+ 1145              		.loc 1 472 51 is_stmt 0 discriminator 1 view .LVU317
+ 1146 0344 024B     		ldr	r3, .L88
+ 1147 0346 93F87930 		ldrb	r3, [r3, #121]	@ zero_extendqisi2
+ 472:./UserSrc/Libs/uShell/ush.c ****                 USH_Printf("\b");
+ 1148              		.loc 1 472 44 discriminator 1 view .LVU318
+ 1149 034a A342     		cmp	r3, r4
+ 1150 034c F6DC     		bgt	.L68
+ 1151 034e 47E7     		b	.L69
+ 1152              	.L89:
+ 1153              		.align	2
+ 1154              	.L88:
+ 1155 0350 00000000 		.word	gShell
+ 1156 0354 50000000 		.word	.LC8
+ 1157 0358 3C000000 		.word	.LC4
+ 1158              	.LBE5:
+ 1159              		.cfi_endproc
+ 1160              	.LFE10:
+ 1162              		.section	.bss.buf.0,"aw",%nobits
+ 1163              		.align	2
+ 1166              	buf.0:
+ 1167 0000 00000000 		.space	120
+ 1167      00000000 
+ 1167      00000000 
+ 1167      00000000 
+ 1167      00000000 
+ 1168              		.section	.bss.gShell,"aw",%nobits
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 34
+
+
+ 1169              		.align	2
+ 1172              	gShell:
+ 1173 0000 00000000 		.space	1340
+ 1173      00000000 
+ 1173      00000000 
+ 1173      00000000 
+ 1173      00000000 
+ 1174              		.text
+ 1175              	.Letext0:
+ 1176              		.file 2 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/lib/gcc/arm-none-eabi/14
+ 1177              		.file 3 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/ma
+ 1178              		.file 4 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/sy
+ 1179              		.file 5 "./UserSrc/Libs/uShell/ush_slist.h"
+ 1180              		.file 6 "./UserSrc/Libs/uShell/ush.h"
+ 1181              		.file 7 "./UserSrc/Libs/uShell/ush_libc.h"
+ 1182              		.file 8 "./UserSrc/Libs/uShell/ush_cmd.h"
+ 1183              		.file 9 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/st
+ 1184              		.file 10 "<built-in>"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc5OncWn.s 			page 35
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 ush.c
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:20     .text.USH_mGetchar:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:25     .text.USH_mGetchar:00000000 USH_mGetchar
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:61     .text.USH_HistoryPush:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:66     .text.USH_HistoryPush:00000000 USH_HistoryPush
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:237    .text.USH_RegisterIO_Printf:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:243    .text.USH_RegisterIO_Printf:00000000 USH_RegisterIO_Printf
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:264    .text.USH_RegisterIO_Printf:0000000c $d
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:1172   .bss.gShell:00000000 gShell
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:269    .text.USH_RegisterIO_Getchar:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:275    .text.USH_RegisterIO_Getchar:00000000 USH_RegisterIO_Getchar
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:296    .text.USH_RegisterIO_Getchar:0000000c $d
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:301    .text.USH_Printf:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:307    .text.USH_Printf:00000000 USH_Printf
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:402    .text.USH_Printf:00000048 $d
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:1166   .bss.buf.0:00000000 buf.0
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:408    .rodata.USH_HistoryHandle.str1.4:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:415    .text.USH_HistoryHandle:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:420    .text.USH_HistoryHandle:00000000 USH_HistoryHandle
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:456    .text.USH_HistoryHandle:0000001c $d
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:462    .text.USH_Getchar:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:468    .text.USH_Getchar:00000000 USH_Getchar
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:489    .text.USH_Getchar:0000000c $d
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:494    .rodata.USH_Thread_Entry.str1.4:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:517    .text.USH_Thread_Entry:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:523    .text.USH_Thread_Entry:00000000 USH_Thread_Entry
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:615    .text.USH_Thread_Entry:00000058 $d
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:629    .text.USH_Thread_Entry:00000090 $t
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:661    .text.USH_Thread_Entry:000000b6 $d
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:665    .text.USH_Thread_Entry:000000ba $t
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:1092   .text.USH_Thread_Entry:000002f4 $d
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:1106   .text.USH_Thread_Entry:00000314 $t
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:1155   .text.USH_Thread_Entry:00000350 $d
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:1163   .bss.buf.0:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cc5OncWn.s:1169   .bss.gShell:00000000 $d
+
+UNDEFINED SYMBOLS
+ush_memcmp
+ush_memset
+ush_memcpy
+vsnprintf
+USH_GetPrompt
+USH_CMD_RegisterBuildinCommands
+ush_strlen
+USH_CMD_AutoComplete
+ush_memmove
+USH_CMD_Exec

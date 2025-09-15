@@ -1,0 +1,7 @@
+{
+    "files.associations": {
+        "*.json": "json",
+        "bsp.h": "c",
+        "usbd_cdc_if.h": "c"
+    }
+}

@@ -1,0 +1,717 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"Fifo.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/Libs/Utils/Fifo.c"
+  19              		.section	.text.FIFO_Create,"ax",%progbits
+  20              		.align	1
+  21              		.global	FIFO_Create
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	FIFO_Create:
+  27              	.LVL0:
+  28              	.LFB0:
+   1:./UserSrc/Libs/Utils/Fifo.c **** #include "Fifo.h"
+   2:./UserSrc/Libs/Utils/Fifo.c **** 
+   3:./UserSrc/Libs/Utils/Fifo.c **** void FIFO_Create(SFifo_t *pFF, uint8_t *arrBuff, uint16_t u16Size) {
+  29              		.loc 1 3 68 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+   4:./UserSrc/Libs/Utils/Fifo.c **** 	
+   5:./UserSrc/Libs/Utils/Fifo.c **** 	pFF->arrBuff	= arrBuff; //malloc(u16Size*sizeof(unsigned char));
+  34              		.loc 1 5 2 view .LVU1
+  35              		.loc 1 5 15 is_stmt 0 view .LVU2
+  36 0000 0160     		str	r1, [r0]
+   6:./UserSrc/Libs/Utils/Fifo.c **** 	
+   7:./UserSrc/Libs/Utils/Fifo.c **** 	pFF->u16Size = 0;
+  37              		.loc 1 7 2 is_stmt 1 view .LVU3
+  38              		.loc 1 7 15 is_stmt 0 view .LVU4
+  39 0002 0023     		movs	r3, #0
+  40 0004 C380     		strh	r3, [r0, #6]	@ movhi
+   8:./UserSrc/Libs/Utils/Fifo.c **** 	pFF->u16Head = 0;
+  41              		.loc 1 8 2 is_stmt 1 view .LVU5
+  42              		.loc 1 8 15 is_stmt 0 view .LVU6
+  43 0006 0381     		strh	r3, [r0, #8]	@ movhi
+   9:./UserSrc/Libs/Utils/Fifo.c **** 	pFF->u16Tail = 0;
+  44              		.loc 1 9 2 is_stmt 1 view .LVU7
+  45              		.loc 1 9 15 is_stmt 0 view .LVU8
+  46 0008 4381     		strh	r3, [r0, #10]	@ movhi
+  10:./UserSrc/Libs/Utils/Fifo.c **** 	pFF->bEnProtect    = FIFO_FALSE;
+  47              		.loc 1 10 2 is_stmt 1 view .LVU9
+  48              		.loc 1 10 21 is_stmt 0 view .LVU10
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s 			page 2
+
+
+  49 000a 0373     		strb	r3, [r0, #12]
+  11:./UserSrc/Libs/Utils/Fifo.c **** 	pFF->u16ProtectPtr = 0;
+  50              		.loc 1 11 2 is_stmt 1 view .LVU11
+  51              		.loc 1 11 21 is_stmt 0 view .LVU12
+  52 000c C381     		strh	r3, [r0, #14]	@ movhi
+  12:./UserSrc/Libs/Utils/Fifo.c **** 	pFF->u16MaxSize    = u16Size; //sizeof(pFF->arrBuff);
+  53              		.loc 1 12 2 is_stmt 1 view .LVU13
+  54              		.loc 1 12 21 is_stmt 0 view .LVU14
+  55 000e 8280     		strh	r2, [r0, #4]	@ movhi
+  13:./UserSrc/Libs/Utils/Fifo.c **** }
+  56              		.loc 1 13 1 view .LVU15
+  57 0010 7047     		bx	lr
+  58              		.cfi_endproc
+  59              	.LFE0:
+  61              		.section	.text.FIFO_Destroy,"ax",%progbits
+  62              		.align	1
+  63              		.global	FIFO_Destroy
+  64              		.syntax unified
+  65              		.thumb
+  66              		.thumb_func
+  68              	FIFO_Destroy:
+  69              	.LVL1:
+  70              	.LFB1:
+  14:./UserSrc/Libs/Utils/Fifo.c **** 
+  15:./UserSrc/Libs/Utils/Fifo.c **** void FIFO_Destroy(SFifo_t *pFF){
+  71              		.loc 1 15 32 is_stmt 1 view -0
+  72              		.cfi_startproc
+  73              		@ args = 0, pretend = 0, frame = 0
+  74              		@ frame_needed = 0, uses_anonymous_args = 0
+  75              		@ link register save eliminated.
+  16:./UserSrc/Libs/Utils/Fifo.c **** 	//free(pFF->arrBuff);
+  17:./UserSrc/Libs/Utils/Fifo.c **** }	
+  76              		.loc 1 17 1 view .LVU17
+  77 0000 7047     		bx	lr
+  78              		.cfi_endproc
+  79              	.LFE1:
+  81              		.section	.text.FIFO_Push,"ax",%progbits
+  82              		.align	1
+  83              		.global	FIFO_Push
+  84              		.syntax unified
+  85              		.thumb
+  86              		.thumb_func
+  88              	FIFO_Push:
+  89              	.LVL2:
+  90              	.LFB2:
+  18:./UserSrc/Libs/Utils/Fifo.c **** 
+  19:./UserSrc/Libs/Utils/Fifo.c **** FifoBool_t FIFO_Push(SFifo_t *pFF, uint8_t b) {
+  91              		.loc 1 19 47 view -0
+  92              		.cfi_startproc
+  93              		@ args = 0, pretend = 0, frame = 0
+  94              		@ frame_needed = 0, uses_anonymous_args = 0
+  95              		@ link register save eliminated.
+  20:./UserSrc/Libs/Utils/Fifo.c **** 	if(pFF->u16Size < pFF->u16MaxSize) {
+  96              		.loc 1 20 2 view .LVU19
+  97              		.loc 1 20 8 is_stmt 0 view .LVU20
+  98 0000 C288     		ldrh	r2, [r0, #6]
+  99              		.loc 1 20 23 view .LVU21
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s 			page 3
+
+
+ 100 0002 8388     		ldrh	r3, [r0, #4]
+ 101              		.loc 1 20 4 view .LVU22
+ 102 0004 9A42     		cmp	r2, r3
+ 103 0006 10D2     		bcs	.L6
+  21:./UserSrc/Libs/Utils/Fifo.c **** 		pFF->arrBuff[pFF->u16Tail] = b;
+ 104              		.loc 1 21 3 is_stmt 1 view .LVU23
+ 105              		.loc 1 21 6 is_stmt 0 view .LVU24
+ 106 0008 0268     		ldr	r2, [r0]
+ 107              		.loc 1 21 19 view .LVU25
+ 108 000a 4389     		ldrh	r3, [r0, #10]
+ 109              		.loc 1 21 30 view .LVU26
+ 110 000c D154     		strb	r1, [r2, r3]
+  22:./UserSrc/Libs/Utils/Fifo.c **** 		pFF->u16Tail++;				
+ 111              		.loc 1 22 3 is_stmt 1 view .LVU27
+ 112              		.loc 1 22 6 is_stmt 0 view .LVU28
+ 113 000e 4389     		ldrh	r3, [r0, #10]
+ 114              		.loc 1 22 15 view .LVU29
+ 115 0010 0133     		adds	r3, r3, #1
+ 116 0012 9BB2     		uxth	r3, r3
+ 117 0014 4381     		strh	r3, [r0, #10]	@ movhi
+  23:./UserSrc/Libs/Utils/Fifo.c **** 		if(pFF->u16Tail >= pFF->u16MaxSize) {
+ 118              		.loc 1 23 3 is_stmt 1 view .LVU30
+ 119              		.loc 1 23 25 is_stmt 0 view .LVU31
+ 120 0016 8288     		ldrh	r2, [r0, #4]
+ 121              		.loc 1 23 5 view .LVU32
+ 122 0018 9342     		cmp	r3, r2
+ 123 001a 01D3     		bcc	.L5
+  24:./UserSrc/Libs/Utils/Fifo.c **** 			pFF->u16Tail = 0;
+ 124              		.loc 1 24 4 is_stmt 1 view .LVU33
+ 125              		.loc 1 24 17 is_stmt 0 view .LVU34
+ 126 001c 0023     		movs	r3, #0
+ 127 001e 4381     		strh	r3, [r0, #10]	@ movhi
+ 128              	.L5:
+  25:./UserSrc/Libs/Utils/Fifo.c **** 		}
+  26:./UserSrc/Libs/Utils/Fifo.c **** 		pFF->u16Size++;
+ 129              		.loc 1 26 3 is_stmt 1 view .LVU35
+ 130              		.loc 1 26 6 is_stmt 0 view .LVU36
+ 131 0020 C388     		ldrh	r3, [r0, #6]
+ 132              		.loc 1 26 15 view .LVU37
+ 133 0022 0133     		adds	r3, r3, #1
+ 134 0024 C380     		strh	r3, [r0, #6]	@ movhi
+  27:./UserSrc/Libs/Utils/Fifo.c **** 
+  28:./UserSrc/Libs/Utils/Fifo.c **** 		return FIFO_TRUE;
+ 135              		.loc 1 28 3 is_stmt 1 view .LVU38
+ 136              		.loc 1 28 10 is_stmt 0 view .LVU39
+ 137 0026 0120     		movs	r0, #1
+ 138              	.LVL3:
+ 139              		.loc 1 28 10 view .LVU40
+ 140 0028 7047     		bx	lr
+ 141              	.LVL4:
+ 142              	.L6:
+  29:./UserSrc/Libs/Utils/Fifo.c **** 	}	
+  30:./UserSrc/Libs/Utils/Fifo.c **** 	else{
+  31:./UserSrc/Libs/Utils/Fifo.c **** 		return FIFO_FALSE;
+ 143              		.loc 1 31 10 view .LVU41
+ 144 002a 0020     		movs	r0, #0
+ 145              	.LVL5:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s 			page 4
+
+
+  32:./UserSrc/Libs/Utils/Fifo.c **** 	}
+  33:./UserSrc/Libs/Utils/Fifo.c **** }
+ 146              		.loc 1 33 1 view .LVU42
+ 147 002c 7047     		bx	lr
+ 148              		.cfi_endproc
+ 149              	.LFE2:
+ 151              		.section	.text.FIFO_Pop,"ax",%progbits
+ 152              		.align	1
+ 153              		.global	FIFO_Pop
+ 154              		.syntax unified
+ 155              		.thumb
+ 156              		.thumb_func
+ 158              	FIFO_Pop:
+ 159              	.LVL6:
+ 160              	.LFB3:
+  34:./UserSrc/Libs/Utils/Fifo.c **** 
+  35:./UserSrc/Libs/Utils/Fifo.c **** FifoBool_t FIFO_Pop(SFifo_t *pFF, uint8_t *b) {
+ 161              		.loc 1 35 47 is_stmt 1 view -0
+ 162              		.cfi_startproc
+ 163              		@ args = 0, pretend = 0, frame = 0
+ 164              		@ frame_needed = 0, uses_anonymous_args = 0
+ 165              		@ link register save eliminated.
+  36:./UserSrc/Libs/Utils/Fifo.c **** 	if(pFF->u16Size != 0) {
+ 166              		.loc 1 36 2 view .LVU44
+ 167              		.loc 1 36 8 is_stmt 0 view .LVU45
+ 168 0000 C388     		ldrh	r3, [r0, #6]
+ 169              		.loc 1 36 4 view .LVU46
+ 170 0002 1BB9     		cbnz	r3, .L11
+  37:./UserSrc/Libs/Utils/Fifo.c **** 		*b = pFF->arrBuff[pFF->u16Head];
+  38:./UserSrc/Libs/Utils/Fifo.c **** 		pFF->u16Head++;
+  39:./UserSrc/Libs/Utils/Fifo.c **** 		if(pFF->u16Head >= pFF->u16MaxSize) {
+  40:./UserSrc/Libs/Utils/Fifo.c **** 			pFF->u16Head = 0;
+  41:./UserSrc/Libs/Utils/Fifo.c **** 		}
+  42:./UserSrc/Libs/Utils/Fifo.c **** 		pFF->u16Size--;
+  43:./UserSrc/Libs/Utils/Fifo.c **** 		return FIFO_TRUE;
+  44:./UserSrc/Libs/Utils/Fifo.c **** 	}		
+  45:./UserSrc/Libs/Utils/Fifo.c **** 	*b = 0xFF;
+ 171              		.loc 1 45 2 is_stmt 1 view .LVU47
+ 172              		.loc 1 45 5 is_stmt 0 view .LVU48
+ 173 0004 FF23     		movs	r3, #255
+ 174 0006 0B70     		strb	r3, [r1]
+  46:./UserSrc/Libs/Utils/Fifo.c **** 	return FIFO_FALSE;
+ 175              		.loc 1 46 2 is_stmt 1 view .LVU49
+ 176              		.loc 1 46 9 is_stmt 0 view .LVU50
+ 177 0008 0020     		movs	r0, #0
+ 178              	.LVL7:
+  47:./UserSrc/Libs/Utils/Fifo.c **** }
+ 179              		.loc 1 47 1 view .LVU51
+ 180 000a 7047     		bx	lr
+ 181              	.LVL8:
+ 182              	.L11:
+  37:./UserSrc/Libs/Utils/Fifo.c **** 		*b = pFF->arrBuff[pFF->u16Head];
+ 183              		.loc 1 37 3 is_stmt 1 view .LVU52
+  37:./UserSrc/Libs/Utils/Fifo.c **** 		*b = pFF->arrBuff[pFF->u16Head];
+ 184              		.loc 1 37 11 is_stmt 0 view .LVU53
+ 185 000c 0268     		ldr	r2, [r0]
+  37:./UserSrc/Libs/Utils/Fifo.c **** 		*b = pFF->arrBuff[pFF->u16Head];
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s 			page 5
+
+
+ 186              		.loc 1 37 24 view .LVU54
+ 187 000e 0389     		ldrh	r3, [r0, #8]
+  37:./UserSrc/Libs/Utils/Fifo.c **** 		*b = pFF->arrBuff[pFF->u16Head];
+ 188              		.loc 1 37 20 view .LVU55
+ 189 0010 D35C     		ldrb	r3, [r2, r3]	@ zero_extendqisi2
+  37:./UserSrc/Libs/Utils/Fifo.c **** 		*b = pFF->arrBuff[pFF->u16Head];
+ 190              		.loc 1 37 6 view .LVU56
+ 191 0012 0B70     		strb	r3, [r1]
+  38:./UserSrc/Libs/Utils/Fifo.c **** 		if(pFF->u16Head >= pFF->u16MaxSize) {
+ 192              		.loc 1 38 3 is_stmt 1 view .LVU57
+  38:./UserSrc/Libs/Utils/Fifo.c **** 		if(pFF->u16Head >= pFF->u16MaxSize) {
+ 193              		.loc 1 38 6 is_stmt 0 view .LVU58
+ 194 0014 0389     		ldrh	r3, [r0, #8]
+  38:./UserSrc/Libs/Utils/Fifo.c **** 		if(pFF->u16Head >= pFF->u16MaxSize) {
+ 195              		.loc 1 38 15 view .LVU59
+ 196 0016 0133     		adds	r3, r3, #1
+ 197 0018 9BB2     		uxth	r3, r3
+ 198 001a 0381     		strh	r3, [r0, #8]	@ movhi
+  39:./UserSrc/Libs/Utils/Fifo.c **** 			pFF->u16Head = 0;
+ 199              		.loc 1 39 3 is_stmt 1 view .LVU60
+  39:./UserSrc/Libs/Utils/Fifo.c **** 			pFF->u16Head = 0;
+ 200              		.loc 1 39 25 is_stmt 0 view .LVU61
+ 201 001c 8288     		ldrh	r2, [r0, #4]
+  39:./UserSrc/Libs/Utils/Fifo.c **** 			pFF->u16Head = 0;
+ 202              		.loc 1 39 5 view .LVU62
+ 203 001e 9342     		cmp	r3, r2
+ 204 0020 01D3     		bcc	.L9
+  40:./UserSrc/Libs/Utils/Fifo.c **** 		}
+ 205              		.loc 1 40 4 is_stmt 1 view .LVU63
+  40:./UserSrc/Libs/Utils/Fifo.c **** 		}
+ 206              		.loc 1 40 17 is_stmt 0 view .LVU64
+ 207 0022 0023     		movs	r3, #0
+ 208 0024 0381     		strh	r3, [r0, #8]	@ movhi
+ 209              	.L9:
+  42:./UserSrc/Libs/Utils/Fifo.c **** 		return FIFO_TRUE;
+ 210              		.loc 1 42 3 is_stmt 1 view .LVU65
+  42:./UserSrc/Libs/Utils/Fifo.c **** 		return FIFO_TRUE;
+ 211              		.loc 1 42 6 is_stmt 0 view .LVU66
+ 212 0026 C388     		ldrh	r3, [r0, #6]
+  42:./UserSrc/Libs/Utils/Fifo.c **** 		return FIFO_TRUE;
+ 213              		.loc 1 42 15 view .LVU67
+ 214 0028 013B     		subs	r3, r3, #1
+ 215 002a C380     		strh	r3, [r0, #6]	@ movhi
+  43:./UserSrc/Libs/Utils/Fifo.c **** 	}		
+ 216              		.loc 1 43 3 is_stmt 1 view .LVU68
+  43:./UserSrc/Libs/Utils/Fifo.c **** 	}		
+ 217              		.loc 1 43 10 is_stmt 0 view .LVU69
+ 218 002c 0120     		movs	r0, #1
+ 219              	.LVL9:
+  43:./UserSrc/Libs/Utils/Fifo.c **** 	}		
+ 220              		.loc 1 43 10 view .LVU70
+ 221 002e 7047     		bx	lr
+ 222              		.cfi_endproc
+ 223              	.LFE3:
+ 225              		.section	.text.FIFO_EnableProtect,"ax",%progbits
+ 226              		.align	1
+ 227              		.global	FIFO_EnableProtect
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s 			page 6
+
+
+ 228              		.syntax unified
+ 229              		.thumb
+ 230              		.thumb_func
+ 232              	FIFO_EnableProtect:
+ 233              	.LVL10:
+ 234              	.LFB4:
+  48:./UserSrc/Libs/Utils/Fifo.c **** 
+  49:./UserSrc/Libs/Utils/Fifo.c **** void FIFO_EnableProtect(SFifo_t *pFF) {
+ 235              		.loc 1 49 39 is_stmt 1 view -0
+ 236              		.cfi_startproc
+ 237              		@ args = 0, pretend = 0, frame = 0
+ 238              		@ frame_needed = 0, uses_anonymous_args = 0
+ 239              		@ link register save eliminated.
+  50:./UserSrc/Libs/Utils/Fifo.c **** 	pFF->bEnProtect  = FIFO_TRUE;
+ 240              		.loc 1 50 2 view .LVU72
+ 241              		.loc 1 50 19 is_stmt 0 view .LVU73
+ 242 0000 0123     		movs	r3, #1
+ 243 0002 0373     		strb	r3, [r0, #12]
+  51:./UserSrc/Libs/Utils/Fifo.c **** 	pFF->u16ProtectPtr = pFF->u16Head;
+ 244              		.loc 1 51 2 is_stmt 1 view .LVU74
+ 245              		.loc 1 51 26 is_stmt 0 view .LVU75
+ 246 0004 0389     		ldrh	r3, [r0, #8]
+ 247              		.loc 1 51 21 view .LVU76
+ 248 0006 C381     		strh	r3, [r0, #14]	@ movhi
+  52:./UserSrc/Libs/Utils/Fifo.c **** }
+ 249              		.loc 1 52 1 view .LVU77
+ 250 0008 7047     		bx	lr
+ 251              		.cfi_endproc
+ 252              	.LFE4:
+ 254              		.section	.text.FIFO_DisableProtect,"ax",%progbits
+ 255              		.align	1
+ 256              		.global	FIFO_DisableProtect
+ 257              		.syntax unified
+ 258              		.thumb
+ 259              		.thumb_func
+ 261              	FIFO_DisableProtect:
+ 262              	.LVL11:
+ 263              	.LFB5:
+  53:./UserSrc/Libs/Utils/Fifo.c **** 
+  54:./UserSrc/Libs/Utils/Fifo.c **** void FIFO_DisableProtect(SFifo_t *pFF) {
+ 264              		.loc 1 54 40 is_stmt 1 view -0
+ 265              		.cfi_startproc
+ 266              		@ args = 0, pretend = 0, frame = 0
+ 267              		@ frame_needed = 0, uses_anonymous_args = 0
+ 268              		@ link register save eliminated.
+  55:./UserSrc/Libs/Utils/Fifo.c **** 	pFF->bEnProtect  = FIFO_FALSE;
+ 269              		.loc 1 55 2 view .LVU79
+ 270              		.loc 1 55 19 is_stmt 0 view .LVU80
+ 271 0000 0023     		movs	r3, #0
+ 272 0002 0373     		strb	r3, [r0, #12]
+  56:./UserSrc/Libs/Utils/Fifo.c **** }
+ 273              		.loc 1 56 1 view .LVU81
+ 274 0004 7047     		bx	lr
+ 275              		.cfi_endproc
+ 276              	.LFE5:
+ 278              		.section	.text.FIFO_RewindHead,"ax",%progbits
+ 279              		.align	1
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s 			page 7
+
+
+ 280              		.global	FIFO_RewindHead
+ 281              		.syntax unified
+ 282              		.thumb
+ 283              		.thumb_func
+ 285              	FIFO_RewindHead:
+ 286              	.LVL12:
+ 287              	.LFB6:
+  57:./UserSrc/Libs/Utils/Fifo.c **** /** @brief FIFO_RewindHead
+  58:./UserSrc/Libs/Utils/Fifo.c ****  *			Push back the FIFO some marked protected uint8_ts.
+  59:./UserSrc/Libs/Utils/Fifo.c ****  *			This function does not perform thread safe. User must take care of it.
+  60:./UserSrc/Libs/Utils/Fifo.c ****  *  @param
+  61:./UserSrc/Libs/Utils/Fifo.c ****  *  @return 
+  62:./UserSrc/Libs/Utils/Fifo.c ****  *  @note
+  63:./UserSrc/Libs/Utils/Fifo.c ****  */
+  64:./UserSrc/Libs/Utils/Fifo.c ****  void FIFO_RewindHead(SFifo_t *pFF) {
+ 288              		.loc 1 64 37 is_stmt 1 view -0
+ 289              		.cfi_startproc
+ 290              		@ args = 0, pretend = 0, frame = 0
+ 291              		@ frame_needed = 0, uses_anonymous_args = 0
+ 292              		@ link register save eliminated.
+  65:./UserSrc/Libs/Utils/Fifo.c **** 	if(pFF->bEnProtect) {
+ 293              		.loc 1 65 2 view .LVU83
+ 294              		.loc 1 65 8 is_stmt 0 view .LVU84
+ 295 0000 037B     		ldrb	r3, [r0, #12]	@ zero_extendqisi2
+ 296              		.loc 1 65 4 view .LVU85
+ 297 0002 4BB9     		cbnz	r3, .L15
+ 298 0004 7047     		bx	lr
+ 299              	.L17:
+  66:./UserSrc/Libs/Utils/Fifo.c **** 		while(pFF->u16Head != pFF->u16ProtectPtr) {
+  67:./UserSrc/Libs/Utils/Fifo.c **** 			if(pFF->u16Head == 0) {
+  68:./UserSrc/Libs/Utils/Fifo.c **** 				pFF->u16Head = pFF->u16MaxSize - 1;
+  69:./UserSrc/Libs/Utils/Fifo.c **** 			}
+  70:./UserSrc/Libs/Utils/Fifo.c **** 			else {
+  71:./UserSrc/Libs/Utils/Fifo.c **** 				pFF->u16Head--;
+ 300              		.loc 1 71 5 is_stmt 1 view .LVU86
+ 301              		.loc 1 71 17 is_stmt 0 view .LVU87
+ 302 0006 013B     		subs	r3, r3, #1
+ 303 0008 0381     		strh	r3, [r0, #8]	@ movhi
+ 304              	.L18:
+  72:./UserSrc/Libs/Utils/Fifo.c **** 			}
+  73:./UserSrc/Libs/Utils/Fifo.c **** 			pFF->u16Size++;
+ 305              		.loc 1 73 4 is_stmt 1 view .LVU88
+ 306              		.loc 1 73 7 is_stmt 0 view .LVU89
+ 307 000a C388     		ldrh	r3, [r0, #6]
+ 308              		.loc 1 73 16 view .LVU90
+ 309 000c 0133     		adds	r3, r3, #1
+ 310 000e C380     		strh	r3, [r0, #6]	@ movhi
+  74:./UserSrc/Libs/Utils/Fifo.c **** 			
+  75:./UserSrc/Libs/Utils/Fifo.c **** 			if(pFF->u16Head == pFF->u16Tail)
+ 311              		.loc 1 75 4 is_stmt 1 view .LVU91
+ 312              		.loc 1 75 10 is_stmt 0 view .LVU92
+ 313 0010 0289     		ldrh	r2, [r0, #8]
+ 314              		.loc 1 75 26 view .LVU93
+ 315 0012 4389     		ldrh	r3, [r0, #10]
+ 316              		.loc 1 75 6 view .LVU94
+ 317 0014 9A42     		cmp	r2, r3
+ 318 0016 09D0     		beq	.L14
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s 			page 8
+
+
+ 319              	.L15:
+  66:./UserSrc/Libs/Utils/Fifo.c **** 			if(pFF->u16Head == 0) {
+ 320              		.loc 1 66 22 is_stmt 1 view .LVU95
+  66:./UserSrc/Libs/Utils/Fifo.c **** 			if(pFF->u16Head == 0) {
+ 321              		.loc 1 66 12 is_stmt 0 view .LVU96
+ 322 0018 0389     		ldrh	r3, [r0, #8]
+  66:./UserSrc/Libs/Utils/Fifo.c **** 			if(pFF->u16Head == 0) {
+ 323              		.loc 1 66 28 view .LVU97
+ 324 001a C289     		ldrh	r2, [r0, #14]
+  66:./UserSrc/Libs/Utils/Fifo.c **** 			if(pFF->u16Head == 0) {
+ 325              		.loc 1 66 22 view .LVU98
+ 326 001c 9342     		cmp	r3, r2
+ 327 001e 05D0     		beq	.L14
+  67:./UserSrc/Libs/Utils/Fifo.c **** 				pFF->u16Head = pFF->u16MaxSize - 1;
+ 328              		.loc 1 67 4 is_stmt 1 view .LVU99
+  67:./UserSrc/Libs/Utils/Fifo.c **** 				pFF->u16Head = pFF->u16MaxSize - 1;
+ 329              		.loc 1 67 6 is_stmt 0 view .LVU100
+ 330 0020 002B     		cmp	r3, #0
+ 331 0022 F0D1     		bne	.L17
+  68:./UserSrc/Libs/Utils/Fifo.c **** 			}
+ 332              		.loc 1 68 5 is_stmt 1 view .LVU101
+  68:./UserSrc/Libs/Utils/Fifo.c **** 			}
+ 333              		.loc 1 68 23 is_stmt 0 view .LVU102
+ 334 0024 8388     		ldrh	r3, [r0, #4]
+  68:./UserSrc/Libs/Utils/Fifo.c **** 			}
+ 335              		.loc 1 68 36 view .LVU103
+ 336 0026 013B     		subs	r3, r3, #1
+  68:./UserSrc/Libs/Utils/Fifo.c **** 			}
+ 337              		.loc 1 68 18 view .LVU104
+ 338 0028 0381     		strh	r3, [r0, #8]	@ movhi
+ 339 002a EEE7     		b	.L18
+ 340              	.L14:
+  76:./UserSrc/Libs/Utils/Fifo.c **** 				break;
+  77:./UserSrc/Libs/Utils/Fifo.c **** 		}
+  78:./UserSrc/Libs/Utils/Fifo.c **** 	}	
+  79:./UserSrc/Libs/Utils/Fifo.c **** }
+ 341              		.loc 1 79 1 view .LVU105
+ 342 002c 7047     		bx	lr
+ 343              		.cfi_endproc
+ 344              	.LFE6:
+ 346              		.section	.text.FIFO_IsEnablePush,"ax",%progbits
+ 347              		.align	1
+ 348              		.global	FIFO_IsEnablePush
+ 349              		.syntax unified
+ 350              		.thumb
+ 351              		.thumb_func
+ 353              	FIFO_IsEnablePush:
+ 354              	.LVL13:
+ 355              	.LFB7:
+  80:./UserSrc/Libs/Utils/Fifo.c **** 
+  81:./UserSrc/Libs/Utils/Fifo.c **** /** @brief 	FIFO_IsEnablePush
+  82:./UserSrc/Libs/Utils/Fifo.c ****  *			Check if possible to push more data into the FIFO
+  83:./UserSrc/Libs/Utils/Fifo.c ****  *  @param
+  84:./UserSrc/Libs/Utils/Fifo.c ****  *  @return 
+  85:./UserSrc/Libs/Utils/Fifo.c ****  *  @note
+  86:./UserSrc/Libs/Utils/Fifo.c ****  */
+  87:./UserSrc/Libs/Utils/Fifo.c **** FifoBool_t FIFO_IsEnablePush(SFifo_t *pFF) {
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s 			page 9
+
+
+ 356              		.loc 1 87 44 is_stmt 1 view -0
+ 357              		.cfi_startproc
+ 358              		@ args = 0, pretend = 0, frame = 0
+ 359              		@ frame_needed = 0, uses_anonymous_args = 0
+ 360              		@ link register save eliminated.
+ 361              		.loc 1 87 44 is_stmt 0 view .LVU107
+ 362 0000 0346     		mov	r3, r0
+  88:./UserSrc/Libs/Utils/Fifo.c **** 	if(  (pFF->u16Size == pFF->u16MaxSize) ||
+ 363              		.loc 1 88 2 is_stmt 1 view .LVU108
+ 364              		.loc 1 88 11 is_stmt 0 view .LVU109
+ 365 0002 C288     		ldrh	r2, [r0, #6]
+ 366              		.loc 1 88 27 view .LVU110
+ 367 0004 8188     		ldrh	r1, [r0, #4]
+ 368              		.loc 1 88 4 view .LVU111
+ 369 0006 8A42     		cmp	r2, r1
+ 370 0008 0AD0     		beq	.L22
+  89:./UserSrc/Libs/Utils/Fifo.c **** 	     (pFF->bEnProtect == FIFO_TRUE && pFF->u16Size  != 0 && pFF->u16Tail  == pFF->u16ProtectPtr) 
+ 371              		.loc 1 89 11 view .LVU112
+ 372 000a 007B     		ldrb	r0, [r0, #12]	@ zero_extendqisi2
+ 373              	.LVL14:
+  88:./UserSrc/Libs/Utils/Fifo.c **** 	if(  (pFF->u16Size == pFF->u16MaxSize) ||
+ 374              		.loc 1 88 41 discriminator 1 view .LVU113
+ 375 000c 0128     		cmp	r0, #1
+ 376 000e 01D0     		beq	.L25
+  90:./UserSrc/Libs/Utils/Fifo.c **** 	  ) {		 
+  91:./UserSrc/Libs/Utils/Fifo.c **** 		return FIFO_FALSE;	    	
+  92:./UserSrc/Libs/Utils/Fifo.c **** 	}
+  93:./UserSrc/Libs/Utils/Fifo.c **** 	
+  94:./UserSrc/Libs/Utils/Fifo.c **** 	return FIFO_TRUE;
+ 377              		.loc 1 94 9 view .LVU114
+ 378 0010 0120     		movs	r0, #1
+ 379 0012 7047     		bx	lr
+ 380              	.L25:
+  89:./UserSrc/Libs/Utils/Fifo.c **** 	     (pFF->bEnProtect == FIFO_TRUE && pFF->u16Size  != 0 && pFF->u16Tail  == pFF->u16ProtectPtr) 
+ 381              		.loc 1 89 37 view .LVU115
+ 382 0014 1AB1     		cbz	r2, .L21
+  89:./UserSrc/Libs/Utils/Fifo.c **** 	     (pFF->bEnProtect == FIFO_TRUE && pFF->u16Size  != 0 && pFF->u16Tail  == pFF->u16ProtectPtr) 
+ 383              		.loc 1 89 65 discriminator 1 view .LVU116
+ 384 0016 5A89     		ldrh	r2, [r3, #10]
+  89:./UserSrc/Libs/Utils/Fifo.c **** 	     (pFF->bEnProtect == FIFO_TRUE && pFF->u16Size  != 0 && pFF->u16Tail  == pFF->u16ProtectPtr) 
+ 385              		.loc 1 89 82 discriminator 1 view .LVU117
+ 386 0018 DB89     		ldrh	r3, [r3, #14]
+ 387              	.LVL15:
+  89:./UserSrc/Libs/Utils/Fifo.c **** 	     (pFF->bEnProtect == FIFO_TRUE && pFF->u16Size  != 0 && pFF->u16Tail  == pFF->u16ProtectPtr) 
+ 388              		.loc 1 89 59 discriminator 1 view .LVU118
+ 389 001a 9A42     		cmp	r2, r3
+ 390 001c 02D0     		beq	.L26
+ 391              	.L21:
+  95:./UserSrc/Libs/Utils/Fifo.c **** }
+ 392              		.loc 1 95 1 view .LVU119
+ 393 001e 7047     		bx	lr
+ 394              	.LVL16:
+ 395              	.L22:
+  91:./UserSrc/Libs/Utils/Fifo.c **** 	}
+ 396              		.loc 1 91 10 view .LVU120
+ 397 0020 0020     		movs	r0, #0
+ 398              	.LVL17:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s 			page 10
+
+
+  91:./UserSrc/Libs/Utils/Fifo.c **** 	}
+ 399              		.loc 1 91 10 view .LVU121
+ 400 0022 7047     		bx	lr
+ 401              	.LVL18:
+ 402              	.L26:
+  91:./UserSrc/Libs/Utils/Fifo.c **** 	}
+ 403              		.loc 1 91 10 view .LVU122
+ 404 0024 0020     		movs	r0, #0
+ 405 0026 FAE7     		b	.L21
+ 406              		.cfi_endproc
+ 407              	.LFE7:
+ 409              		.section	.text.FIFO_IsEmpty,"ax",%progbits
+ 410              		.align	1
+ 411              		.global	FIFO_IsEmpty
+ 412              		.syntax unified
+ 413              		.thumb
+ 414              		.thumb_func
+ 416              	FIFO_IsEmpty:
+ 417              	.LVL19:
+ 418              	.LFB8:
+  96:./UserSrc/Libs/Utils/Fifo.c **** 
+  97:./UserSrc/Libs/Utils/Fifo.c **** FifoBool_t FIFO_IsEmpty(SFifo_t *pFF) {
+ 419              		.loc 1 97 39 is_stmt 1 view -0
+ 420              		.cfi_startproc
+ 421              		@ args = 0, pretend = 0, frame = 0
+ 422              		@ frame_needed = 0, uses_anonymous_args = 0
+ 423              		@ link register save eliminated.
+  98:./UserSrc/Libs/Utils/Fifo.c **** 	return (FifoBool_t)(pFF->u16Size == 0);
+ 424              		.loc 1 98 2 view .LVU124
+ 425              		.loc 1 98 25 is_stmt 0 view .LVU125
+ 426 0000 C088     		ldrh	r0, [r0, #6]
+ 427              	.LVL20:
+  99:./UserSrc/Libs/Utils/Fifo.c **** }
+ 428              		.loc 1 99 1 view .LVU126
+ 429 0002 B0FA80F0 		clz	r0, r0
+ 430 0006 4009     		lsrs	r0, r0, #5
+ 431 0008 7047     		bx	lr
+ 432              		.cfi_endproc
+ 433              	.LFE8:
+ 435              		.section	.text.FIFO_IsFull,"ax",%progbits
+ 436              		.align	1
+ 437              		.global	FIFO_IsFull
+ 438              		.syntax unified
+ 439              		.thumb
+ 440              		.thumb_func
+ 442              	FIFO_IsFull:
+ 443              	.LVL21:
+ 444              	.LFB9:
+ 100:./UserSrc/Libs/Utils/Fifo.c **** 
+ 101:./UserSrc/Libs/Utils/Fifo.c **** FifoBool_t FIFO_IsFull(SFifo_t *pFF) {
+ 445              		.loc 1 101 38 is_stmt 1 view -0
+ 446              		.cfi_startproc
+ 447              		@ args = 0, pretend = 0, frame = 0
+ 448              		@ frame_needed = 0, uses_anonymous_args = 0
+ 449              		.loc 1 101 38 is_stmt 0 view .LVU128
+ 450 0000 08B5     		push	{r3, lr}
+ 451              	.LCFI0:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s 			page 11
+
+
+ 452              		.cfi_def_cfa_offset 8
+ 453              		.cfi_offset 3, -8
+ 454              		.cfi_offset 14, -4
+ 102:./UserSrc/Libs/Utils/Fifo.c **** 	return (FIFO_IsEnablePush(pFF) ? FIFO_FALSE : FIFO_TRUE);
+ 455              		.loc 1 102 2 is_stmt 1 view .LVU129
+ 456              		.loc 1 102 10 is_stmt 0 view .LVU130
+ 457 0002 FFF7FEFF 		bl	FIFO_IsEnablePush
+ 458              	.LVL22:
+ 103:./UserSrc/Libs/Utils/Fifo.c **** }
+ 459              		.loc 1 103 1 view .LVU131
+ 460 0006 B0FA80F0 		clz	r0, r0
+ 461 000a 4009     		lsrs	r0, r0, #5
+ 462 000c 08BD     		pop	{r3, pc}
+ 463              		.cfi_endproc
+ 464              	.LFE9:
+ 466              		.section	.text.FIFO_GetCount,"ax",%progbits
+ 467              		.align	1
+ 468              		.global	FIFO_GetCount
+ 469              		.syntax unified
+ 470              		.thumb
+ 471              		.thumb_func
+ 473              	FIFO_GetCount:
+ 474              	.LVL23:
+ 475              	.LFB10:
+ 104:./UserSrc/Libs/Utils/Fifo.c **** 
+ 105:./UserSrc/Libs/Utils/Fifo.c **** uint16_t FIFO_GetCount(SFifo_t *pFF) {
+ 476              		.loc 1 105 38 is_stmt 1 view -0
+ 477              		.cfi_startproc
+ 478              		@ args = 0, pretend = 0, frame = 0
+ 479              		@ frame_needed = 0, uses_anonymous_args = 0
+ 480              		@ link register save eliminated.
+ 106:./UserSrc/Libs/Utils/Fifo.c **** 	return (pFF->u16Size);
+ 481              		.loc 1 106 2 view .LVU133
+ 107:./UserSrc/Libs/Utils/Fifo.c **** }
+ 482              		.loc 1 107 1 is_stmt 0 view .LVU134
+ 483 0000 C088     		ldrh	r0, [r0, #6]
+ 484              	.LVL24:
+ 485              		.loc 1 107 1 view .LVU135
+ 486 0002 7047     		bx	lr
+ 487              		.cfi_endproc
+ 488              	.LFE10:
+ 490              		.section	.text.FIFO_Reset,"ax",%progbits
+ 491              		.align	1
+ 492              		.global	FIFO_Reset
+ 493              		.syntax unified
+ 494              		.thumb
+ 495              		.thumb_func
+ 497              	FIFO_Reset:
+ 498              	.LVL25:
+ 499              	.LFB11:
+ 108:./UserSrc/Libs/Utils/Fifo.c **** 
+ 109:./UserSrc/Libs/Utils/Fifo.c **** void FIFO_Reset(SFifo_t *pFF) {
+ 500              		.loc 1 109 31 is_stmt 1 view -0
+ 501              		.cfi_startproc
+ 502              		@ args = 0, pretend = 0, frame = 0
+ 503              		@ frame_needed = 0, uses_anonymous_args = 0
+ 504              		@ link register save eliminated.
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s 			page 12
+
+
+ 110:./UserSrc/Libs/Utils/Fifo.c **** 	pFF->u16Size = 0;
+ 505              		.loc 1 110 2 view .LVU137
+ 506              		.loc 1 110 15 is_stmt 0 view .LVU138
+ 507 0000 0023     		movs	r3, #0
+ 508 0002 C380     		strh	r3, [r0, #6]	@ movhi
+ 111:./UserSrc/Libs/Utils/Fifo.c **** 	pFF->u16Head = 0;
+ 509              		.loc 1 111 2 is_stmt 1 view .LVU139
+ 510              		.loc 1 111 15 is_stmt 0 view .LVU140
+ 511 0004 0381     		strh	r3, [r0, #8]	@ movhi
+ 112:./UserSrc/Libs/Utils/Fifo.c **** 	pFF->u16Tail = 0;
+ 512              		.loc 1 112 2 is_stmt 1 view .LVU141
+ 513              		.loc 1 112 15 is_stmt 0 view .LVU142
+ 514 0006 4381     		strh	r3, [r0, #10]	@ movhi
+ 113:./UserSrc/Libs/Utils/Fifo.c **** }
+ 515              		.loc 1 113 1 view .LVU143
+ 516 0008 7047     		bx	lr
+ 517              		.cfi_endproc
+ 518              	.LFE11:
+ 520              		.text
+ 521              	.Letext0:
+ 522              		.file 2 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/ma
+ 523              		.file 3 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/sy
+ 524              		.file 4 "./UserSrc/Libs/Utils/Fifo.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s 			page 13
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 Fifo.c
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:20     .text.FIFO_Create:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:26     .text.FIFO_Create:00000000 FIFO_Create
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:62     .text.FIFO_Destroy:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:68     .text.FIFO_Destroy:00000000 FIFO_Destroy
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:82     .text.FIFO_Push:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:88     .text.FIFO_Push:00000000 FIFO_Push
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:152    .text.FIFO_Pop:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:158    .text.FIFO_Pop:00000000 FIFO_Pop
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:226    .text.FIFO_EnableProtect:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:232    .text.FIFO_EnableProtect:00000000 FIFO_EnableProtect
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:255    .text.FIFO_DisableProtect:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:261    .text.FIFO_DisableProtect:00000000 FIFO_DisableProtect
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:279    .text.FIFO_RewindHead:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:285    .text.FIFO_RewindHead:00000000 FIFO_RewindHead
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:347    .text.FIFO_IsEnablePush:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:353    .text.FIFO_IsEnablePush:00000000 FIFO_IsEnablePush
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:410    .text.FIFO_IsEmpty:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:416    .text.FIFO_IsEmpty:00000000 FIFO_IsEmpty
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:436    .text.FIFO_IsFull:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:442    .text.FIFO_IsFull:00000000 FIFO_IsFull
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:467    .text.FIFO_GetCount:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:473    .text.FIFO_GetCount:00000000 FIFO_GetCount
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:491    .text.FIFO_Reset:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccYiq4Rk.s:497    .text.FIFO_Reset:00000000 FIFO_Reset
+
+NO UNDEFINED SYMBOLS

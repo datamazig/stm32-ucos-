@@ -1,0 +1,385 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"Threadgpio.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/Apps/Threadgpio.c"
+  19              		.section	.rodata.Threadgpio.str1.4,"aMS",%progbits,1
+  20              		.align	2
+  21              	.LC0:
+  22 0000 546F6767 		.ascii	"Toggle PG7\015\012\000"
+  22      6C652050 
+  22      47370D0A 
+  22      00
+  23              		.section	.text.Threadgpio,"ax",%progbits
+  24              		.align	1
+  25              		.global	Threadgpio
+  26              		.syntax unified
+  27              		.thumb
+  28              		.thumb_func
+  30              	Threadgpio:
+  31              	.LFB148:
+   1:./UserSrc/Apps/Threadgpio.c **** #include "Threadgpio.h"
+   2:./UserSrc/Apps/Threadgpio.c **** #include "ush.h"
+   3:./UserSrc/Apps/Threadgpio.c **** CREATE_THREAD_RESOURCE(Threadgpio,THREAD_PRIO_GRP_UTILS,128);
+   4:./UserSrc/Apps/Threadgpio.c **** 
+   5:./UserSrc/Apps/Threadgpio.c **** static void gpio_common_init(void);
+   6:./UserSrc/Apps/Threadgpio.c **** 
+   7:./UserSrc/Apps/Threadgpio.c **** /// @brief Threadgpio
+   8:./UserSrc/Apps/Threadgpio.c **** /// @param arg 
+   9:./UserSrc/Apps/Threadgpio.c **** void Threadgpio(void *arg)
+  10:./UserSrc/Apps/Threadgpio.c **** {
+  32              		.loc 1 10 1 view -0
+  33              		.cfi_startproc
+  34              		@ Volatile: function does not return.
+  35              		@ args = 0, pretend = 0, frame = 8
+  36              		@ frame_needed = 0, uses_anonymous_args = 0
+  37              	.LVL0:
+  38              		.loc 1 10 1 is_stmt 0 view .LVU1
+  39 0000 00B5     		push	{lr}
+  40              	.LCFI0:
+  41              		.cfi_def_cfa_offset 4
+  42              		.cfi_offset 14, -4
+  43 0002 85B0     		sub	sp, sp, #20
+  44              	.LCFI1:
+  45              		.cfi_def_cfa_offset 24
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s 			page 2
+
+
+  46              	.LVL1:
+  47              	.L2:
+  11:./UserSrc/Apps/Threadgpio.c ****     
+  12:./UserSrc/Apps/Threadgpio.c ****     while (1)
+  48              		.loc 1 12 5 is_stmt 1 view .LVU2
+  49              	.LBB2:
+  13:./UserSrc/Apps/Threadgpio.c ****     {
+  14:./UserSrc/Apps/Threadgpio.c ****         OS_ERR gerr;
+  50              		.loc 1 14 9 view .LVU3
+  15:./UserSrc/Apps/Threadgpio.c ****         USH_Printf("Toggle PG7\r\n");
+  51              		.loc 1 15 9 view .LVU4
+  52 0004 0948     		ldr	r0, .L4
+  53 0006 FFF7FEFF 		bl	USH_Printf
+  54              	.LVL2:
+  16:./UserSrc/Apps/Threadgpio.c ****         HAL_GPIO_TogglePin(GPIOG,GPIO_PIN_7);
+  55              		.loc 1 16 9 view .LVU5
+  56 000a 8021     		movs	r1, #128
+  57 000c 0848     		ldr	r0, .L4+4
+  58 000e FFF7FEFF 		bl	HAL_GPIO_TogglePin
+  59              	.LVL3:
+  17:./UserSrc/Apps/Threadgpio.c ****         // HAL_GPIO_TogglePin(GPIOA,GPIO_PIN_12);
+  18:./UserSrc/Apps/Threadgpio.c ****         OSTimeDlyHMSM(0,0,0,500,OS_OPT_TIME_HMSM_STRICT,&gerr);
+  60              		.loc 1 18 9 view .LVU6
+  61 0012 0DF10E03 		add	r3, sp, #14
+  62 0016 0193     		str	r3, [sp, #4]
+  63 0018 0020     		movs	r0, #0
+  64 001a 0090     		str	r0, [sp]
+  65 001c 4FF4FA73 		mov	r3, #500
+  66 0020 0246     		mov	r2, r0
+  67 0022 0146     		mov	r1, r0
+  68 0024 FFF7FEFF 		bl	OSTimeDlyHMSM
+  69              	.LVL4:
+  70              	.LBE2:
+  12:./UserSrc/Apps/Threadgpio.c ****     {
+  71              		.loc 1 12 11 view .LVU7
+  72 0028 ECE7     		b	.L2
+  73              	.L5:
+  74 002a 00BF     		.align	2
+  75              	.L4:
+  76 002c 00000000 		.word	.LC0
+  77 0030 00180258 		.word	1476532224
+  78              		.cfi_endproc
+  79              	.LFE148:
+  81              		.section	.text.gpio_common_init,"ax",%progbits
+  82              		.align	1
+  83              		.syntax unified
+  84              		.thumb
+  85              		.thumb_func
+  87              	gpio_common_init:
+  88              	.LFB150:
+  19:./UserSrc/Apps/Threadgpio.c ****     }
+  20:./UserSrc/Apps/Threadgpio.c **** }
+  21:./UserSrc/Apps/Threadgpio.c **** /// @brief Init gpio pb2 thread 
+  22:./UserSrc/Apps/Threadgpio.c **** /// @param  
+  23:./UserSrc/Apps/Threadgpio.c **** void ThreadgpioInit(void)
+  24:./UserSrc/Apps/Threadgpio.c **** {
+  25:./UserSrc/Apps/Threadgpio.c ****     OS_ERR err;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s 			page 3
+
+
+  26:./UserSrc/Apps/Threadgpio.c **** 	CPU_SR_ALLOC();
+  27:./UserSrc/Apps/Threadgpio.c ****     gpio_common_init();
+  28:./UserSrc/Apps/Threadgpio.c ****     CPU_CRITICAL_ENTER();
+  29:./UserSrc/Apps/Threadgpio.c ****     
+  30:./UserSrc/Apps/Threadgpio.c ****     OSTaskCreate((OS_TCB 	* )&THREAD_TCB(Threadgpio),
+  31:./UserSrc/Apps/Threadgpio.c ****             (CPU_CHAR   *)THREAD_NAME(Threadgpio),
+  32:./UserSrc/Apps/Threadgpio.c ****             (OS_TASK_PTR )Threadgpio,
+  33:./UserSrc/Apps/Threadgpio.c ****             (void       *)0,
+  34:./UserSrc/Apps/Threadgpio.c ****             (OS_PRIO     )THREAD_PRIO(Threadgpio),
+  35:./UserSrc/Apps/Threadgpio.c ****             (CPU_STK    *)&THREAD_STK(Threadgpio)[0],
+  36:./UserSrc/Apps/Threadgpio.c ****             (CPU_STK_SIZE)THREAD_STK_SIZE(Threadgpio)/10,
+  37:./UserSrc/Apps/Threadgpio.c ****             (CPU_STK_SIZE)THREAD_STK_SIZE(Threadgpio),
+  38:./UserSrc/Apps/Threadgpio.c ****             (OS_MSG_QTY  )0,
+  39:./UserSrc/Apps/Threadgpio.c ****             (OS_TICK     )0,
+  40:./UserSrc/Apps/Threadgpio.c ****             (void       *)0,
+  41:./UserSrc/Apps/Threadgpio.c ****             (OS_OPT      )OS_OPT_TASK_STK_CHK | OS_OPT_TASK_STK_CLR,
+  42:./UserSrc/Apps/Threadgpio.c ****             (OS_ERR     *)&err);
+  43:./UserSrc/Apps/Threadgpio.c **** 
+  44:./UserSrc/Apps/Threadgpio.c ****     CPU_CRITICAL_EXIT();
+  45:./UserSrc/Apps/Threadgpio.c **** }
+  46:./UserSrc/Apps/Threadgpio.c **** static void gpio_common_init(void)
+  47:./UserSrc/Apps/Threadgpio.c **** {
+  89              		.loc 1 47 1 view -0
+  90              		.cfi_startproc
+  91              		@ args = 0, pretend = 0, frame = 24
+  92              		@ frame_needed = 0, uses_anonymous_args = 0
+  93 0000 00B5     		push	{lr}
+  94              	.LCFI2:
+  95              		.cfi_def_cfa_offset 4
+  96              		.cfi_offset 14, -4
+  97 0002 87B0     		sub	sp, sp, #28
+  98              	.LCFI3:
+  99              		.cfi_def_cfa_offset 32
+  48:./UserSrc/Apps/Threadgpio.c ****     GPIO_InitTypeDef gpio;
+ 100              		.loc 1 48 5 view .LVU9
+  49:./UserSrc/Apps/Threadgpio.c ****     gpio.Mode= GPIO_MODE_OUTPUT_PP;
+ 101              		.loc 1 49 5 view .LVU10
+ 102              		.loc 1 49 14 is_stmt 0 view .LVU11
+ 103 0004 0123     		movs	r3, #1
+ 104 0006 0293     		str	r3, [sp, #8]
+  50:./UserSrc/Apps/Threadgpio.c ****     gpio.Pin = GPIO_PIN_7;
+ 105              		.loc 1 50 5 is_stmt 1 view .LVU12
+ 106              		.loc 1 50 14 is_stmt 0 view .LVU13
+ 107 0008 8022     		movs	r2, #128
+ 108 000a 0192     		str	r2, [sp, #4]
+  51:./UserSrc/Apps/Threadgpio.c ****     gpio.Pull = GPIO_PULLUP;
+ 109              		.loc 1 51 5 is_stmt 1 view .LVU14
+ 110              		.loc 1 51 15 is_stmt 0 view .LVU15
+ 111 000c 0393     		str	r3, [sp, #12]
+  52:./UserSrc/Apps/Threadgpio.c ****     gpio.Speed = GPIO_SPEED_HIGH;
+ 112              		.loc 1 52 5 is_stmt 1 view .LVU16
+ 113              		.loc 1 52 16 is_stmt 0 view .LVU17
+ 114 000e 0323     		movs	r3, #3
+ 115 0010 0493     		str	r3, [sp, #16]
+  53:./UserSrc/Apps/Threadgpio.c ****     HAL_GPIO_Init(GPIOG,&gpio);
+ 116              		.loc 1 53 5 is_stmt 1 view .LVU18
+ 117 0012 01A9     		add	r1, sp, #4
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s 			page 4
+
+
+ 118 0014 0248     		ldr	r0, .L8
+ 119 0016 FFF7FEFF 		bl	HAL_GPIO_Init
+ 120              	.LVL5:
+  54:./UserSrc/Apps/Threadgpio.c **** 
+  55:./UserSrc/Apps/Threadgpio.c **** }
+ 121              		.loc 1 55 1 is_stmt 0 view .LVU19
+ 122 001a 07B0     		add	sp, sp, #28
+ 123              	.LCFI4:
+ 124              		.cfi_def_cfa_offset 4
+ 125              		@ sp needed
+ 126 001c 5DF804FB 		ldr	pc, [sp], #4
+ 127              	.L9:
+ 128              		.align	2
+ 129              	.L8:
+ 130 0020 00180258 		.word	1476532224
+ 131              		.cfi_endproc
+ 132              	.LFE150:
+ 134              		.section	.rodata.ThreadgpioInit.str1.4,"aMS",%progbits,1
+ 135              		.align	2
+ 136              	.LC1:
+ 137 0000 54687265 		.ascii	"Threadgpio\000"
+ 137      61646770 
+ 137      696F00
+ 138              		.section	.text.ThreadgpioInit,"ax",%progbits
+ 139              		.align	1
+ 140              		.global	ThreadgpioInit
+ 141              		.syntax unified
+ 142              		.thumb
+ 143              		.thumb_func
+ 145              	ThreadgpioInit:
+ 146              	.LFB149:
+  24:./UserSrc/Apps/Threadgpio.c ****     OS_ERR err;
+ 147              		.loc 1 24 1 is_stmt 1 view -0
+ 148              		.cfi_startproc
+ 149              		@ args = 0, pretend = 0, frame = 8
+ 150              		@ frame_needed = 0, uses_anonymous_args = 0
+ 151 0000 10B5     		push	{r4, lr}
+ 152              	.LCFI5:
+ 153              		.cfi_def_cfa_offset 8
+ 154              		.cfi_offset 4, -8
+ 155              		.cfi_offset 14, -4
+ 156 0002 8CB0     		sub	sp, sp, #48
+ 157              	.LCFI6:
+ 158              		.cfi_def_cfa_offset 56
+  25:./UserSrc/Apps/Threadgpio.c **** 	CPU_SR_ALLOC();
+ 159              		.loc 1 25 5 view .LVU21
+  26:./UserSrc/Apps/Threadgpio.c ****     gpio_common_init();
+ 160              		.loc 1 26 2 view .LVU22
+ 161              	.LVL6:
+  27:./UserSrc/Apps/Threadgpio.c ****     CPU_CRITICAL_ENTER();
+ 162              		.loc 1 27 5 view .LVU23
+ 163 0004 FFF7FEFF 		bl	gpio_common_init
+ 164              	.LVL7:
+  28:./UserSrc/Apps/Threadgpio.c ****     
+ 165              		.loc 1 28 5 view .LVU24
+  28:./UserSrc/Apps/Threadgpio.c ****     
+ 166              		.loc 1 28 5 view .LVU25
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s 			page 5
+
+
+  28:./UserSrc/Apps/Threadgpio.c ****     
+ 167              		.loc 1 28 5 view .LVU26
+ 168 0008 4020     		movs	r0, #64
+ 169 000a FFF7FEFF 		bl	CPU_SR_Save
+ 170              	.LVL8:
+ 171 000e 0446     		mov	r4, r0
+ 172              	.LVL9:
+  28:./UserSrc/Apps/Threadgpio.c ****     
+ 173              		.loc 1 28 5 discriminator 1 view .LVU27
+  28:./UserSrc/Apps/Threadgpio.c ****     
+ 174              		.loc 1 28 5 discriminator 1 view .LVU28
+  30:./UserSrc/Apps/Threadgpio.c ****             (CPU_CHAR   *)THREAD_NAME(Threadgpio),
+ 175              		.loc 1 30 5 view .LVU29
+ 176 0010 0DF12E03 		add	r3, sp, #46
+ 177 0014 0893     		str	r3, [sp, #32]
+ 178 0016 0323     		movs	r3, #3
+ 179 0018 0793     		str	r3, [sp, #28]
+ 180 001a 0023     		movs	r3, #0
+ 181 001c 0693     		str	r3, [sp, #24]
+ 182 001e 0593     		str	r3, [sp, #20]
+ 183 0020 0493     		str	r3, [sp, #16]
+ 184 0022 8022     		movs	r2, #128
+ 185 0024 0392     		str	r2, [sp, #12]
+ 186 0026 0C22     		movs	r2, #12
+ 187 0028 0292     		str	r2, [sp, #8]
+ 188 002a 074A     		ldr	r2, .L12
+ 189 002c 0192     		str	r2, [sp, #4]
+ 190 002e 1022     		movs	r2, #16
+ 191 0030 0092     		str	r2, [sp]
+ 192 0032 064A     		ldr	r2, .L12+4
+ 193 0034 0649     		ldr	r1, .L12+8
+ 194 0036 0748     		ldr	r0, .L12+12
+ 195              	.LVL10:
+  30:./UserSrc/Apps/Threadgpio.c ****             (CPU_CHAR   *)THREAD_NAME(Threadgpio),
+ 196              		.loc 1 30 5 is_stmt 0 view .LVU30
+ 197 0038 FFF7FEFF 		bl	OSTaskCreate
+ 198              	.LVL11:
+  44:./UserSrc/Apps/Threadgpio.c **** }
+ 199              		.loc 1 44 5 is_stmt 1 view .LVU31
+  44:./UserSrc/Apps/Threadgpio.c **** }
+ 200              		.loc 1 44 5 view .LVU32
+  44:./UserSrc/Apps/Threadgpio.c **** }
+ 201              		.loc 1 44 5 view .LVU33
+ 202 003c 2046     		mov	r0, r4
+ 203 003e FFF7FEFF 		bl	CPU_SR_Restore
+ 204              	.LVL12:
+  44:./UserSrc/Apps/Threadgpio.c **** }
+ 205              		.loc 1 44 5 discriminator 1 view .LVU34
+  44:./UserSrc/Apps/Threadgpio.c **** }
+ 206              		.loc 1 44 5 discriminator 1 view .LVU35
+  45:./UserSrc/Apps/Threadgpio.c **** static void gpio_common_init(void)
+ 207              		.loc 1 45 1 is_stmt 0 view .LVU36
+ 208 0042 0CB0     		add	sp, sp, #48
+ 209              	.LCFI7:
+ 210              		.cfi_def_cfa_offset 8
+ 211              		@ sp needed
+ 212 0044 10BD     		pop	{r4, pc}
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s 			page 6
+
+
+ 213              	.LVL13:
+ 214              	.L13:
+  45:./UserSrc/Apps/Threadgpio.c **** static void gpio_common_init(void)
+ 215              		.loc 1 45 1 view .LVU37
+ 216 0046 00BF     		.align	2
+ 217              	.L12:
+ 218 0048 00000000 		.word	ThrStk_Threadgpio
+ 219 004c 00000000 		.word	Threadgpio
+ 220 0050 00000000 		.word	.LC1
+ 221 0054 00000000 		.word	ThrTCB_Threadgpio
+ 222              		.cfi_endproc
+ 223              	.LFE149:
+ 225              		.global	ThrStk_Threadgpio
+ 226              		.section	.bss.ThrStk_Threadgpio,"aw",%nobits
+ 227              		.align	2
+ 230              	ThrStk_Threadgpio:
+ 231 0000 00000000 		.space	512
+ 231      00000000 
+ 231      00000000 
+ 231      00000000 
+ 231      00000000 
+ 232              		.global	ThrTCB_Threadgpio
+ 233              		.section	.bss.ThrTCB_Threadgpio,"aw",%nobits
+ 234              		.align	2
+ 237              	ThrTCB_Threadgpio:
+ 238 0000 00000000 		.space	112
+ 238      00000000 
+ 238      00000000 
+ 238      00000000 
+ 238      00000000 
+ 239              		.global	ThrPrio_Threadgpio
+ 240              		.section	.rodata.ThrPrio_Threadgpio,"a"
+ 243              	ThrPrio_Threadgpio:
+ 244 0000 10       		.byte	16
+ 245              		.global	ThrStkSize_Threadgpio
+ 246              		.section	.rodata.ThrStkSize_Threadgpio,"a"
+ 247              		.align	2
+ 250              	ThrStkSize_Threadgpio:
+ 251 0000 80000000 		.word	128
+ 252              		.text
+ 253              	.Letext0:
+ 254              		.file 2 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/ma
+ 255              		.file 3 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/sy
+ 256              		.file 4 "Drivers/CMSIS/Device/ST/STM32H7xx/Include/stm32h723xx.h"
+ 257              		.file 5 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_gpio.h"
+ 258              		.file 6 "./UserSrc/uCOS_v3.08/uC-CPU/ARM-Cortex-M/ARMv7-M/GNU/cpu.h"
+ 259              		.file 7 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os_type.h"
+ 260              		.file 8 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os.h"
+ 261              		.file 9 "./UserSrc/uCOS_v3.08/OS_System.h"
+ 262              		.file 10 "./UserSrc/Libs/uShell/ush.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s 			page 7
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 Threadgpio.c
+C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s:20     .rodata.Threadgpio.str1.4:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s:24     .text.Threadgpio:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s:30     .text.Threadgpio:00000000 Threadgpio
+C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s:76     .text.Threadgpio:0000002c $d
+C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s:82     .text.gpio_common_init:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s:87     .text.gpio_common_init:00000000 gpio_common_init
+C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s:130    .text.gpio_common_init:00000020 $d
+C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s:135    .rodata.ThreadgpioInit.str1.4:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s:139    .text.ThreadgpioInit:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s:145    .text.ThreadgpioInit:00000000 ThreadgpioInit
+C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s:218    .text.ThreadgpioInit:00000048 $d
+C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s:230    .bss.ThrStk_Threadgpio:00000000 ThrStk_Threadgpio
+C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s:237    .bss.ThrTCB_Threadgpio:00000000 ThrTCB_Threadgpio
+C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s:227    .bss.ThrStk_Threadgpio:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s:234    .bss.ThrTCB_Threadgpio:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s:243    .rodata.ThrPrio_Threadgpio:00000000 ThrPrio_Threadgpio
+C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s:250    .rodata.ThrStkSize_Threadgpio:00000000 ThrStkSize_Threadgpio
+C:\Users\HP\AppData\Local\Temp\ccpq3ezP.s:247    .rodata.ThrStkSize_Threadgpio:00000000 $d
+
+UNDEFINED SYMBOLS
+USH_Printf
+HAL_GPIO_TogglePin
+OSTimeDlyHMSM
+HAL_GPIO_Init
+CPU_SR_Save
+OSTaskCreate
+CPU_SR_Restore

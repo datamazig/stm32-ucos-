@@ -1,0 +1,161 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4j1Md1.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"Applications.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/Apps/Applications.c"
+  19              		.section	.text.SystemThreadInit,"ax",%progbits
+  20              		.align	1
+  21              		.global	SystemThreadInit
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	SystemThreadInit:
+  27              	.LVL0:
+  28              	.LFB148:
+   1:./UserSrc/Apps/Applications.c **** #include "OS_System.h"
+   2:./UserSrc/Apps/Applications.c **** #include "bsp.h"
+   3:./UserSrc/Apps/Applications.c **** #include "debug.h"
+   4:./UserSrc/Apps/Applications.c **** //////////////////////
+   5:./UserSrc/Apps/Applications.c **** // Thread//
+   6:./UserSrc/Apps/Applications.c **** #include "SystemCommand.h"
+   7:./UserSrc/Apps/Applications.c **** #include "ThreadConsole.h"
+   8:./UserSrc/Apps/Applications.c **** #include "Threadgpio.h"
+   9:./UserSrc/Apps/Applications.c **** //////////////////////
+  10:./UserSrc/Apps/Applications.c **** 
+  11:./UserSrc/Apps/Applications.c **** 
+  12:./UserSrc/Apps/Applications.c **** 
+  13:./UserSrc/Apps/Applications.c **** 
+  14:./UserSrc/Apps/Applications.c **** void SystemThreadInit(void *arg)
+  15:./UserSrc/Apps/Applications.c **** {
+  29              		.loc 1 15 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		.loc 1 15 1 is_stmt 0 view .LVU1
+  34 0000 08B5     		push	{r3, lr}
+  35              	.LCFI0:
+  36              		.cfi_def_cfa_offset 8
+  37              		.cfi_offset 3, -8
+  38              		.cfi_offset 14, -4
+  16:./UserSrc/Apps/Applications.c **** 	
+  17:./UserSrc/Apps/Applications.c **** 	ThreadConsole_ctor();
+  39              		.loc 1 17 2 is_stmt 1 view .LVU2
+  40 0002 FFF7FEFF 		bl	ThreadConsole_ctor
+  41              	.LVL1:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4j1Md1.s 			page 2
+
+
+  18:./UserSrc/Apps/Applications.c **** 	SystemCommandInit();
+  42              		.loc 1 18 2 view .LVU3
+  43 0006 FFF7FEFF 		bl	SystemCommandInit
+  44              	.LVL2:
+  19:./UserSrc/Apps/Applications.c **** 	// ModulesLoader();
+  20:./UserSrc/Apps/Applications.c **** 	ThreadgpioInit();
+  45              		.loc 1 20 2 view .LVU4
+  46 000a FFF7FEFF 		bl	ThreadgpioInit
+  47              	.LVL3:
+  21:./UserSrc/Apps/Applications.c **** }
+  48              		.loc 1 21 1 is_stmt 0 view .LVU5
+  49 000e 08BD     		pop	{r3, pc}
+  50              		.cfi_endproc
+  51              	.LFE148:
+  53              		.section	.text.ApplicationLoader,"ax",%progbits
+  54              		.align	1
+  55              		.global	ApplicationLoader
+  56              		.syntax unified
+  57              		.thumb
+  58              		.thumb_func
+  60              	ApplicationLoader:
+  61              	.LFB149:
+  22:./UserSrc/Apps/Applications.c **** 
+  23:./UserSrc/Apps/Applications.c **** int ApplicationLoader(void)
+  24:./UserSrc/Apps/Applications.c **** {
+  62              		.loc 1 24 1 is_stmt 1 view -0
+  63              		.cfi_startproc
+  64              		@ args = 0, pretend = 0, frame = 0
+  65              		@ frame_needed = 0, uses_anonymous_args = 0
+  66 0000 08B5     		push	{r3, lr}
+  67              	.LCFI1:
+  68              		.cfi_def_cfa_offset 8
+  69              		.cfi_offset 3, -8
+  70              		.cfi_offset 14, -4
+  25:./UserSrc/Apps/Applications.c **** 	// Init static services
+  26:./UserSrc/Apps/Applications.c **** 	BSP_UART_Init();
+  71              		.loc 1 26 2 view .LVU7
+  72 0002 FFF7FEFF 		bl	BSP_UART_Init
+  73              	.LVL4:
+  27:./UserSrc/Apps/Applications.c **** 	LoggerInit(BSP_Debug_Write, LOG_LEVEL_ALL);
+  74              		.loc 1 27 2 view .LVU8
+  75 0006 0121     		movs	r1, #1
+  76 0008 0348     		ldr	r0, .L5
+  77 000a FFF7FEFF 		bl	LoggerInit
+  78              	.LVL5:
+  28:./UserSrc/Apps/Applications.c **** 
+  29:./UserSrc/Apps/Applications.c **** 	// Start OS Scheduler
+  30:./UserSrc/Apps/Applications.c **** 	UCOSStartup(SystemThreadInit);
+  79              		.loc 1 30 2 view .LVU9
+  80 000e 0348     		ldr	r0, .L5+4
+  81 0010 FFF7FEFF 		bl	UCOSStartup
+  82              	.LVL6:
+  31:./UserSrc/Apps/Applications.c **** 	return 0;
+  83              		.loc 1 31 2 view .LVU10
+  32:./UserSrc/Apps/Applications.c **** }
+  84              		.loc 1 32 1 is_stmt 0 view .LVU11
+  85 0014 0020     		movs	r0, #0
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4j1Md1.s 			page 3
+
+
+  86 0016 08BD     		pop	{r3, pc}
+  87              	.L6:
+  88              		.align	2
+  89              	.L5:
+  90 0018 00000000 		.word	BSP_Debug_Write
+  91 001c 00000000 		.word	SystemThreadInit
+  92              		.cfi_endproc
+  93              	.LFE149:
+  95              		.text
+  96              	.Letext0:
+  97              		.file 2 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/ma
+  98              		.file 3 "./UserSrc/uCOS_v3.08/uC-CPU/ARM-Cortex-M/ARMv7-M/GNU/cpu.h"
+  99              		.file 4 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/sy
+ 100              		.file 5 "./UserSrc/Libs/Logger/debug.h"
+ 101              		.file 6 "./UserSrc/BSP/bsp.h"
+ 102              		.file 7 "./UserSrc/Apps/Threadgpio.h"
+ 103              		.file 8 "./UserSrc/Apps/SystemCommand.h"
+ 104              		.file 9 "./UserSrc/Apps/ThreadConsole.h"
+ 105              		.file 10 "./UserSrc/uCOS_v3.08/OS_System.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc4j1Md1.s 			page 4
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 Applications.c
+C:\Users\HP\AppData\Local\Temp\cc4j1Md1.s:20     .text.SystemThreadInit:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc4j1Md1.s:26     .text.SystemThreadInit:00000000 SystemThreadInit
+C:\Users\HP\AppData\Local\Temp\cc4j1Md1.s:54     .text.ApplicationLoader:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc4j1Md1.s:60     .text.ApplicationLoader:00000000 ApplicationLoader
+C:\Users\HP\AppData\Local\Temp\cc4j1Md1.s:90     .text.ApplicationLoader:00000018 $d
+
+UNDEFINED SYMBOLS
+ThreadConsole_ctor
+SystemCommandInit
+ThreadgpioInit
+BSP_UART_Init
+LoggerInit
+UCOSStartup
+BSP_Debug_Write

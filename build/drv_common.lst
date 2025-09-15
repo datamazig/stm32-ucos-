@@ -1,0 +1,187 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc7CrC04.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"drv_common.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/BSP/drv_common.c"
+  19              		.section	.text.BSP_Delay_us,"ax",%progbits
+  20              		.align	1
+  21              		.global	BSP_Delay_us
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	BSP_Delay_us:
+  27              	.LVL0:
+  28              	.LFB144:
+   1:./UserSrc/BSP/drv_common.c **** #include "bsp.h"
+   2:./UserSrc/BSP/drv_common.c **** 
+   3:./UserSrc/BSP/drv_common.c **** void BSP_Delay_us(uint32_t us)
+   4:./UserSrc/BSP/drv_common.c **** {
+  29              		.loc 1 4 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  34              		.loc 1 4 1 is_stmt 0 view .LVU1
+  35 0000 10B4     		push	{r4}
+  36              	.LCFI0:
+  37              		.cfi_def_cfa_offset 4
+  38              		.cfi_offset 4, -4
+   5:./UserSrc/BSP/drv_common.c ****     uint32_t start, now, delta, reload, us_tick;
+  39              		.loc 1 5 5 is_stmt 1 view .LVU2
+   6:./UserSrc/BSP/drv_common.c ****     start = SysTick->VAL;
+  40              		.loc 1 6 5 view .LVU3
+  41              		.loc 1 6 11 is_stmt 0 view .LVU4
+  42 0002 4FF0E023 		mov	r3, #-536813568
+  43 0006 9A69     		ldr	r2, [r3, #24]
+  44              	.LVL1:
+   7:./UserSrc/BSP/drv_common.c ****     reload = SysTick->LOAD;
+  45              		.loc 1 7 5 is_stmt 1 view .LVU5
+  46              		.loc 1 7 12 is_stmt 0 view .LVU6
+  47 0008 5C69     		ldr	r4, [r3, #20]
+  48              	.LVL2:
+   8:./UserSrc/BSP/drv_common.c ****     us_tick = SystemCoreClock / 1000000UL;
+  49              		.loc 1 8 5 is_stmt 1 view .LVU7
+  50              		.loc 1 8 31 is_stmt 0 view .LVU8
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc7CrC04.s 			page 2
+
+
+  51 000a 0C4B     		ldr	r3, .L7
+  52 000c 1B68     		ldr	r3, [r3]
+  53              		.loc 1 8 13 view .LVU9
+  54 000e 0C49     		ldr	r1, .L7+4
+  55 0010 A1FB031C 		umull	r1, ip, r1, r3
+  56 0014 4FEA9C4C 		lsr	ip, ip, #18
+  57              	.LVL3:
+  58              		.loc 1 8 13 view .LVU10
+  59 0018 05E0     		b	.L4
+  60              	.LVL4:
+  61              	.L2:
+   9:./UserSrc/BSP/drv_common.c ****     do {
+  10:./UserSrc/BSP/drv_common.c ****         now = SysTick->VAL;
+  11:./UserSrc/BSP/drv_common.c ****         delta = start > now ? start - now : reload + start - now;
+  62              		.loc 1 11 52 discriminator 2 view .LVU11
+  63 001a 1119     		adds	r1, r2, r4
+  64              		.loc 1 11 43 discriminator 2 view .LVU12
+  65 001c CB1A     		subs	r3, r1, r3
+  66              	.LVL5:
+  67              	.L3:
+  12:./UserSrc/BSP/drv_common.c ****     } while(delta < us_tick * us);
+  68              		.loc 1 12 19 is_stmt 1 view .LVU13
+  69              		.loc 1 12 29 is_stmt 0 view .LVU14
+  70 001e 00FB0CF1 		mul	r1, r0, ip
+  71              		.loc 1 12 19 view .LVU15
+  72 0022 9942     		cmp	r1, r3
+  73 0024 06D9     		bls	.L6
+  74              	.LVL6:
+  75              	.L4:
+   9:./UserSrc/BSP/drv_common.c ****     do {
+  76              		.loc 1 9 5 is_stmt 1 view .LVU16
+  10:./UserSrc/BSP/drv_common.c ****         delta = start > now ? start - now : reload + start - now;
+  77              		.loc 1 10 9 view .LVU17
+  10:./UserSrc/BSP/drv_common.c ****         delta = start > now ? start - now : reload + start - now;
+  78              		.loc 1 10 13 is_stmt 0 view .LVU18
+  79 0026 4FF0E023 		mov	r3, #-536813568
+  80 002a 9B69     		ldr	r3, [r3, #24]
+  81              	.LVL7:
+  11:./UserSrc/BSP/drv_common.c ****     } while(delta < us_tick * us);
+  82              		.loc 1 11 9 is_stmt 1 view .LVU19
+  11:./UserSrc/BSP/drv_common.c ****     } while(delta < us_tick * us);
+  83              		.loc 1 11 43 is_stmt 0 view .LVU20
+  84 002c 9A42     		cmp	r2, r3
+  85 002e F4D9     		bls	.L2
+  11:./UserSrc/BSP/drv_common.c ****     } while(delta < us_tick * us);
+  86              		.loc 1 11 43 discriminator 1 view .LVU21
+  87 0030 D31A     		subs	r3, r2, r3
+  88              	.LVL8:
+  11:./UserSrc/BSP/drv_common.c ****     } while(delta < us_tick * us);
+  89              		.loc 1 11 43 discriminator 1 view .LVU22
+  90 0032 F4E7     		b	.L3
+  91              	.LVL9:
+  92              	.L6:
+  13:./UserSrc/BSP/drv_common.c **** }
+  93              		.loc 1 13 1 view .LVU23
+  94 0034 5DF8044B 		ldr	r4, [sp], #4
+  95              	.LCFI1:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc7CrC04.s 			page 3
+
+
+  96              		.cfi_restore 4
+  97              		.cfi_def_cfa_offset 0
+  98              	.LVL10:
+  99              		.loc 1 13 1 view .LVU24
+ 100 0038 7047     		bx	lr
+ 101              	.L8:
+ 102 003a 00BF     		.align	2
+ 103              	.L7:
+ 104 003c 00000000 		.word	SystemCoreClock
+ 105 0040 83DE1B43 		.word	1125899907
+ 106              		.cfi_endproc
+ 107              	.LFE144:
+ 109              		.section	.text.BSP_Delay_ms,"ax",%progbits
+ 110              		.align	1
+ 111              		.global	BSP_Delay_ms
+ 112              		.syntax unified
+ 113              		.thumb
+ 114              		.thumb_func
+ 116              	BSP_Delay_ms:
+ 117              	.LVL11:
+ 118              	.LFB145:
+  14:./UserSrc/BSP/drv_common.c **** 
+  15:./UserSrc/BSP/drv_common.c **** void BSP_Delay_ms(uint32_t ms)
+  16:./UserSrc/BSP/drv_common.c **** {
+ 119              		.loc 1 16 1 is_stmt 1 view -0
+ 120              		.cfi_startproc
+ 121              		@ args = 0, pretend = 0, frame = 0
+ 122              		@ frame_needed = 0, uses_anonymous_args = 0
+ 123              		.loc 1 16 1 is_stmt 0 view .LVU26
+ 124 0000 08B5     		push	{r3, lr}
+ 125              	.LCFI2:
+ 126              		.cfi_def_cfa_offset 8
+ 127              		.cfi_offset 3, -8
+ 128              		.cfi_offset 14, -4
+  17:./UserSrc/BSP/drv_common.c ****     HAL_Delay(ms);
+ 129              		.loc 1 17 5 is_stmt 1 view .LVU27
+ 130 0002 FFF7FEFF 		bl	HAL_Delay
+ 131              	.LVL12:
+  18:./UserSrc/BSP/drv_common.c **** }
+ 132              		.loc 1 18 1 is_stmt 0 view .LVU28
+ 133 0006 08BD     		pop	{r3, pc}
+ 134              		.cfi_endproc
+ 135              	.LFE145:
+ 137              		.text
+ 138              	.Letext0:
+ 139              		.file 2 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/ma
+ 140              		.file 3 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/sy
+ 141              		.file 4 "Drivers/CMSIS/Include/core_cm7.h"
+ 142              		.file 5 "Drivers/CMSIS/Device/ST/STM32H7xx/Include/system_stm32h7xx.h"
+ 143              		.file 6 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cc7CrC04.s 			page 4
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 drv_common.c
+C:\Users\HP\AppData\Local\Temp\cc7CrC04.s:20     .text.BSP_Delay_us:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc7CrC04.s:26     .text.BSP_Delay_us:00000000 BSP_Delay_us
+C:\Users\HP\AppData\Local\Temp\cc7CrC04.s:104    .text.BSP_Delay_us:0000003c $d
+C:\Users\HP\AppData\Local\Temp\cc7CrC04.s:110    .text.BSP_Delay_ms:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cc7CrC04.s:116    .text.BSP_Delay_ms:00000000 BSP_Delay_ms
+
+UNDEFINED SYMBOLS
+SystemCoreClock
+HAL_Delay

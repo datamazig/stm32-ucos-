@@ -1,0 +1,2987 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"ush_cmd.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/Libs/uShell/ush_cmd.c"
+  19              		.section	.text.ush_str_common,"ax",%progbits
+  20              		.align	1
+  21              		.syntax unified
+  22              		.thumb
+  23              		.thumb_func
+  25              	ush_str_common:
+  26              	.LVL0:
+  27              	.LFB4:
+   1:./UserSrc/Libs/uShell/ush_cmd.c **** /*****************************************************************************
+   2:./UserSrc/Libs/uShell/ush_cmd.c ****  ** File:
+   3:./UserSrc/Libs/uShell/ush_cmd.c ****  **   $Id: ush_cmd.c 1.0 2020/12/08 14:56:35EST thanhnt Exp  $
+   4:./UserSrc/Libs/uShell/ush_cmd.c ****  **
+   5:./UserSrc/Libs/uShell/ush_cmd.c ****  **  This software was created by VHT MbedTeam and may be used, distributed
+   6:./UserSrc/Libs/uShell/ush_cmd.c ****  **  and modified only pursuant to the terms of that agreement.
+   7:./UserSrc/Libs/uShell/ush_cmd.c ****  **
+   8:./UserSrc/Libs/uShell/ush_cmd.c ****  ** Purpose: 
+   9:./UserSrc/Libs/uShell/ush_cmd.c ****  **     This file contains the Command parsing, process and build-in commands.
+  10:./UserSrc/Libs/uShell/ush_cmd.c ****  **
+  11:./UserSrc/Libs/uShell/ush_cmd.c ****  ** References:
+  12:./UserSrc/Libs/uShell/ush_cmd.c ****  **   
+  13:./UserSrc/Libs/uShell/ush_cmd.c ****  ** Notes:
+  14:./UserSrc/Libs/uShell/ush_cmd.c ****  **
+  15:./UserSrc/Libs/uShell/ush_cmd.c ****  **   $Log: ush_cmd.c  $
+  16:./UserSrc/Libs/uShell/ush_cmd.c ****  **   Revision 1.0 2020/12/08 14:56:35EST thanhnt 
+  17:./UserSrc/Libs/uShell/ush_cmd.c ****  **   Implement the lib.
+  18:./UserSrc/Libs/uShell/ush_cmd.c ****  *****************************************************************************/
+  19:./UserSrc/Libs/uShell/ush_cmd.c **** #include "ush_cmd.h"
+  20:./UserSrc/Libs/uShell/ush_cmd.c **** #include "ush_libc.h"
+  21:./UserSrc/Libs/uShell/ush_cmd.c **** 
+  22:./UserSrc/Libs/uShell/ush_cmd.c **** /*****************************************************************************
+  23:./UserSrc/Libs/uShell/ush_cmd.c ****  * PRIVATE TYPEDEF
+  24:./UserSrc/Libs/uShell/ush_cmd.c ****  * ***************************************************************************/
+  25:./UserSrc/Libs/uShell/ush_cmd.c **** typedef struct {
+  26:./UserSrc/Libs/uShell/ush_cmd.c ****     uint8_t    isUseCustomPrompt;
+  27:./UserSrc/Libs/uShell/ush_cmd.c ****     uint8_t    strCustomPrompt[USH_CFG_PROMPT_MAX_SIZE];
+  28:./UserSrc/Libs/uShell/ush_cmd.c **** } USH_CustomPrompt_t;
+  29:./UserSrc/Libs/uShell/ush_cmd.c **** 
+  30:./UserSrc/Libs/uShell/ush_cmd.c **** /*****************************************************************************
+  31:./UserSrc/Libs/uShell/ush_cmd.c ****  * PRIVATE BUILDIN CMD PROTOTYPE DECLARATION
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 2
+
+
+  32:./UserSrc/Libs/uShell/ush_cmd.c ****  * ***************************************************************************/
+  33:./UserSrc/Libs/uShell/ush_cmd.c **** static int USH_CMD_Buildin_help(int argc, char **argv);
+  34:./UserSrc/Libs/uShell/ush_cmd.c **** static int USH_CMD_Buildin_clear(int argc, char **argv);
+  35:./UserSrc/Libs/uShell/ush_cmd.c **** static int USH_CMD_Buildin_hexdump(int argc, char **argv);
+  36:./UserSrc/Libs/uShell/ush_cmd.c **** static int USH_CMD_Buildin_hexdump_handle(const void *_ptr, int size);
+  37:./UserSrc/Libs/uShell/ush_cmd.c **** 
+  38:./UserSrc/Libs/uShell/ush_cmd.c **** /*****************************************************************************
+  39:./UserSrc/Libs/uShell/ush_cmd.c ****  * PRIVATE FUNCTION PROTOTYPE DECLRATION
+  40:./UserSrc/Libs/uShell/ush_cmd.c ****  *****************************************************************************/
+  41:./UserSrc/Libs/uShell/ush_cmd.c **** static int ush_str_common(const uint8_t *str1, const uint8_t *str2);
+  42:./UserSrc/Libs/uShell/ush_cmd.c **** static void USH_CMD_AutoCompleteHandler(uint8_t *prefix);
+  43:./UserSrc/Libs/uShell/ush_cmd.c **** static int USH_CMD_Exec_Cmd(uint8_t *cmd, uint32_t length, int *retp);
+  44:./UserSrc/Libs/uShell/ush_cmd.c **** static int USH_CMD_SplitArgs(uint8_t *cmd, uint32_t length, uint8_t *argv[USH_CFG_ARG_MAX]);
+  45:./UserSrc/Libs/uShell/ush_cmd.c **** 
+  46:./UserSrc/Libs/uShell/ush_cmd.c **** /*****************************************************************************
+  47:./UserSrc/Libs/uShell/ush_cmd.c ****  * PRIVATE RESOURCE
+  48:./UserSrc/Libs/uShell/ush_cmd.c ****  * ***************************************************************************/
+  49:./UserSrc/Libs/uShell/ush_cmd.c **** static USH_CustomPrompt_t gCustomPrompt = {
+  50:./UserSrc/Libs/uShell/ush_cmd.c ****     .isUseCustomPrompt = USH_FALSE,
+  51:./UserSrc/Libs/uShell/ush_cmd.c ****     .strCustomPrompt= { 0 }
+  52:./UserSrc/Libs/uShell/ush_cmd.c **** };
+  53:./UserSrc/Libs/uShell/ush_cmd.c **** 
+  54:./UserSrc/Libs/uShell/ush_cmd.c **** static SList_t gCmdList = SLIST_OBJECT_INIT(gCmdList);
+  55:./UserSrc/Libs/uShell/ush_cmd.c **** 
+  56:./UserSrc/Libs/uShell/ush_cmd.c **** static USH_Syscall_t gSystemBuildinCmds[] = {
+  57:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+  58:./UserSrc/Libs/uShell/ush_cmd.c ****         .name = "help",
+  59:./UserSrc/Libs/uShell/ush_cmd.c ****         .desc = "List all the registered commands.",
+  60:./UserSrc/Libs/uShell/ush_cmd.c ****         .func = USH_CMD_Buildin_help
+  61:./UserSrc/Libs/uShell/ush_cmd.c ****     },
+  62:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+  63:./UserSrc/Libs/uShell/ush_cmd.c ****         .name = "clear",
+  64:./UserSrc/Libs/uShell/ush_cmd.c ****         .desc = "Clear the console screen.",
+  65:./UserSrc/Libs/uShell/ush_cmd.c ****         .func = USH_CMD_Buildin_clear
+  66:./UserSrc/Libs/uShell/ush_cmd.c ****     },
+  67:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+  68:./UserSrc/Libs/uShell/ush_cmd.c ****         .name = "hexdump",
+  69:./UserSrc/Libs/uShell/ush_cmd.c ****         .desc = "Display memory data in hexadecimal format.",
+  70:./UserSrc/Libs/uShell/ush_cmd.c ****         .func = USH_CMD_Buildin_hexdump
+  71:./UserSrc/Libs/uShell/ush_cmd.c ****     },
+  72:./UserSrc/Libs/uShell/ush_cmd.c **** };
+  73:./UserSrc/Libs/uShell/ush_cmd.c **** 
+  74:./UserSrc/Libs/uShell/ush_cmd.c **** /*****************************************************************************
+  75:./UserSrc/Libs/uShell/ush_cmd.c ****  * CMD BUILDIN
+  76:./UserSrc/Libs/uShell/ush_cmd.c ****  * ***************************************************************************/
+  77:./UserSrc/Libs/uShell/ush_cmd.c **** static int USH_CMD_Buildin_help(int argc, char **argv)
+  78:./UserSrc/Libs/uShell/ush_cmd.c **** {
+  79:./UserSrc/Libs/uShell/ush_cmd.c ****     SList_t *curNode;
+  80:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_Syscall_t *cmd;
+  81:./UserSrc/Libs/uShell/ush_cmd.c **** 
+  82:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_Printf("\r\nuShell v%d.%d.%d (build: %s)",
+  83:./UserSrc/Libs/uShell/ush_cmd.c ****         USH_VERSION, USH_SUBVERSION, USH_REVISION,
+  84:./UserSrc/Libs/uShell/ush_cmd.c ****         USH_BUILDDATE);
+  85:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_Printf("\r\nCopyright (c) 2020 MBed Team - VHT");
+  86:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_Printf("\r\n----------------------------------");
+  87:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_Printf("\r\nuShell commands:\r\n");
+  88:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 3
+
+
+  89:./UserSrc/Libs/uShell/ush_cmd.c ****         slist_for_each(curNode, &gCmdList)
+  90:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+  91:./UserSrc/Libs/uShell/ush_cmd.c ****             cmd = (USH_Syscall_t*) curNode;
+  92:./UserSrc/Libs/uShell/ush_cmd.c ****             USH_Printf(" %-16s - %s\r\n", cmd->name, cmd->desc);
+  93:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+  94:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+  95:./UserSrc/Libs/uShell/ush_cmd.c ****     return 0;
+  96:./UserSrc/Libs/uShell/ush_cmd.c **** }
+  97:./UserSrc/Libs/uShell/ush_cmd.c **** 
+  98:./UserSrc/Libs/uShell/ush_cmd.c **** static int USH_CMD_Buildin_clear(int argc, char **argv)
+  99:./UserSrc/Libs/uShell/ush_cmd.c **** {
+ 100:./UserSrc/Libs/uShell/ush_cmd.c ****     // Clear console screen
+ 101:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_Printf("\033[2J\r");
+ 102:./UserSrc/Libs/uShell/ush_cmd.c ****     return 0;
+ 103:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 104:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 105:./UserSrc/Libs/uShell/ush_cmd.c **** static int USH_CMD_Buildin_hexdump(int argc, char **argv)
+ 106:./UserSrc/Libs/uShell/ush_cmd.c **** {
+ 107:./UserSrc/Libs/uShell/ush_cmd.c ****     if(argc < 2 || argc > 3)
+ 108:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 109:./UserSrc/Libs/uShell/ush_cmd.c ****         USH_Printf("\r\nUsage:\r\n hexdump <address> <size>\r\n");
+ 110:./UserSrc/Libs/uShell/ush_cmd.c ****         USH_Printf("\r\nExample:\r\n hexdump 0xA12345 100\r\n");
+ 111:./UserSrc/Libs/uShell/ush_cmd.c ****         return USH_ERROR_FAILED;
+ 112:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 113:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 114:./UserSrc/Libs/uShell/ush_cmd.c ****     long address = ush_strtol(argv[1], NULL, 0);
+ 115:./UserSrc/Libs/uShell/ush_cmd.c ****     uint32_t size = ush_strtol(argv[2], NULL, 0);
+ 116:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 117:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_CMD_Buildin_hexdump_handle((void*)address, size);
+ 118:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 119:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_Printf("\r\n\n");
+ 120:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 121:./UserSrc/Libs/uShell/ush_cmd.c ****     return USH_ERROR_OK;
+ 122:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 123:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 124:./UserSrc/Libs/uShell/ush_cmd.c **** /*****************************************************************************
+ 125:./UserSrc/Libs/uShell/ush_cmd.c ****  * CMD BUILDIN HANDLER
+ 126:./UserSrc/Libs/uShell/ush_cmd.c ****  * ***************************************************************************/
+ 127:./UserSrc/Libs/uShell/ush_cmd.c **** #define USH_LOG_MAX_HEXDUMP_BYTE_PER_LINE (16)
+ 128:./UserSrc/Libs/uShell/ush_cmd.c **** #define __is_print(ch)                    ((unsigned int)((ch) - ' ') < 127u - ' ')
+ 129:./UserSrc/Libs/uShell/ush_cmd.c **** static int USH_CMD_Buildin_hexdump_handle(const void *_ptr, int size)
+ 130:./UserSrc/Libs/uShell/ush_cmd.c **** {
+ 131:./UserSrc/Libs/uShell/ush_cmd.c ****     if (size <= 0)
+ 132:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 133:./UserSrc/Libs/uShell/ush_cmd.c ****         return 0;
+ 134:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 135:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 136:./UserSrc/Libs/uShell/ush_cmd.c ****     const unsigned char *ptr = _ptr;
+ 137:./UserSrc/Libs/uShell/ush_cmd.c ****     const char hex[] = "0123456789abcdef";
+ 138:./UserSrc/Libs/uShell/ush_cmd.c ****     unsigned int i;
+ 139:./UserSrc/Libs/uShell/ush_cmd.c ****     int offsHex = 0;
+ 140:./UserSrc/Libs/uShell/ush_cmd.c ****     int offsChar = 0;
+ 141:./UserSrc/Libs/uShell/ush_cmd.c ****     
+ 142:./UserSrc/Libs/uShell/ush_cmd.c ****     // Hex data is flushed in chunks (1byte ~ [xx][ ] => take 3 slots)
+ 143:./UserSrc/Libs/uShell/ush_cmd.c ****     static uint8_t buf_hexdump[USH_LOG_MAX_HEXDUMP_BYTE_PER_LINE * 3 + 1];
+ 144:./UserSrc/Libs/uShell/ush_cmd.c ****     // Plain text data in chunks (1byte ~ [ ] + 1 space before string)
+ 145:./UserSrc/Libs/uShell/ush_cmd.c ****     static uint8_t buf_chardump[USH_LOG_MAX_HEXDUMP_BYTE_PER_LINE + 1];
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 4
+
+
+ 146:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 147:./UserSrc/Libs/uShell/ush_cmd.c ****     // Compatibility callback expects null-terminated strings
+ 148:./UserSrc/Libs/uShell/ush_cmd.c ****     ush_memset(buf_hexdump, 0, sizeof(buf_hexdump));
+ 149:./UserSrc/Libs/uShell/ush_cmd.c ****     ush_memset(buf_chardump, 0, sizeof(buf_chardump));
+ 150:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 151:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_Printf("\r\nHexdump data from 0x%08X, size is %ld.\r\n", ptr, size);
+ 152:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_Printf("\r\n-Offset- (h)  0  1  2  3  4  5  6  7  8  9  A  B  C  D  E  F");
+ 153:./UserSrc/Libs/uShell/ush_cmd.c ****     while (size > 0)
+ 154:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 155:./UserSrc/Libs/uShell/ush_cmd.c ****         USH_Printf("\r\n0x%08X:  ", ptr);
+ 156:./UserSrc/Libs/uShell/ush_cmd.c ****         for (i = 0; i < (size > USH_LOG_MAX_HEXDUMP_BYTE_PER_LINE ? USH_LOG_MAX_HEXDUMP_BYTE_PER_LI
+ 157:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 158:./UserSrc/Libs/uShell/ush_cmd.c ****             // Print hex
+ 159:./UserSrc/Libs/uShell/ush_cmd.c ****             buf_hexdump[offsHex++] = hex[*ptr >> 4];
+ 160:./UserSrc/Libs/uShell/ush_cmd.c ****             buf_hexdump[offsHex++] = hex[*ptr & 0x0f];
+ 161:./UserSrc/Libs/uShell/ush_cmd.c ****             buf_hexdump[offsHex++] = ' ';
+ 162:./UserSrc/Libs/uShell/ush_cmd.c ****             // Print plain text
+ 163:./UserSrc/Libs/uShell/ush_cmd.c ****             buf_chardump[offsChar++] = __is_print(*ptr) ? *ptr : '.';
+ 164:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 165:./UserSrc/Libs/uShell/ush_cmd.c ****             ptr++;
+ 166:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 167:./UserSrc/Libs/uShell/ush_cmd.c ****         buf_hexdump[offsHex] = '\0';
+ 168:./UserSrc/Libs/uShell/ush_cmd.c ****         buf_chardump[offsChar] = '\0';
+ 169:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 170:./UserSrc/Libs/uShell/ush_cmd.c ****         USH_Printf("%-*s", USH_LOG_MAX_HEXDUMP_BYTE_PER_LINE * 3, (char*)buf_hexdump);
+ 171:./UserSrc/Libs/uShell/ush_cmd.c ****         USH_Printf(" %s", (char*)buf_chardump);
+ 172:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 173:./UserSrc/Libs/uShell/ush_cmd.c ****         if (size < USH_LOG_MAX_HEXDUMP_BYTE_PER_LINE)
+ 174:./UserSrc/Libs/uShell/ush_cmd.c ****             break;
+ 175:./UserSrc/Libs/uShell/ush_cmd.c ****         size -= USH_LOG_MAX_HEXDUMP_BYTE_PER_LINE;
+ 176:./UserSrc/Libs/uShell/ush_cmd.c ****         offsHex = 0;
+ 177:./UserSrc/Libs/uShell/ush_cmd.c ****         offsChar = 0;
+ 178:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 179:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 180:./UserSrc/Libs/uShell/ush_cmd.c ****     return 0;
+ 181:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 182:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 183:./UserSrc/Libs/uShell/ush_cmd.c **** /*****************************************************************************
+ 184:./UserSrc/Libs/uShell/ush_cmd.c ****  * PRIVATE FUNCTIONS
+ 185:./UserSrc/Libs/uShell/ush_cmd.c ****  * ***************************************************************************/
+ 186:./UserSrc/Libs/uShell/ush_cmd.c **** static int ush_str_common(const uint8_t *str1, const uint8_t *str2)
+ 187:./UserSrc/Libs/uShell/ush_cmd.c **** {
+  28              		.loc 1 187 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32              		@ link register save eliminated.
+ 188:./UserSrc/Libs/uShell/ush_cmd.c ****     const uint8_t *str = str1;
+  33              		.loc 1 188 5 view .LVU1
+ 189:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 190:./UserSrc/Libs/uShell/ush_cmd.c ****     while ((*str != 0) && (*str2 != 0) && (*str == *str2))
+  34              		.loc 1 190 5 view .LVU2
+ 188:./UserSrc/Libs/uShell/ush_cmd.c ****     const uint8_t *str = str1;
+  35              		.loc 1 188 20 is_stmt 0 view .LVU3
+  36 0000 0346     		mov	r3, r0
+  37              		.loc 1 190 40 is_stmt 1 view .LVU4
+  38              		.loc 1 190 13 is_stmt 0 view .LVU5
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 5
+
+
+  39 0002 0278     		ldrb	r2, [r0]	@ zero_extendqisi2
+  40              		.loc 1 190 40 view .LVU6
+  41 0004 6AB1     		cbz	r2, .L10
+ 187:./UserSrc/Libs/uShell/ush_cmd.c ****     const uint8_t *str = str1;
+  42              		.loc 1 187 1 view .LVU7
+  43 0006 10B4     		push	{r4}
+  44              	.LCFI0:
+  45              		.cfi_def_cfa_offset 4
+  46              		.cfi_offset 4, -4
+  47              	.LVL1:
+  48              	.L7:
+  49              		.loc 1 190 28 discriminator 1 view .LVU8
+  50 0008 0C78     		ldrb	r4, [r1]	@ zero_extendqisi2
+  51              		.loc 1 190 24 discriminator 1 view .LVU9
+  52 000a 34B1     		cbz	r4, .L3
+  53              		.loc 1 190 40 discriminator 2 view .LVU10
+  54 000c A242     		cmp	r2, r4
+  55 000e 04D1     		bne	.L3
+ 191:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 192:./UserSrc/Libs/uShell/ush_cmd.c ****         str ++;
+  56              		.loc 1 192 9 is_stmt 1 view .LVU11
+  57              		.loc 1 192 13 is_stmt 0 view .LVU12
+  58 0010 0133     		adds	r3, r3, #1
+  59              	.LVL2:
+ 193:./UserSrc/Libs/uShell/ush_cmd.c ****         str2 ++;
+  60              		.loc 1 193 9 is_stmt 1 view .LVU13
+  61              		.loc 1 193 14 is_stmt 0 view .LVU14
+  62 0012 0131     		adds	r1, r1, #1
+  63              	.LVL3:
+ 190:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+  64              		.loc 1 190 40 is_stmt 1 view .LVU15
+ 190:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+  65              		.loc 1 190 13 is_stmt 0 view .LVU16
+  66 0014 1A78     		ldrb	r2, [r3]	@ zero_extendqisi2
+ 190:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+  67              		.loc 1 190 40 view .LVU17
+  68 0016 002A     		cmp	r2, #0
+  69 0018 F6D1     		bne	.L7
+  70              	.L3:
+ 194:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 195:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 196:./UserSrc/Libs/uShell/ush_cmd.c ****     return (str - str1);
+  71              		.loc 1 196 5 is_stmt 1 view .LVU18
+ 197:./UserSrc/Libs/uShell/ush_cmd.c **** }
+  72              		.loc 1 197 1 is_stmt 0 view .LVU19
+  73 001a 181A     		subs	r0, r3, r0
+  74              	.LVL4:
+  75              		.loc 1 197 1 view .LVU20
+  76 001c 5DF8044B 		ldr	r4, [sp], #4
+  77              	.LCFI1:
+  78              		.cfi_restore 4
+  79              		.cfi_def_cfa_offset 0
+  80 0020 7047     		bx	lr
+  81              	.LVL5:
+  82              	.L10:
+ 196:./UserSrc/Libs/uShell/ush_cmd.c **** }
+  83              		.loc 1 196 5 is_stmt 1 view .LVU21
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 6
+
+
+  84              		.loc 1 197 1 is_stmt 0 view .LVU22
+  85 0022 001A     		subs	r0, r0, r0
+  86              	.LVL6:
+  87              		.loc 1 197 1 view .LVU23
+  88 0024 7047     		bx	lr
+  89              		.cfi_endproc
+  90              	.LFE4:
+  92              		.section	.rodata.USH_CMD_Buildin_clear.str1.4,"aMS",%progbits,1
+  93              		.align	2
+  94              	.LC0:
+  95 0000 1B5B324A 		.ascii	"\033[2J\015\000"
+  95      0D00
+  96              		.section	.text.USH_CMD_Buildin_clear,"ax",%progbits
+  97              		.align	1
+  98              		.syntax unified
+  99              		.thumb
+ 100              		.thumb_func
+ 102              	USH_CMD_Buildin_clear:
+ 103              	.LVL7:
+ 104              	.LFB1:
+  99:./UserSrc/Libs/uShell/ush_cmd.c ****     // Clear console screen
+ 105              		.loc 1 99 1 is_stmt 1 view -0
+ 106              		.cfi_startproc
+ 107              		@ args = 0, pretend = 0, frame = 0
+ 108              		@ frame_needed = 0, uses_anonymous_args = 0
+  99:./UserSrc/Libs/uShell/ush_cmd.c ****     // Clear console screen
+ 109              		.loc 1 99 1 is_stmt 0 view .LVU25
+ 110 0000 08B5     		push	{r3, lr}
+ 111              	.LCFI2:
+ 112              		.cfi_def_cfa_offset 8
+ 113              		.cfi_offset 3, -8
+ 114              		.cfi_offset 14, -4
+ 101:./UserSrc/Libs/uShell/ush_cmd.c ****     return 0;
+ 115              		.loc 1 101 5 is_stmt 1 view .LVU26
+ 116 0002 0248     		ldr	r0, .L13
+ 117              	.LVL8:
+ 101:./UserSrc/Libs/uShell/ush_cmd.c ****     return 0;
+ 118              		.loc 1 101 5 is_stmt 0 view .LVU27
+ 119 0004 FFF7FEFF 		bl	USH_Printf
+ 120              	.LVL9:
+ 102:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 121              		.loc 1 102 5 is_stmt 1 view .LVU28
+ 103:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 122              		.loc 1 103 1 is_stmt 0 view .LVU29
+ 123 0008 0020     		movs	r0, #0
+ 124 000a 08BD     		pop	{r3, pc}
+ 125              	.L14:
+ 126              		.align	2
+ 127              	.L13:
+ 128 000c 00000000 		.word	.LC0
+ 129              		.cfi_endproc
+ 130              	.LFE1:
+ 132              		.section	.rodata.USH_CMD_Buildin_help.str1.4,"aMS",%progbits,1
+ 133              		.align	2
+ 134              	.LC1:
+ 135 0000 0D0A7553 		.ascii	"\015\012uShell v%d.%d.%d (build: %s)\000"
+ 135      68656C6C 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 7
+
+
+ 135      20762564 
+ 135      2E25642E 
+ 135      25642028 
+ 136 001f 00       		.align	2
+ 137              	.LC2:
+ 138 0020 53657020 		.ascii	"Sep 15 2025\000"
+ 138      31352032 
+ 138      30323500 
+ 139              		.align	2
+ 140              	.LC3:
+ 141 002c 0D0A436F 		.ascii	"\015\012Copyright (c) 2020 MBed Team - VHT\000"
+ 141      70797269 
+ 141      67687420 
+ 141      28632920 
+ 141      32303230 
+ 142 0051 000000   		.align	2
+ 143              	.LC4:
+ 144 0054 0D0A2D2D 		.ascii	"\015\012----------------------------------\000"
+ 144      2D2D2D2D 
+ 144      2D2D2D2D 
+ 144      2D2D2D2D 
+ 144      2D2D2D2D 
+ 145 0079 000000   		.align	2
+ 146              	.LC5:
+ 147 007c 0D0A7553 		.ascii	"\015\012uShell commands:\015\012\000"
+ 147      68656C6C 
+ 147      20636F6D 
+ 147      6D616E64 
+ 147      733A0D0A 
+ 148 0091 000000   		.align	2
+ 149              	.LC6:
+ 150 0094 20252D31 		.ascii	" %-16s - %s\015\012\000"
+ 150      3673202D 
+ 150      2025730D 
+ 150      0A00
+ 151              		.section	.text.USH_CMD_Buildin_help,"ax",%progbits
+ 152              		.align	1
+ 153              		.syntax unified
+ 154              		.thumb
+ 155              		.thumb_func
+ 157              	USH_CMD_Buildin_help:
+ 158              	.LVL10:
+ 159              	.LFB0:
+  78:./UserSrc/Libs/uShell/ush_cmd.c ****     SList_t *curNode;
+ 160              		.loc 1 78 1 is_stmt 1 view -0
+ 161              		.cfi_startproc
+ 162              		@ args = 0, pretend = 0, frame = 0
+ 163              		@ frame_needed = 0, uses_anonymous_args = 0
+  78:./UserSrc/Libs/uShell/ush_cmd.c ****     SList_t *curNode;
+ 164              		.loc 1 78 1 is_stmt 0 view .LVU31
+ 165 0000 10B5     		push	{r4, lr}
+ 166              	.LCFI3:
+ 167              		.cfi_def_cfa_offset 8
+ 168              		.cfi_offset 4, -8
+ 169              		.cfi_offset 14, -4
+ 170 0002 82B0     		sub	sp, sp, #8
+ 171              	.LCFI4:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 8
+
+
+ 172              		.cfi_def_cfa_offset 16
+  79:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_Syscall_t *cmd;
+ 173              		.loc 1 79 5 is_stmt 1 view .LVU32
+  80:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 174              		.loc 1 80 5 view .LVU33
+  82:./UserSrc/Libs/uShell/ush_cmd.c ****         USH_VERSION, USH_SUBVERSION, USH_REVISION,
+ 175              		.loc 1 82 5 view .LVU34
+ 176 0004 0F4B     		ldr	r3, .L19
+ 177 0006 0093     		str	r3, [sp]
+ 178 0008 0023     		movs	r3, #0
+ 179 000a 1A46     		mov	r2, r3
+ 180 000c 0121     		movs	r1, #1
+ 181              	.LVL11:
+  82:./UserSrc/Libs/uShell/ush_cmd.c ****         USH_VERSION, USH_SUBVERSION, USH_REVISION,
+ 182              		.loc 1 82 5 is_stmt 0 view .LVU35
+ 183 000e 0E48     		ldr	r0, .L19+4
+ 184              	.LVL12:
+  82:./UserSrc/Libs/uShell/ush_cmd.c ****         USH_VERSION, USH_SUBVERSION, USH_REVISION,
+ 185              		.loc 1 82 5 view .LVU36
+ 186 0010 FFF7FEFF 		bl	USH_Printf
+ 187              	.LVL13:
+  85:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_Printf("\r\n----------------------------------");
+ 188              		.loc 1 85 5 is_stmt 1 view .LVU37
+ 189 0014 0D48     		ldr	r0, .L19+8
+ 190 0016 FFF7FEFF 		bl	USH_Printf
+ 191              	.LVL14:
+  86:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_Printf("\r\nuShell commands:\r\n");
+ 192              		.loc 1 86 5 view .LVU38
+ 193 001a 0D48     		ldr	r0, .L19+12
+ 194 001c FFF7FEFF 		bl	USH_Printf
+ 195              	.LVL15:
+  87:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 196              		.loc 1 87 5 view .LVU39
+ 197 0020 0C48     		ldr	r0, .L19+16
+ 198 0022 FFF7FEFF 		bl	USH_Printf
+ 199              	.LVL16:
+  89:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 200              		.loc 1 89 9 view .LVU40
+ 201 0026 0C4B     		ldr	r3, .L19+20
+ 202 0028 1C68     		ldr	r4, [r3]
+ 203              	.LVL17:
+  89:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 204              		.loc 1 89 9 is_stmt 0 view .LVU41
+ 205 002a 05E0     		b	.L16
+ 206              	.L17:
+  91:./UserSrc/Libs/uShell/ush_cmd.c ****             USH_Printf(" %-16s - %s\r\n", cmd->name, cmd->desc);
+ 207              		.loc 1 91 13 is_stmt 1 view .LVU42
+ 208              	.LVL18:
+  92:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 209              		.loc 1 92 13 view .LVU43
+ 210 002c A268     		ldr	r2, [r4, #8]
+ 211 002e 6168     		ldr	r1, [r4, #4]
+ 212 0030 0A48     		ldr	r0, .L19+24
+ 213 0032 FFF7FEFF 		bl	USH_Printf
+ 214              	.LVL19:
+  89:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 215              		.loc 1 89 9 discriminator 3 view .LVU44
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 9
+
+
+ 216 0036 2468     		ldr	r4, [r4]
+ 217              	.LVL20:
+ 218              	.L16:
+  89:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 219              		.loc 1 89 9 discriminator 1 view .LVU45
+ 220 0038 002C     		cmp	r4, #0
+ 221 003a F7D1     		bne	.L17
+  95:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 222              		.loc 1 95 5 view .LVU46
+  96:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 223              		.loc 1 96 1 is_stmt 0 view .LVU47
+ 224 003c 0020     		movs	r0, #0
+ 225 003e 02B0     		add	sp, sp, #8
+ 226              	.LCFI5:
+ 227              		.cfi_def_cfa_offset 8
+ 228              		@ sp needed
+ 229 0040 10BD     		pop	{r4, pc}
+ 230              	.LVL21:
+ 231              	.L20:
+  96:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 232              		.loc 1 96 1 view .LVU48
+ 233 0042 00BF     		.align	2
+ 234              	.L19:
+ 235 0044 20000000 		.word	.LC2
+ 236 0048 00000000 		.word	.LC1
+ 237 004c 2C000000 		.word	.LC3
+ 238 0050 54000000 		.word	.LC4
+ 239 0054 7C000000 		.word	.LC5
+ 240 0058 00000000 		.word	gCmdList
+ 241 005c 94000000 		.word	.LC6
+ 242              		.cfi_endproc
+ 243              	.LFE0:
+ 245              		.section	.rodata.USH_CMD_SplitArgs.str1.4,"aMS",%progbits,1
+ 246              		.align	2
+ 247              	.LC7:
+ 248 0000 546F6F20 		.ascii	"Too many args ! We only Use:\015\012\000"
+ 248      6D616E79 
+ 248      20617267 
+ 248      73202120 
+ 248      5765206F 
+ 249 001f 00       		.align	2
+ 250              	.LC8:
+ 251 0020 25732000 		.ascii	"%s \000"
+ 252              		.align	2
+ 253              	.LC9:
+ 254 0024 0D0A00   		.ascii	"\015\012\000"
+ 255              		.section	.text.USH_CMD_SplitArgs,"ax",%progbits
+ 256              		.align	1
+ 257              		.syntax unified
+ 258              		.thumb
+ 259              		.thumb_func
+ 261              	USH_CMD_SplitArgs:
+ 262              	.LVL22:
+ 263              	.LFB5:
+ 198:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 199:./UserSrc/Libs/uShell/ush_cmd.c **** static int USH_CMD_SplitArgs(uint8_t *cmd, uint32_t length, uint8_t *argv[USH_CFG_ARG_MAX])
+ 200:./UserSrc/Libs/uShell/ush_cmd.c **** {
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 10
+
+
+ 264              		.loc 1 200 1 is_stmt 1 view -0
+ 265              		.cfi_startproc
+ 266              		@ args = 0, pretend = 0, frame = 0
+ 267              		@ frame_needed = 0, uses_anonymous_args = 0
+ 268              		.loc 1 200 1 is_stmt 0 view .LVU50
+ 269 0000 70B5     		push	{r4, r5, r6, lr}
+ 270              	.LCFI6:
+ 271              		.cfi_def_cfa_offset 16
+ 272              		.cfi_offset 4, -16
+ 273              		.cfi_offset 5, -12
+ 274              		.cfi_offset 6, -8
+ 275              		.cfi_offset 14, -4
+ 276 0002 1546     		mov	r5, r2
+ 201:./UserSrc/Libs/uShell/ush_cmd.c ****     uint8_t *ptr;
+ 277              		.loc 1 201 5 is_stmt 1 view .LVU51
+ 202:./UserSrc/Libs/uShell/ush_cmd.c ****     uint32_t position;
+ 278              		.loc 1 202 5 view .LVU52
+ 203:./UserSrc/Libs/uShell/ush_cmd.c ****     uint32_t argc;
+ 279              		.loc 1 203 5 view .LVU53
+ 204:./UserSrc/Libs/uShell/ush_cmd.c ****     uint32_t i;
+ 280              		.loc 1 204 5 view .LVU54
+ 205:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 206:./UserSrc/Libs/uShell/ush_cmd.c ****     ptr = cmd;
+ 281              		.loc 1 206 5 view .LVU55
+ 282              	.LVL23:
+ 207:./UserSrc/Libs/uShell/ush_cmd.c ****     position = 0; argc = 0;
+ 283              		.loc 1 207 5 view .LVU56
+ 284              		.loc 1 207 19 view .LVU57
+ 208:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 209:./UserSrc/Libs/uShell/ush_cmd.c ****     while (position < length)
+ 285              		.loc 1 209 5 view .LVU58
+ 207:./UserSrc/Libs/uShell/ush_cmd.c ****     position = 0; argc = 0;
+ 286              		.loc 1 207 24 is_stmt 0 view .LVU59
+ 287 0004 0024     		movs	r4, #0
+ 207:./UserSrc/Libs/uShell/ush_cmd.c ****     position = 0; argc = 0;
+ 288              		.loc 1 207 14 view .LVU60
+ 289 0006 2346     		mov	r3, r4
+ 290              		.loc 1 209 11 view .LVU61
+ 291 0008 43E0     		b	.L22
+ 292              	.LVL24:
+ 293              	.L23:
+ 210:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 211:./UserSrc/Libs/uShell/ush_cmd.c ****         /* strip bank and tab */
+ 212:./UserSrc/Libs/uShell/ush_cmd.c ****         while ((*ptr == ' ' || *ptr == '\t') && position < length)
+ 213:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 214:./UserSrc/Libs/uShell/ush_cmd.c ****             *ptr = '\0';
+ 215:./UserSrc/Libs/uShell/ush_cmd.c ****             ptr ++; position ++;
+ 216:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 217:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 218:./UserSrc/Libs/uShell/ush_cmd.c ****         if(argc >= USH_CFG_ARG_MAX)
+ 294              		.loc 1 218 9 is_stmt 1 view .LVU62
+ 295              		.loc 1 218 11 is_stmt 0 view .LVU63
+ 296 000a 092C     		cmp	r4, #9
+ 297 000c 11D8     		bhi	.L40
+ 219:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 220:./UserSrc/Libs/uShell/ush_cmd.c ****             USH_Printf("Too many args ! We only Use:\r\n");
+ 221:./UserSrc/Libs/uShell/ush_cmd.c ****             for(i = 0; i < argc; i++)
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 11
+
+
+ 222:./UserSrc/Libs/uShell/ush_cmd.c ****             {
+ 223:./UserSrc/Libs/uShell/ush_cmd.c ****                 USH_Printf("%s ", argv[i]);
+ 224:./UserSrc/Libs/uShell/ush_cmd.c ****             }
+ 225:./UserSrc/Libs/uShell/ush_cmd.c ****             USH_Printf("\r\n");
+ 226:./UserSrc/Libs/uShell/ush_cmd.c ****             break;
+ 227:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 228:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 229:./UserSrc/Libs/uShell/ush_cmd.c ****         if (position >= length) break;
+ 298              		.loc 1 229 9 is_stmt 1 view .LVU64
+ 299              		.loc 1 229 12 is_stmt 0 view .LVU65
+ 300 000e 8B42     		cmp	r3, r1
+ 301 0010 1FD2     		bcs	.L28
+ 230:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 231:./UserSrc/Libs/uShell/ush_cmd.c ****         /* handle string */
+ 232:./UserSrc/Libs/uShell/ush_cmd.c ****         if (*ptr == '"')
+ 302              		.loc 1 232 9 is_stmt 1 view .LVU66
+ 303              		.loc 1 232 12 is_stmt 0 view .LVU67
+ 304 0012 BCF1220F 		cmp	ip, #34
+ 305 0016 1ED0     		beq	.L41
+ 233:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 234:./UserSrc/Libs/uShell/ush_cmd.c ****             ptr ++; position ++;
+ 235:./UserSrc/Libs/uShell/ush_cmd.c ****             argv[argc] = ptr; argc ++;
+ 236:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 237:./UserSrc/Libs/uShell/ush_cmd.c ****             /* skip this string */
+ 238:./UserSrc/Libs/uShell/ush_cmd.c ****             while (*ptr != '"' && position < length)
+ 239:./UserSrc/Libs/uShell/ush_cmd.c ****             {
+ 240:./UserSrc/Libs/uShell/ush_cmd.c ****                 if (*ptr == '\\')
+ 241:./UserSrc/Libs/uShell/ush_cmd.c ****                 {
+ 242:./UserSrc/Libs/uShell/ush_cmd.c ****                     if (*(ptr + 1) == '"')
+ 243:./UserSrc/Libs/uShell/ush_cmd.c ****                     {
+ 244:./UserSrc/Libs/uShell/ush_cmd.c ****                         ptr ++; position ++;
+ 245:./UserSrc/Libs/uShell/ush_cmd.c ****                     }
+ 246:./UserSrc/Libs/uShell/ush_cmd.c ****                 }
+ 247:./UserSrc/Libs/uShell/ush_cmd.c ****                 ptr ++; position ++;
+ 248:./UserSrc/Libs/uShell/ush_cmd.c ****             }
+ 249:./UserSrc/Libs/uShell/ush_cmd.c ****             if (position >= length) break;
+ 250:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 251:./UserSrc/Libs/uShell/ush_cmd.c ****             /* skip '"' */
+ 252:./UserSrc/Libs/uShell/ush_cmd.c ****             *ptr = '\0'; ptr ++; position ++;
+ 253:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 254:./UserSrc/Libs/uShell/ush_cmd.c ****         else
+ 255:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 256:./UserSrc/Libs/uShell/ush_cmd.c ****             argv[argc] = ptr;
+ 306              		.loc 1 256 13 is_stmt 1 view .LVU68
+ 307              		.loc 1 256 24 is_stmt 0 view .LVU69
+ 308 0018 45F82400 		str	r0, [r5, r4, lsl #2]
+ 257:./UserSrc/Libs/uShell/ush_cmd.c ****             argc ++;
+ 309              		.loc 1 257 13 is_stmt 1 view .LVU70
+ 310              		.loc 1 257 18 is_stmt 0 view .LVU71
+ 311 001c 0134     		adds	r4, r4, #1
+ 312              	.LVL25:
+ 258:./UserSrc/Libs/uShell/ush_cmd.c ****             while ((*ptr != ' ' && *ptr != '\t') && position < length)
+ 313              		.loc 1 258 13 is_stmt 1 view .LVU72
+ 314              	.L35:
+ 315              		.loc 1 258 50 view .LVU73
+ 316              		.loc 1 258 21 is_stmt 0 view .LVU74
+ 317 001e 0278     		ldrb	r2, [r0]	@ zero_extendqisi2
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 12
+
+
+ 318              		.loc 1 258 50 view .LVU75
+ 319 0020 202A     		cmp	r2, #32
+ 320 0022 18BF     		it	ne
+ 321 0024 092A     		cmpne	r2, #9
+ 322 0026 32D0     		beq	.L36
+ 323              		.loc 1 258 50 discriminator 1 view .LVU76
+ 324 0028 8B42     		cmp	r3, r1
+ 325 002a 30D2     		bcs	.L36
+ 259:./UserSrc/Libs/uShell/ush_cmd.c ****             {
+ 260:./UserSrc/Libs/uShell/ush_cmd.c ****                 ptr ++; position ++;
+ 326              		.loc 1 260 17 is_stmt 1 view .LVU77
+ 327              		.loc 1 260 21 is_stmt 0 view .LVU78
+ 328 002c 0130     		adds	r0, r0, #1
+ 329              	.LVL26:
+ 330              		.loc 1 260 25 is_stmt 1 view .LVU79
+ 331              		.loc 1 260 34 is_stmt 0 view .LVU80
+ 332 002e 0133     		adds	r3, r3, #1
+ 333              	.LVL27:
+ 334              		.loc 1 260 34 view .LVU81
+ 335 0030 F5E7     		b	.L35
+ 336              	.LVL28:
+ 337              	.L40:
+ 220:./UserSrc/Libs/uShell/ush_cmd.c ****             for(i = 0; i < argc; i++)
+ 338              		.loc 1 220 13 is_stmt 1 view .LVU82
+ 339 0032 2048     		ldr	r0, .L42
+ 340              	.LVL29:
+ 220:./UserSrc/Libs/uShell/ush_cmd.c ****             for(i = 0; i < argc; i++)
+ 341              		.loc 1 220 13 is_stmt 0 view .LVU83
+ 342 0034 FFF7FEFF 		bl	USH_Printf
+ 343              	.LVL30:
+ 221:./UserSrc/Libs/uShell/ush_cmd.c ****             {
+ 344              		.loc 1 221 13 is_stmt 1 view .LVU84
+ 221:./UserSrc/Libs/uShell/ush_cmd.c ****             {
+ 345              		.loc 1 221 19 is_stmt 0 view .LVU85
+ 346 0038 0026     		movs	r6, #0
+ 221:./UserSrc/Libs/uShell/ush_cmd.c ****             {
+ 347              		.loc 1 221 13 view .LVU86
+ 348 003a 05E0     		b	.L26
+ 349              	.LVL31:
+ 350              	.L27:
+ 223:./UserSrc/Libs/uShell/ush_cmd.c ****             }
+ 351              		.loc 1 223 17 is_stmt 1 view .LVU87
+ 352 003c 55F82610 		ldr	r1, [r5, r6, lsl #2]
+ 353 0040 1D48     		ldr	r0, .L42+4
+ 354 0042 FFF7FEFF 		bl	USH_Printf
+ 355              	.LVL32:
+ 221:./UserSrc/Libs/uShell/ush_cmd.c ****             {
+ 356              		.loc 1 221 35 discriminator 3 view .LVU88
+ 357 0046 0136     		adds	r6, r6, #1
+ 358              	.LVL33:
+ 359              	.L26:
+ 221:./UserSrc/Libs/uShell/ush_cmd.c ****             {
+ 360              		.loc 1 221 26 discriminator 1 view .LVU89
+ 361 0048 B442     		cmp	r4, r6
+ 362 004a F7D8     		bhi	.L27
+ 225:./UserSrc/Libs/uShell/ush_cmd.c ****             break;
+ 363              		.loc 1 225 13 view .LVU90
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 13
+
+
+ 364 004c 1B48     		ldr	r0, .L42+8
+ 365 004e FFF7FEFF 		bl	USH_Printf
+ 366              	.LVL34:
+ 226:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 367              		.loc 1 226 13 view .LVU91
+ 368              	.L28:
+ 261:./UserSrc/Libs/uShell/ush_cmd.c ****             }
+ 262:./UserSrc/Libs/uShell/ush_cmd.c ****             if (position >= length) break;
+ 263:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 264:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 265:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 266:./UserSrc/Libs/uShell/ush_cmd.c ****     return argc;
+ 369              		.loc 1 266 5 view .LVU92
+ 267:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 370              		.loc 1 267 1 is_stmt 0 view .LVU93
+ 371 0052 2046     		mov	r0, r4
+ 372 0054 70BD     		pop	{r4, r5, r6, pc}
+ 373              	.LVL35:
+ 374              	.L41:
+ 234:./UserSrc/Libs/uShell/ush_cmd.c ****             argv[argc] = ptr; argc ++;
+ 375              		.loc 1 234 13 is_stmt 1 view .LVU94
+ 234:./UserSrc/Libs/uShell/ush_cmd.c ****             argv[argc] = ptr; argc ++;
+ 376              		.loc 1 234 17 is_stmt 0 view .LVU95
+ 377 0056 0130     		adds	r0, r0, #1
+ 378              	.LVL36:
+ 234:./UserSrc/Libs/uShell/ush_cmd.c ****             argv[argc] = ptr; argc ++;
+ 379              		.loc 1 234 21 is_stmt 1 view .LVU96
+ 234:./UserSrc/Libs/uShell/ush_cmd.c ****             argv[argc] = ptr; argc ++;
+ 380              		.loc 1 234 30 is_stmt 0 view .LVU97
+ 381 0058 0133     		adds	r3, r3, #1
+ 382              	.LVL37:
+ 235:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 383              		.loc 1 235 13 is_stmt 1 view .LVU98
+ 235:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 384              		.loc 1 235 24 is_stmt 0 view .LVU99
+ 385 005a 45F82400 		str	r0, [r5, r4, lsl #2]
+ 235:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 386              		.loc 1 235 31 is_stmt 1 view .LVU100
+ 235:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 387              		.loc 1 235 36 is_stmt 0 view .LVU101
+ 388 005e 0134     		adds	r4, r4, #1
+ 389              	.LVL38:
+ 238:./UserSrc/Libs/uShell/ush_cmd.c ****             {
+ 390              		.loc 1 238 13 is_stmt 1 view .LVU102
+ 238:./UserSrc/Libs/uShell/ush_cmd.c ****             {
+ 391              		.loc 1 238 19 is_stmt 0 view .LVU103
+ 392 0060 01E0     		b	.L30
+ 393              	.LVL39:
+ 394              	.L31:
+ 247:./UserSrc/Libs/uShell/ush_cmd.c ****             }
+ 395              		.loc 1 247 17 is_stmt 1 view .LVU104
+ 247:./UserSrc/Libs/uShell/ush_cmd.c ****             }
+ 396              		.loc 1 247 21 is_stmt 0 view .LVU105
+ 397 0062 0130     		adds	r0, r0, #1
+ 398              	.LVL40:
+ 247:./UserSrc/Libs/uShell/ush_cmd.c ****             }
+ 399              		.loc 1 247 25 is_stmt 1 view .LVU106
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 14
+
+
+ 247:./UserSrc/Libs/uShell/ush_cmd.c ****             }
+ 400              		.loc 1 247 34 is_stmt 0 view .LVU107
+ 401 0064 0133     		adds	r3, r3, #1
+ 402              	.LVL41:
+ 403              	.L30:
+ 238:./UserSrc/Libs/uShell/ush_cmd.c ****             {
+ 404              		.loc 1 238 32 is_stmt 1 view .LVU108
+ 238:./UserSrc/Libs/uShell/ush_cmd.c ****             {
+ 405              		.loc 1 238 20 is_stmt 0 view .LVU109
+ 406 0066 0278     		ldrb	r2, [r0]	@ zero_extendqisi2
+ 238:./UserSrc/Libs/uShell/ush_cmd.c ****             {
+ 407              		.loc 1 238 32 view .LVU110
+ 408 0068 222A     		cmp	r2, #34
+ 409 006a 09D0     		beq	.L32
+ 238:./UserSrc/Libs/uShell/ush_cmd.c ****             {
+ 410              		.loc 1 238 32 discriminator 1 view .LVU111
+ 411 006c 8B42     		cmp	r3, r1
+ 412 006e 07D2     		bcs	.L32
+ 240:./UserSrc/Libs/uShell/ush_cmd.c ****                 {
+ 413              		.loc 1 240 17 is_stmt 1 view .LVU112
+ 240:./UserSrc/Libs/uShell/ush_cmd.c ****                 {
+ 414              		.loc 1 240 20 is_stmt 0 view .LVU113
+ 415 0070 5C2A     		cmp	r2, #92
+ 416 0072 F6D1     		bne	.L31
+ 242:./UserSrc/Libs/uShell/ush_cmd.c ****                     {
+ 417              		.loc 1 242 21 is_stmt 1 view .LVU114
+ 242:./UserSrc/Libs/uShell/ush_cmd.c ****                     {
+ 418              		.loc 1 242 25 is_stmt 0 view .LVU115
+ 419 0074 4278     		ldrb	r2, [r0, #1]	@ zero_extendqisi2
+ 242:./UserSrc/Libs/uShell/ush_cmd.c ****                     {
+ 420              		.loc 1 242 24 view .LVU116
+ 421 0076 222A     		cmp	r2, #34
+ 422 0078 F3D1     		bne	.L31
+ 244:./UserSrc/Libs/uShell/ush_cmd.c ****                     }
+ 423              		.loc 1 244 25 is_stmt 1 view .LVU117
+ 244:./UserSrc/Libs/uShell/ush_cmd.c ****                     }
+ 424              		.loc 1 244 29 is_stmt 0 view .LVU118
+ 425 007a 0130     		adds	r0, r0, #1
+ 426              	.LVL42:
+ 244:./UserSrc/Libs/uShell/ush_cmd.c ****                     }
+ 427              		.loc 1 244 33 is_stmt 1 view .LVU119
+ 244:./UserSrc/Libs/uShell/ush_cmd.c ****                     }
+ 428              		.loc 1 244 42 is_stmt 0 view .LVU120
+ 429 007c 0133     		adds	r3, r3, #1
+ 430              	.LVL43:
+ 244:./UserSrc/Libs/uShell/ush_cmd.c ****                     }
+ 431              		.loc 1 244 42 view .LVU121
+ 432 007e F0E7     		b	.L31
+ 433              	.LVL44:
+ 434              	.L32:
+ 249:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 435              		.loc 1 249 13 is_stmt 1 view .LVU122
+ 249:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 436              		.loc 1 249 16 is_stmt 0 view .LVU123
+ 437 0080 8B42     		cmp	r3, r1
+ 438 0082 E6D2     		bcs	.L28
+ 252:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 15
+
+
+ 439              		.loc 1 252 13 is_stmt 1 view .LVU124
+ 252:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 440              		.loc 1 252 18 is_stmt 0 view .LVU125
+ 441 0084 0022     		movs	r2, #0
+ 442 0086 00F8012B 		strb	r2, [r0], #1
+ 443              	.LVL45:
+ 252:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 444              		.loc 1 252 26 is_stmt 1 view .LVU126
+ 252:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 445              		.loc 1 252 34 view .LVU127
+ 252:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 446              		.loc 1 252 43 is_stmt 0 view .LVU128
+ 447 008a 0133     		adds	r3, r3, #1
+ 448              	.LVL46:
+ 252:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 449              		.loc 1 252 43 view .LVU129
+ 450 008c 01E0     		b	.L22
+ 451              	.L36:
+ 262:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 452              		.loc 1 262 13 is_stmt 1 view .LVU130
+ 262:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 453              		.loc 1 262 16 is_stmt 0 view .LVU131
+ 454 008e 8B42     		cmp	r3, r1
+ 455 0090 DFD2     		bcs	.L28
+ 456              	.LVL47:
+ 457              	.L22:
+ 209:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 458              		.loc 1 209 21 is_stmt 1 view .LVU132
+ 459 0092 8B42     		cmp	r3, r1
+ 460 0094 DDD2     		bcs	.L28
+ 461              	.LVL48:
+ 462              	.L38:
+ 212:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 463              		.loc 1 212 46 view .LVU133
+ 212:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 464              		.loc 1 212 17 is_stmt 0 view .LVU134
+ 465 0096 90F800C0 		ldrb	ip, [r0]	@ zero_extendqisi2
+ 212:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 466              		.loc 1 212 46 view .LVU135
+ 467 009a BCF1090F 		cmp	ip, #9
+ 468 009e 18BF     		it	ne
+ 469 00a0 BCF1200F 		cmpne	ip, #32
+ 470 00a4 B1D1     		bne	.L23
+ 212:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 471              		.loc 1 212 46 discriminator 1 view .LVU136
+ 472 00a6 8B42     		cmp	r3, r1
+ 473 00a8 AFD2     		bcs	.L23
+ 214:./UserSrc/Libs/uShell/ush_cmd.c ****             ptr ++; position ++;
+ 474              		.loc 1 214 13 is_stmt 1 view .LVU137
+ 214:./UserSrc/Libs/uShell/ush_cmd.c ****             ptr ++; position ++;
+ 475              		.loc 1 214 18 is_stmt 0 view .LVU138
+ 476 00aa 0022     		movs	r2, #0
+ 477 00ac 00F8012B 		strb	r2, [r0], #1
+ 478              	.LVL49:
+ 215:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 479              		.loc 1 215 13 is_stmt 1 view .LVU139
+ 215:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 16
+
+
+ 480              		.loc 1 215 21 view .LVU140
+ 215:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 481              		.loc 1 215 30 is_stmt 0 view .LVU141
+ 482 00b0 0133     		adds	r3, r3, #1
+ 483              	.LVL50:
+ 215:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 484              		.loc 1 215 30 view .LVU142
+ 485 00b2 F0E7     		b	.L38
+ 486              	.L43:
+ 487              		.align	2
+ 488              	.L42:
+ 489 00b4 00000000 		.word	.LC7
+ 490 00b8 20000000 		.word	.LC8
+ 491 00bc 24000000 		.word	.LC9
+ 492              		.cfi_endproc
+ 493              	.LFE5:
+ 495              		.section	.rodata.USH_CMD_Buildin_hexdump_handle.str1.4,"aMS",%progbits,1
+ 496              		.align	2
+ 497              	.LC11:
+ 498 0000 0D0A4865 		.ascii	"\015\012Hexdump data from 0x%08X, size is %ld.\015\012"
+ 498      7864756D 
+ 498      70206461 
+ 498      74612066 
+ 498      726F6D20 
+ 499 002a 00       		.ascii	"\000"
+ 500 002b 00       		.align	2
+ 501              	.LC12:
+ 502 002c 0D0A2D4F 		.ascii	"\015\012-Offset- (h)  0  1  2  3  4  5  6  7  8  9 "
+ 502      66667365 
+ 502      742D2028 
+ 502      68292020 
+ 502      30202031 
+ 503 0059 20412020 		.ascii	" A  B  C  D  E  F\000"
+ 503      42202043 
+ 503      20204420 
+ 503      20452020 
+ 503      4600
+ 504 006b 00       		.align	2
+ 505              	.LC13:
+ 506 006c 0D0A3078 		.ascii	"\015\0120x%08X:  \000"
+ 506      25303858 
+ 506      3A202000 
+ 507              		.align	2
+ 508              	.LC14:
+ 509 0078 252D2A73 		.ascii	"%-*s\000"
+ 509      00
+ 510 007d 000000   		.align	2
+ 511              	.LC15:
+ 512 0080 20257300 		.ascii	" %s\000"
+ 513              		.align	2
+ 514              	.LC10:
+ 515 0084 30313233 		.ascii	"0123456789abcdef\000"
+ 515      34353637 
+ 515      38396162 
+ 515      63646566 
+ 515      00
+ 516              		.section	.text.USH_CMD_Buildin_hexdump_handle,"ax",%progbits
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 17
+
+
+ 517              		.align	1
+ 518              		.syntax unified
+ 519              		.thumb
+ 520              		.thumb_func
+ 522              	USH_CMD_Buildin_hexdump_handle:
+ 523              	.LVL51:
+ 524              	.LFB3:
+ 130:./UserSrc/Libs/uShell/ush_cmd.c ****     if (size <= 0)
+ 525              		.loc 1 130 1 is_stmt 1 view -0
+ 526              		.cfi_startproc
+ 527              		@ args = 0, pretend = 0, frame = 24
+ 528              		@ frame_needed = 0, uses_anonymous_args = 0
+ 130:./UserSrc/Libs/uShell/ush_cmd.c ****     if (size <= 0)
+ 529              		.loc 1 130 1 is_stmt 0 view .LVU144
+ 530 0000 F0B5     		push	{r4, r5, r6, r7, lr}
+ 531              	.LCFI7:
+ 532              		.cfi_def_cfa_offset 20
+ 533              		.cfi_offset 4, -20
+ 534              		.cfi_offset 5, -16
+ 535              		.cfi_offset 6, -12
+ 536              		.cfi_offset 7, -8
+ 537              		.cfi_offset 14, -4
+ 538 0002 87B0     		sub	sp, sp, #28
+ 539              	.LCFI8:
+ 540              		.cfi_def_cfa_offset 48
+ 131:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 541              		.loc 1 131 5 is_stmt 1 view .LVU145
+ 131:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 542              		.loc 1 131 8 is_stmt 0 view .LVU146
+ 543 0004 0D1E     		subs	r5, r1, #0
+ 544 0006 5FDD     		ble	.L45
+ 545 0008 0446     		mov	r4, r0
+ 136:./UserSrc/Libs/uShell/ush_cmd.c ****     const char hex[] = "0123456789abcdef";
+ 546              		.loc 1 136 5 is_stmt 1 view .LVU147
+ 547              	.LVL52:
+ 137:./UserSrc/Libs/uShell/ush_cmd.c ****     unsigned int i;
+ 548              		.loc 1 137 5 view .LVU148
+ 137:./UserSrc/Libs/uShell/ush_cmd.c ****     unsigned int i;
+ 549              		.loc 1 137 16 is_stmt 0 view .LVU149
+ 550 000a 01AE     		add	r6, sp, #4
+ 551 000c 304F     		ldr	r7, .L53
+ 552 000e 0FCF     		ldmia	r7!, {r0, r1, r2, r3}
+ 553              	.LVL53:
+ 137:./UserSrc/Libs/uShell/ush_cmd.c ****     unsigned int i;
+ 554              		.loc 1 137 16 view .LVU150
+ 555 0010 0FC6     		stmia	r6!, {r0, r1, r2, r3}
+ 556 0012 3B68     		ldr	r3, [r7]
+ 557 0014 3370     		strb	r3, [r6]
+ 138:./UserSrc/Libs/uShell/ush_cmd.c ****     int offsHex = 0;
+ 558              		.loc 1 138 5 is_stmt 1 view .LVU151
+ 139:./UserSrc/Libs/uShell/ush_cmd.c ****     int offsChar = 0;
+ 559              		.loc 1 139 5 view .LVU152
+ 560              	.LVL54:
+ 140:./UserSrc/Libs/uShell/ush_cmd.c ****     
+ 561              		.loc 1 140 5 view .LVU153
+ 143:./UserSrc/Libs/uShell/ush_cmd.c ****     // Plain text data in chunks (1byte ~ [ ] + 1 space before string)
+ 562              		.loc 1 143 5 view .LVU154
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 18
+
+
+ 145:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 563              		.loc 1 145 5 view .LVU155
+ 148:./UserSrc/Libs/uShell/ush_cmd.c ****     ush_memset(buf_chardump, 0, sizeof(buf_chardump));
+ 564              		.loc 1 148 5 view .LVU156
+ 565 0016 3122     		movs	r2, #49
+ 566 0018 0021     		movs	r1, #0
+ 567 001a 2E48     		ldr	r0, .L53+4
+ 568 001c FFF7FEFF 		bl	ush_memset
+ 569              	.LVL55:
+ 149:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 570              		.loc 1 149 5 view .LVU157
+ 571 0020 1122     		movs	r2, #17
+ 572 0022 0021     		movs	r1, #0
+ 573 0024 2C48     		ldr	r0, .L53+8
+ 574 0026 FFF7FEFF 		bl	ush_memset
+ 575              	.LVL56:
+ 151:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_Printf("\r\n-Offset- (h)  0  1  2  3  4  5  6  7  8  9  A  B  C  D  E  F");
+ 576              		.loc 1 151 5 view .LVU158
+ 577 002a 2A46     		mov	r2, r5
+ 578 002c 2146     		mov	r1, r4
+ 579 002e 2B48     		ldr	r0, .L53+12
+ 580 0030 FFF7FEFF 		bl	USH_Printf
+ 581              	.LVL57:
+ 152:./UserSrc/Libs/uShell/ush_cmd.c ****     while (size > 0)
+ 582              		.loc 1 152 5 view .LVU159
+ 583 0034 2A48     		ldr	r0, .L53+16
+ 584 0036 FFF7FEFF 		bl	USH_Printf
+ 585              	.LVL58:
+ 153:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 586              		.loc 1 153 5 view .LVU160
+ 153:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 587              		.loc 1 153 11 is_stmt 0 view .LVU161
+ 588 003a 3AE0     		b	.L46
+ 589              	.LVL59:
+ 590              	.L48:
+ 163:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 591              		.loc 1 163 38 discriminator 4 view .LVU162
+ 592 003c 264A     		ldr	r2, .L53+8
+ 593 003e 02F80C30 		strb	r3, [r2, ip]
+ 165:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 594              		.loc 1 165 13 is_stmt 1 view .LVU163
+ 165:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 595              		.loc 1 165 16 is_stmt 0 view .LVU164
+ 596 0042 0134     		adds	r4, r4, #1
+ 597              	.LVL60:
+ 156:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 598              		.loc 1 156 113 is_stmt 1 discriminator 2 view .LVU165
+ 599 0044 0EF1010E 		add	lr, lr, #1
+ 600              	.LVL61:
+ 163:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 601              		.loc 1 163 34 is_stmt 0 discriminator 4 view .LVU166
+ 602 0048 0CF1010C 		add	ip, ip, #1
+ 603              	.LVL62:
+ 604              	.L47:
+ 156:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 605              		.loc 1 156 23 is_stmt 1 discriminator 1 view .LVU167
+ 156:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 19
+
+
+ 606              		.loc 1 156 103 is_stmt 0 discriminator 1 view .LVU168
+ 607 004c 2B46     		mov	r3, r5
+ 608 004e 102D     		cmp	r5, #16
+ 609 0050 A8BF     		it	ge
+ 610 0052 1023     		movge	r3, #16
+ 156:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 611              		.loc 1 156 23 discriminator 1 view .LVU169
+ 612 0054 7345     		cmp	r3, lr
+ 613 0056 1BD9     		bls	.L52
+ 159:./UserSrc/Libs/uShell/ush_cmd.c ****             buf_hexdump[offsHex++] = hex[*ptr & 0x0f];
+ 614              		.loc 1 159 13 is_stmt 1 view .LVU170
+ 159:./UserSrc/Libs/uShell/ush_cmd.c ****             buf_hexdump[offsHex++] = hex[*ptr & 0x0f];
+ 615              		.loc 1 159 42 is_stmt 0 view .LVU171
+ 616 0058 2378     		ldrb	r3, [r4]	@ zero_extendqisi2
+ 159:./UserSrc/Libs/uShell/ush_cmd.c ****             buf_hexdump[offsHex++] = hex[*ptr & 0x0f];
+ 617              		.loc 1 159 32 view .LVU172
+ 618 005a 4E1C     		adds	r6, r1, #1
+ 619              	.LVL63:
+ 159:./UserSrc/Libs/uShell/ush_cmd.c ****             buf_hexdump[offsHex++] = hex[*ptr & 0x0f];
+ 620              		.loc 1 159 41 view .LVU173
+ 621 005c 06AA     		add	r2, sp, #24
+ 622 005e 02EB1313 		add	r3, r2, r3, lsr #4
+ 623 0062 13F8143C 		ldrb	r3, [r3, #-20]	@ zero_extendqisi2
+ 159:./UserSrc/Libs/uShell/ush_cmd.c ****             buf_hexdump[offsHex++] = hex[*ptr & 0x0f];
+ 624              		.loc 1 159 36 view .LVU174
+ 625 0066 1B48     		ldr	r0, .L53+4
+ 626 0068 4354     		strb	r3, [r0, r1]
+ 160:./UserSrc/Libs/uShell/ush_cmd.c ****             buf_hexdump[offsHex++] = ' ';
+ 627              		.loc 1 160 13 is_stmt 1 view .LVU175
+ 160:./UserSrc/Libs/uShell/ush_cmd.c ****             buf_hexdump[offsHex++] = ' ';
+ 628              		.loc 1 160 42 is_stmt 0 view .LVU176
+ 629 006a 2378     		ldrb	r3, [r4]	@ zero_extendqisi2
+ 160:./UserSrc/Libs/uShell/ush_cmd.c ****             buf_hexdump[offsHex++] = ' ';
+ 630              		.loc 1 160 47 view .LVU177
+ 631 006c 03F00F03 		and	r3, r3, #15
+ 160:./UserSrc/Libs/uShell/ush_cmd.c ****             buf_hexdump[offsHex++] = ' ';
+ 632              		.loc 1 160 32 view .LVU178
+ 633 0070 8A1C     		adds	r2, r1, #2
+ 634              	.LVL64:
+ 160:./UserSrc/Libs/uShell/ush_cmd.c ****             buf_hexdump[offsHex++] = ' ';
+ 635              		.loc 1 160 41 view .LVU179
+ 636 0072 1833     		adds	r3, r3, #24
+ 637 0074 6B44     		add	r3, sp, r3
+ 638 0076 13F8143C 		ldrb	r3, [r3, #-20]	@ zero_extendqisi2
+ 160:./UserSrc/Libs/uShell/ush_cmd.c ****             buf_hexdump[offsHex++] = ' ';
+ 639              		.loc 1 160 36 view .LVU180
+ 640 007a 8355     		strb	r3, [r0, r6]
+ 161:./UserSrc/Libs/uShell/ush_cmd.c ****             // Print plain text
+ 641              		.loc 1 161 13 is_stmt 1 view .LVU181
+ 642              	.LVL65:
+ 161:./UserSrc/Libs/uShell/ush_cmd.c ****             // Print plain text
+ 643              		.loc 1 161 36 is_stmt 0 view .LVU182
+ 644 007c 2026     		movs	r6, #32
+ 645 007e 8654     		strb	r6, [r0, r2]
+ 646 0080 0331     		adds	r1, r1, #3
+ 647              	.LVL66:
+ 163:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 20
+
+
+ 648              		.loc 1 163 13 is_stmt 1 view .LVU183
+ 163:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 649              		.loc 1 163 40 is_stmt 0 view .LVU184
+ 650 0082 2378     		ldrb	r3, [r4]	@ zero_extendqisi2
+ 651 0084 A3F12002 		sub	r2, r3, #32
+ 163:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 652              		.loc 1 163 38 view .LVU185
+ 653 0088 5E2A     		cmp	r2, #94
+ 654 008a D7D9     		bls	.L48
+ 163:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 655              		.loc 1 163 38 discriminator 2 view .LVU186
+ 656 008c 2E23     		movs	r3, #46
+ 657 008e D5E7     		b	.L48
+ 658              	.LVL67:
+ 659              	.L52:
+ 167:./UserSrc/Libs/uShell/ush_cmd.c ****         buf_chardump[offsChar] = '\0';
+ 660              		.loc 1 167 9 is_stmt 1 view .LVU187
+ 167:./UserSrc/Libs/uShell/ush_cmd.c ****         buf_chardump[offsChar] = '\0';
+ 661              		.loc 1 167 30 is_stmt 0 view .LVU188
+ 662 0090 104A     		ldr	r2, .L53+4
+ 663 0092 0023     		movs	r3, #0
+ 664 0094 5354     		strb	r3, [r2, r1]
+ 168:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 665              		.loc 1 168 9 is_stmt 1 view .LVU189
+ 168:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 666              		.loc 1 168 32 is_stmt 0 view .LVU190
+ 667 0096 104E     		ldr	r6, .L53+8
+ 668 0098 06F80C30 		strb	r3, [r6, ip]
+ 170:./UserSrc/Libs/uShell/ush_cmd.c ****         USH_Printf(" %s", (char*)buf_chardump);
+ 669              		.loc 1 170 9 is_stmt 1 view .LVU191
+ 670 009c 3021     		movs	r1, #48
+ 671              	.LVL68:
+ 170:./UserSrc/Libs/uShell/ush_cmd.c ****         USH_Printf(" %s", (char*)buf_chardump);
+ 672              		.loc 1 170 9 is_stmt 0 view .LVU192
+ 673 009e 1148     		ldr	r0, .L53+20
+ 674 00a0 FFF7FEFF 		bl	USH_Printf
+ 675              	.LVL69:
+ 171:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 676              		.loc 1 171 9 is_stmt 1 view .LVU193
+ 677 00a4 3146     		mov	r1, r6
+ 678 00a6 1048     		ldr	r0, .L53+24
+ 679 00a8 FFF7FEFF 		bl	USH_Printf
+ 680              	.LVL70:
+ 173:./UserSrc/Libs/uShell/ush_cmd.c ****             break;
+ 681              		.loc 1 173 9 view .LVU194
+ 173:./UserSrc/Libs/uShell/ush_cmd.c ****             break;
+ 682              		.loc 1 173 12 is_stmt 0 view .LVU195
+ 683 00ac 0F2D     		cmp	r5, #15
+ 684 00ae 0BDD     		ble	.L45
+ 175:./UserSrc/Libs/uShell/ush_cmd.c ****         offsHex = 0;
+ 685              		.loc 1 175 9 is_stmt 1 view .LVU196
+ 175:./UserSrc/Libs/uShell/ush_cmd.c ****         offsHex = 0;
+ 686              		.loc 1 175 14 is_stmt 0 view .LVU197
+ 687 00b0 103D     		subs	r5, r5, #16
+ 688              	.LVL71:
+ 176:./UserSrc/Libs/uShell/ush_cmd.c ****         offsChar = 0;
+ 689              		.loc 1 176 9 is_stmt 1 view .LVU198
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 21
+
+
+ 177:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 690              		.loc 1 177 9 view .LVU199
+ 691              	.L46:
+ 153:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 692              		.loc 1 153 17 view .LVU200
+ 693 00b2 002D     		cmp	r5, #0
+ 694 00b4 08DD     		ble	.L45
+ 155:./UserSrc/Libs/uShell/ush_cmd.c ****         for (i = 0; i < (size > USH_LOG_MAX_HEXDUMP_BYTE_PER_LINE ? USH_LOG_MAX_HEXDUMP_BYTE_PER_LI
+ 695              		.loc 1 155 9 view .LVU201
+ 696 00b6 2146     		mov	r1, r4
+ 697 00b8 0C48     		ldr	r0, .L53+28
+ 698 00ba FFF7FEFF 		bl	USH_Printf
+ 699              	.LVL72:
+ 156:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 700              		.loc 1 156 9 view .LVU202
+ 156:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 701              		.loc 1 156 9 is_stmt 0 view .LVU203
+ 702 00be 4FF0000C 		mov	ip, #0
+ 703 00c2 6146     		mov	r1, ip
+ 156:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 704              		.loc 1 156 16 view .LVU204
+ 705 00c4 E646     		mov	lr, ip
+ 156:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 706              		.loc 1 156 9 view .LVU205
+ 707 00c6 C1E7     		b	.L47
+ 708              	.LVL73:
+ 709              	.L45:
+ 181:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 710              		.loc 1 181 1 view .LVU206
+ 711 00c8 0020     		movs	r0, #0
+ 712 00ca 07B0     		add	sp, sp, #28
+ 713              	.LCFI9:
+ 714              		.cfi_def_cfa_offset 20
+ 715              		@ sp needed
+ 716 00cc F0BD     		pop	{r4, r5, r6, r7, pc}
+ 717              	.LVL74:
+ 718              	.L54:
+ 181:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 719              		.loc 1 181 1 view .LVU207
+ 720 00ce 00BF     		.align	2
+ 721              	.L53:
+ 722 00d0 84000000 		.word	.LC10
+ 723 00d4 00000000 		.word	buf_hexdump.2
+ 724 00d8 00000000 		.word	buf_chardump.1
+ 725 00dc 00000000 		.word	.LC11
+ 726 00e0 2C000000 		.word	.LC12
+ 727 00e4 78000000 		.word	.LC14
+ 728 00e8 80000000 		.word	.LC15
+ 729 00ec 6C000000 		.word	.LC13
+ 730              		.cfi_endproc
+ 731              	.LFE3:
+ 733              		.section	.rodata.USH_CMD_Buildin_hexdump.str1.4,"aMS",%progbits,1
+ 734              		.align	2
+ 735              	.LC16:
+ 736 0000 0D0A5573 		.ascii	"\015\012Usage:\015\012 hexdump <address> <size>\015"
+ 736      6167653A 
+ 736      0D0A2068 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 22
+
+
+ 736      65786475 
+ 736      6D70203C 
+ 737 0024 0A00     		.ascii	"\012\000"
+ 738 0026 0000     		.align	2
+ 739              	.LC17:
+ 740 0028 0D0A4578 		.ascii	"\015\012Example:\015\012 hexdump 0xA12345 100\015\012"
+ 740      616D706C 
+ 740      653A0D0A 
+ 740      20686578 
+ 740      64756D70 
+ 741 004b 00       		.ascii	"\000"
+ 742              		.align	2
+ 743              	.LC18:
+ 744 004c 0D0A0A00 		.ascii	"\015\012\012\000"
+ 745              		.section	.text.USH_CMD_Buildin_hexdump,"ax",%progbits
+ 746              		.align	1
+ 747              		.syntax unified
+ 748              		.thumb
+ 749              		.thumb_func
+ 751              	USH_CMD_Buildin_hexdump:
+ 752              	.LVL75:
+ 753              	.LFB2:
+ 106:./UserSrc/Libs/uShell/ush_cmd.c ****     if(argc < 2 || argc > 3)
+ 754              		.loc 1 106 1 is_stmt 1 view -0
+ 755              		.cfi_startproc
+ 756              		@ args = 0, pretend = 0, frame = 0
+ 757              		@ frame_needed = 0, uses_anonymous_args = 0
+ 106:./UserSrc/Libs/uShell/ush_cmd.c ****     if(argc < 2 || argc > 3)
+ 758              		.loc 1 106 1 is_stmt 0 view .LVU209
+ 759 0000 38B5     		push	{r3, r4, r5, lr}
+ 760              	.LCFI10:
+ 761              		.cfi_def_cfa_offset 16
+ 762              		.cfi_offset 3, -16
+ 763              		.cfi_offset 4, -12
+ 764              		.cfi_offset 5, -8
+ 765              		.cfi_offset 14, -4
+ 107:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 766              		.loc 1 107 5 is_stmt 1 view .LVU210
+ 107:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 767              		.loc 1 107 17 is_stmt 0 view .LVU211
+ 768 0002 0238     		subs	r0, r0, #2
+ 769              	.LVL76:
+ 107:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 770              		.loc 1 107 7 view .LVU212
+ 771 0004 0128     		cmp	r0, #1
+ 772 0006 14D8     		bhi	.L59
+ 773 0008 0C46     		mov	r4, r1
+ 114:./UserSrc/Libs/uShell/ush_cmd.c ****     uint32_t size = ush_strtol(argv[2], NULL, 0);
+ 774              		.loc 1 114 5 is_stmt 1 view .LVU213
+ 114:./UserSrc/Libs/uShell/ush_cmd.c ****     uint32_t size = ush_strtol(argv[2], NULL, 0);
+ 775              		.loc 1 114 20 is_stmt 0 view .LVU214
+ 776 000a 0022     		movs	r2, #0
+ 777 000c 1146     		mov	r1, r2
+ 778              	.LVL77:
+ 114:./UserSrc/Libs/uShell/ush_cmd.c ****     uint32_t size = ush_strtol(argv[2], NULL, 0);
+ 779              		.loc 1 114 20 view .LVU215
+ 780 000e 6068     		ldr	r0, [r4, #4]
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 23
+
+
+ 781              	.LVL78:
+ 114:./UserSrc/Libs/uShell/ush_cmd.c ****     uint32_t size = ush_strtol(argv[2], NULL, 0);
+ 782              		.loc 1 114 20 view .LVU216
+ 783 0010 FFF7FEFF 		bl	ush_strtol
+ 784              	.LVL79:
+ 785 0014 0546     		mov	r5, r0
+ 786              	.LVL80:
+ 115:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 787              		.loc 1 115 5 is_stmt 1 view .LVU217
+ 115:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 788              		.loc 1 115 21 is_stmt 0 view .LVU218
+ 789 0016 0022     		movs	r2, #0
+ 790 0018 1146     		mov	r1, r2
+ 791 001a A068     		ldr	r0, [r4, #8]
+ 792              	.LVL81:
+ 115:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 793              		.loc 1 115 21 view .LVU219
+ 794 001c FFF7FEFF 		bl	ush_strtol
+ 795              	.LVL82:
+ 796 0020 0146     		mov	r1, r0
+ 797              	.LVL83:
+ 117:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 798              		.loc 1 117 5 is_stmt 1 view .LVU220
+ 799 0022 2846     		mov	r0, r5
+ 800              	.LVL84:
+ 117:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 801              		.loc 1 117 5 is_stmt 0 view .LVU221
+ 802 0024 FFF7FEFF 		bl	USH_CMD_Buildin_hexdump_handle
+ 803              	.LVL85:
+ 119:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 804              		.loc 1 119 5 is_stmt 1 view .LVU222
+ 805 0028 0648     		ldr	r0, .L60
+ 806 002a FFF7FEFF 		bl	USH_Printf
+ 807              	.LVL86:
+ 121:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 808              		.loc 1 121 5 view .LVU223
+ 121:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 809              		.loc 1 121 12 is_stmt 0 view .LVU224
+ 810 002e 0020     		movs	r0, #0
+ 811              	.LVL87:
+ 812              	.L55:
+ 122:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 813              		.loc 1 122 1 view .LVU225
+ 814 0030 38BD     		pop	{r3, r4, r5, pc}
+ 815              	.LVL88:
+ 816              	.L59:
+ 109:./UserSrc/Libs/uShell/ush_cmd.c ****         USH_Printf("\r\nExample:\r\n hexdump 0xA12345 100\r\n");
+ 817              		.loc 1 109 9 is_stmt 1 view .LVU226
+ 818 0032 0548     		ldr	r0, .L60+4
+ 819 0034 FFF7FEFF 		bl	USH_Printf
+ 820              	.LVL89:
+ 110:./UserSrc/Libs/uShell/ush_cmd.c ****         return USH_ERROR_FAILED;
+ 821              		.loc 1 110 9 view .LVU227
+ 822 0038 0448     		ldr	r0, .L60+8
+ 823 003a FFF7FEFF 		bl	USH_Printf
+ 824              	.LVL90:
+ 111:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 24
+
+
+ 825              		.loc 1 111 9 view .LVU228
+ 111:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 826              		.loc 1 111 16 is_stmt 0 view .LVU229
+ 827 003e 0120     		movs	r0, #1
+ 828 0040 F6E7     		b	.L55
+ 829              	.L61:
+ 830 0042 00BF     		.align	2
+ 831              	.L60:
+ 832 0044 4C000000 		.word	.LC18
+ 833 0048 00000000 		.word	.LC16
+ 834 004c 28000000 		.word	.LC17
+ 835              		.cfi_endproc
+ 836              	.LFE2:
+ 838              		.section	.rodata.USH_CMD_AutoCompleteHandler.str1.4,"aMS",%progbits,1
+ 839              		.align	2
+ 840              	.LC19:
+ 841 0000 25730D0A 		.ascii	"%s\015\012\000"
+ 841      00
+ 842              		.section	.text.USH_CMD_AutoCompleteHandler,"ax",%progbits
+ 843              		.align	1
+ 844              		.syntax unified
+ 845              		.thumb
+ 846              		.thumb_func
+ 848              	USH_CMD_AutoCompleteHandler:
+ 849              	.LVL91:
+ 850              	.LFB7:
+ 268:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 269:./UserSrc/Libs/uShell/ush_cmd.c **** static int USH_CMD_Exec_Cmd(uint8_t *cmd, uint32_t length, int *retp)
+ 270:./UserSrc/Libs/uShell/ush_cmd.c **** {
+ 271:./UserSrc/Libs/uShell/ush_cmd.c ****     int argc;
+ 272:./UserSrc/Libs/uShell/ush_cmd.c ****     uint32_t cmd0_size = 0;
+ 273:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_Syscall_t* cmd_func;
+ 274:./UserSrc/Libs/uShell/ush_cmd.c ****     uint8_t *argv[USH_CFG_ARG_MAX];
+ 275:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 276:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_ASSERT(cmd, "cmd not NULL");
+ 277:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_ASSERT(retp, "retp not NULL");
+ 278:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 279:./UserSrc/Libs/uShell/ush_cmd.c ****     /* find the size of first command */
+ 280:./UserSrc/Libs/uShell/ush_cmd.c ****     while ((cmd[cmd0_size] != ' ' && cmd[cmd0_size] != '\t') && cmd0_size < length)
+ 281:./UserSrc/Libs/uShell/ush_cmd.c ****         cmd0_size ++;
+ 282:./UserSrc/Libs/uShell/ush_cmd.c ****     if (cmd0_size == 0)
+ 283:./UserSrc/Libs/uShell/ush_cmd.c ****         return USH_ERROR_FAILED;
+ 284:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 285:./UserSrc/Libs/uShell/ush_cmd.c ****     cmd_func = USH_CMD_FindCommand(cmd, cmd0_size);
+ 286:./UserSrc/Libs/uShell/ush_cmd.c ****     if (cmd_func == NULL)
+ 287:./UserSrc/Libs/uShell/ush_cmd.c ****         return USH_ERROR_FAILED;
+ 288:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 289:./UserSrc/Libs/uShell/ush_cmd.c ****     /* split arguments */
+ 290:./UserSrc/Libs/uShell/ush_cmd.c ****     ush_memset(argv, 0, sizeof(argv));
+ 291:./UserSrc/Libs/uShell/ush_cmd.c ****     argc = USH_CMD_SplitArgs(cmd, length, argv);
+ 292:./UserSrc/Libs/uShell/ush_cmd.c ****     if (argc == 0)
+ 293:./UserSrc/Libs/uShell/ush_cmd.c ****         return USH_ERROR_FAILED;
+ 294:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 295:./UserSrc/Libs/uShell/ush_cmd.c ****     /* exec this command */
+ 296:./UserSrc/Libs/uShell/ush_cmd.c ****     *retp = cmd_func->func(argc, (char**)argv);
+ 297:./UserSrc/Libs/uShell/ush_cmd.c ****     return USH_ERROR_OK;
+ 298:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 25
+
+
+ 299:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 300:./UserSrc/Libs/uShell/ush_cmd.c **** static void USH_CMD_AutoCompleteHandler(uint8_t *prefix)
+ 301:./UserSrc/Libs/uShell/ush_cmd.c **** {
+ 851              		.loc 1 301 1 is_stmt 1 view -0
+ 852              		.cfi_startproc
+ 853              		@ args = 0, pretend = 0, frame = 0
+ 854              		@ frame_needed = 0, uses_anonymous_args = 0
+ 855              		.loc 1 301 1 is_stmt 0 view .LVU231
+ 856 0000 2DE9F843 		push	{r3, r4, r5, r6, r7, r8, r9, lr}
+ 857              	.LCFI11:
+ 858              		.cfi_def_cfa_offset 32
+ 859              		.cfi_offset 3, -32
+ 860              		.cfi_offset 4, -28
+ 861              		.cfi_offset 5, -24
+ 862              		.cfi_offset 6, -20
+ 863              		.cfi_offset 7, -16
+ 864              		.cfi_offset 8, -12
+ 865              		.cfi_offset 9, -8
+ 866              		.cfi_offset 14, -4
+ 302:./UserSrc/Libs/uShell/ush_cmd.c ****     SList_t *curNode;
+ 867              		.loc 1 302 5 is_stmt 1 view .LVU232
+ 303:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_Syscall_t *cmd;
+ 868              		.loc 1 303 5 view .LVU233
+ 304:./UserSrc/Libs/uShell/ush_cmd.c ****     int length, min_length;
+ 869              		.loc 1 304 5 view .LVU234
+ 305:./UserSrc/Libs/uShell/ush_cmd.c ****     const uint8_t *name_ptr;
+ 870              		.loc 1 305 5 view .LVU235
+ 306:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 307:./UserSrc/Libs/uShell/ush_cmd.c ****     min_length = 0;
+ 871              		.loc 1 307 5 view .LVU236
+ 872              	.LVL92:
+ 308:./UserSrc/Libs/uShell/ush_cmd.c ****     name_ptr = NULL;
+ 873              		.loc 1 308 5 view .LVU237
+ 309:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 310:./UserSrc/Libs/uShell/ush_cmd.c ****     /* Empty tab, list all commands */
+ 311:./UserSrc/Libs/uShell/ush_cmd.c ****     if (*prefix == '\0')
+ 874              		.loc 1 311 5 view .LVU238
+ 875              		.loc 1 311 9 is_stmt 0 view .LVU239
+ 876 0004 0378     		ldrb	r3, [r0]	@ zero_extendqisi2
+ 877              		.loc 1 311 8 view .LVU240
+ 878 0006 33B1     		cbz	r3, .L71
+ 879 0008 0646     		mov	r6, r0
+ 312:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 313:./UserSrc/Libs/uShell/ush_cmd.c ****         USH_CMD_Buildin_help(0, NULL);
+ 314:./UserSrc/Libs/uShell/ush_cmd.c ****         return;
+ 315:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 316:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 317:./UserSrc/Libs/uShell/ush_cmd.c ****     /* Checks in internal command */
+ 318:./UserSrc/Libs/uShell/ush_cmd.c ****     slist_for_each(curNode, &gCmdList)
+ 880              		.loc 1 318 5 is_stmt 1 view .LVU241
+ 881 000a 1D4B     		ldr	r3, .L74
+ 882 000c 1C68     		ldr	r4, [r3]
+ 883              	.LVL93:
+ 308:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 884              		.loc 1 308 14 is_stmt 0 view .LVU242
+ 885 000e 4FF00008 		mov	r8, #0
+ 307:./UserSrc/Libs/uShell/ush_cmd.c ****     name_ptr = NULL;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 26
+
+
+ 886              		.loc 1 307 16 view .LVU243
+ 887 0012 4746     		mov	r7, r8
+ 888              		.loc 1 318 5 view .LVU244
+ 889 0014 11E0     		b	.L65
+ 890              	.LVL94:
+ 891              	.L71:
+ 313:./UserSrc/Libs/uShell/ush_cmd.c ****         return;
+ 892              		.loc 1 313 9 is_stmt 1 view .LVU245
+ 893 0016 0021     		movs	r1, #0
+ 894 0018 0846     		mov	r0, r1
+ 895              	.LVL95:
+ 313:./UserSrc/Libs/uShell/ush_cmd.c ****         return;
+ 896              		.loc 1 313 9 is_stmt 0 view .LVU246
+ 897 001a FFF7FEFF 		bl	USH_CMD_Buildin_help
+ 898              	.LVL96:
+ 314:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 899              		.loc 1 314 9 is_stmt 1 view .LVU247
+ 900 001e 2DE0     		b	.L62
+ 901              	.LVL97:
+ 902              	.L73:
+ 319:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 320:./UserSrc/Libs/uShell/ush_cmd.c ****         cmd = (USH_Syscall_t*) curNode;
+ 321:./UserSrc/Libs/uShell/ush_cmd.c ****         if(ush_strncmp(prefix, (const uint8_t*)cmd->name, ush_strlen(prefix)) == 0)
+ 322:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 323:./UserSrc/Libs/uShell/ush_cmd.c ****             if (min_length == 0)
+ 324:./UserSrc/Libs/uShell/ush_cmd.c ****             {
+ 325:./UserSrc/Libs/uShell/ush_cmd.c ****                 /* set name_ptr */
+ 326:./UserSrc/Libs/uShell/ush_cmd.c ****                 name_ptr = (uint8_t*)cmd->name;
+ 903              		.loc 1 326 17 view .LVU248
+ 904              		.loc 1 326 26 is_stmt 0 view .LVU249
+ 905 0020 D4F80480 		ldr	r8, [r4, #4]
+ 906              	.LVL98:
+ 327:./UserSrc/Libs/uShell/ush_cmd.c ****                 /* set initial length */
+ 328:./UserSrc/Libs/uShell/ush_cmd.c ****                 min_length = ush_strlen(name_ptr);
+ 907              		.loc 1 328 17 is_stmt 1 view .LVU250
+ 908              		.loc 1 328 30 is_stmt 0 view .LVU251
+ 909 0024 4046     		mov	r0, r8
+ 910 0026 FFF7FEFF 		bl	ush_strlen
+ 911              	.LVL99:
+ 912 002a 0746     		mov	r7, r0
+ 913              	.LVL100:
+ 914              		.loc 1 328 30 view .LVU252
+ 915 002c 13E0     		b	.L67
+ 916              	.LVL101:
+ 917              	.L68:
+ 329:./UserSrc/Libs/uShell/ush_cmd.c ****             }
+ 330:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 331:./UserSrc/Libs/uShell/ush_cmd.c ****             length = ush_str_common(name_ptr, (uint8_t*)cmd->name);
+ 332:./UserSrc/Libs/uShell/ush_cmd.c ****             if (length < min_length)
+ 333:./UserSrc/Libs/uShell/ush_cmd.c ****                 min_length = length;
+ 334:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 335:./UserSrc/Libs/uShell/ush_cmd.c ****             /* Show possible matches */
+ 336:./UserSrc/Libs/uShell/ush_cmd.c ****             USH_Printf("%s\r\n", cmd->name);
+ 918              		.loc 1 336 13 is_stmt 1 view .LVU253
+ 919 002e 4946     		mov	r1, r9
+ 920 0030 1448     		ldr	r0, .L74+4
+ 921              	.LVL102:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 27
+
+
+ 922              		.loc 1 336 13 is_stmt 0 view .LVU254
+ 923 0032 FFF7FEFF 		bl	USH_Printf
+ 924              	.LVL103:
+ 925 0036 2F46     		mov	r7, r5
+ 926              	.LVL104:
+ 927              	.L66:
+ 318:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 928              		.loc 1 318 5 is_stmt 1 discriminator 2 view .LVU255
+ 929 0038 2468     		ldr	r4, [r4]
+ 930              	.LVL105:
+ 931              	.L65:
+ 318:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 932              		.loc 1 318 5 discriminator 1 view .LVU256
+ 933 003a BCB1     		cbz	r4, .L72
+ 320:./UserSrc/Libs/uShell/ush_cmd.c ****         if(ush_strncmp(prefix, (const uint8_t*)cmd->name, ush_strlen(prefix)) == 0)
+ 934              		.loc 1 320 9 view .LVU257
+ 935              	.LVL106:
+ 321:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 936              		.loc 1 321 9 view .LVU258
+ 321:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 937              		.loc 1 321 51 is_stmt 0 view .LVU259
+ 938 003c 6568     		ldr	r5, [r4, #4]
+ 321:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 939              		.loc 1 321 59 view .LVU260
+ 940 003e 3046     		mov	r0, r6
+ 941 0040 FFF7FEFF 		bl	ush_strlen
+ 942              	.LVL107:
+ 943 0044 0246     		mov	r2, r0
+ 321:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 944              		.loc 1 321 12 discriminator 1 view .LVU261
+ 945 0046 2946     		mov	r1, r5
+ 946 0048 3046     		mov	r0, r6
+ 947 004a FFF7FEFF 		bl	ush_strncmp
+ 948              	.LVL108:
+ 321:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 949              		.loc 1 321 11 discriminator 2 view .LVU262
+ 950 004e 0028     		cmp	r0, #0
+ 951 0050 F2D1     		bne	.L66
+ 323:./UserSrc/Libs/uShell/ush_cmd.c ****             {
+ 952              		.loc 1 323 13 is_stmt 1 view .LVU263
+ 323:./UserSrc/Libs/uShell/ush_cmd.c ****             {
+ 953              		.loc 1 323 16 is_stmt 0 view .LVU264
+ 954 0052 002F     		cmp	r7, #0
+ 955 0054 E4D0     		beq	.L73
+ 956              	.LVL109:
+ 957              	.L67:
+ 331:./UserSrc/Libs/uShell/ush_cmd.c ****             if (length < min_length)
+ 958              		.loc 1 331 13 is_stmt 1 view .LVU265
+ 331:./UserSrc/Libs/uShell/ush_cmd.c ****             if (length < min_length)
+ 959              		.loc 1 331 60 is_stmt 0 view .LVU266
+ 960 0056 D4F80490 		ldr	r9, [r4, #4]
+ 331:./UserSrc/Libs/uShell/ush_cmd.c ****             if (length < min_length)
+ 961              		.loc 1 331 22 view .LVU267
+ 962 005a 4946     		mov	r1, r9
+ 963 005c 4046     		mov	r0, r8
+ 964 005e FFF7FEFF 		bl	ush_str_common
+ 965              	.LVL110:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 28
+
+
+ 966 0062 0546     		mov	r5, r0
+ 967              	.LVL111:
+ 332:./UserSrc/Libs/uShell/ush_cmd.c ****                 min_length = length;
+ 968              		.loc 1 332 13 is_stmt 1 view .LVU268
+ 332:./UserSrc/Libs/uShell/ush_cmd.c ****                 min_length = length;
+ 969              		.loc 1 332 16 is_stmt 0 view .LVU269
+ 970 0064 8742     		cmp	r7, r0
+ 971 0066 E2DC     		bgt	.L68
+ 332:./UserSrc/Libs/uShell/ush_cmd.c ****                 min_length = length;
+ 972              		.loc 1 332 16 view .LVU270
+ 973 0068 3D46     		mov	r5, r7
+ 974 006a E0E7     		b	.L68
+ 975              	.LVL112:
+ 976              	.L72:
+ 337:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 338:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 339:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 340:./UserSrc/Libs/uShell/ush_cmd.c ****     /* Auto complete string */
+ 341:./UserSrc/Libs/uShell/ush_cmd.c ****     if (name_ptr != NULL)
+ 977              		.loc 1 341 5 is_stmt 1 view .LVU271
+ 978              		.loc 1 341 8 is_stmt 0 view .LVU272
+ 979 006c B8F1000F 		cmp	r8, #0
+ 980 0070 04D0     		beq	.L62
+ 342:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 343:./UserSrc/Libs/uShell/ush_cmd.c ****         ush_strncpy(prefix, name_ptr, min_length);
+ 981              		.loc 1 343 9 is_stmt 1 view .LVU273
+ 982 0072 3A46     		mov	r2, r7
+ 983 0074 4146     		mov	r1, r8
+ 984 0076 3046     		mov	r0, r6
+ 985 0078 FFF7FEFF 		bl	ush_strncpy
+ 986              	.LVL113:
+ 987              	.L62:
+ 344:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 345:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 346:./UserSrc/Libs/uShell/ush_cmd.c ****     return ;
+ 347:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 988              		.loc 1 347 1 is_stmt 0 view .LVU274
+ 989 007c BDE8F883 		pop	{r3, r4, r5, r6, r7, r8, r9, pc}
+ 990              	.L75:
+ 991              		.align	2
+ 992              	.L74:
+ 993 0080 00000000 		.word	gCmdList
+ 994 0084 00000000 		.word	.LC19
+ 995              		.cfi_endproc
+ 996              	.LFE7:
+ 998              		.section	.rodata.USH_UnRegisterCommand.str1.4,"aMS",%progbits,1
+ 999              		.align	2
+ 1000              	.LC20:
+ 1001 0000 0D0A4552 		.ascii	"\015\012ERROR: CMD to remove is NULL\000"
+ 1001      524F523A 
+ 1001      20434D44 
+ 1001      20746F20 
+ 1001      72656D6F 
+ 1002              		.section	.text.USH_UnRegisterCommand,"ax",%progbits
+ 1003              		.align	1
+ 1004              		.global	USH_UnRegisterCommand
+ 1005              		.syntax unified
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 29
+
+
+ 1006              		.thumb
+ 1007              		.thumb_func
+ 1009              	USH_UnRegisterCommand:
+ 1010              	.LVL114:
+ 1011              	.LFB10:
+ 348:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 349:./UserSrc/Libs/uShell/ush_cmd.c **** /*****************************************************************************
+ 350:./UserSrc/Libs/uShell/ush_cmd.c ****  * PUBLIC FUNCTIONS
+ 351:./UserSrc/Libs/uShell/ush_cmd.c ****  * ***************************************************************************/
+ 352:./UserSrc/Libs/uShell/ush_cmd.c **** int USH_CMD_RegisterBuildinCommands()
+ 353:./UserSrc/Libs/uShell/ush_cmd.c **** {
+ 354:./UserSrc/Libs/uShell/ush_cmd.c ****     int i;
+ 355:./UserSrc/Libs/uShell/ush_cmd.c ****     for(i = 0; i < sizeof(gSystemBuildinCmds) / sizeof(gSystemBuildinCmds[0]); i++)
+ 356:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 357:./UserSrc/Libs/uShell/ush_cmd.c ****         USH_RegisterCommand(&gSystemBuildinCmds[i]);
+ 358:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 359:./UserSrc/Libs/uShell/ush_cmd.c ****     return USH_ERROR_OK;
+ 360:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 361:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 362:./UserSrc/Libs/uShell/ush_cmd.c **** int USH_RegisterCommand(USH_Syscall_t* cmd)
+ 363:./UserSrc/Libs/uShell/ush_cmd.c **** {
+ 364:./UserSrc/Libs/uShell/ush_cmd.c ****     if(cmd == NULL)
+ 365:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 366:./UserSrc/Libs/uShell/ush_cmd.c ****         USH_Printf("\r\n[USH] ERROR: New CMD is NULL.");
+ 367:./UserSrc/Libs/uShell/ush_cmd.c ****         return USH_ERROR_FAILED;
+ 368:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 369:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 370:./UserSrc/Libs/uShell/ush_cmd.c ****     if(USH_CMD_FindCommand((uint8_t*)cmd->name, ush_strlen((uint8_t*)cmd->name)) != NULL)
+ 371:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 372:./UserSrc/Libs/uShell/ush_cmd.c ****         USH_Printf("\r\n[USH] ERROR: New CMD \'%s\' existed.", cmd->name);
+ 373:./UserSrc/Libs/uShell/ush_cmd.c ****         return USH_ERROR_FAILED;
+ 374:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 375:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 376:./UserSrc/Libs/uShell/ush_cmd.c ****     SList_insert(&gCmdList, (SList_t*)cmd);
+ 377:./UserSrc/Libs/uShell/ush_cmd.c ****     return USH_ERROR_OK;
+ 378:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 379:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 380:./UserSrc/Libs/uShell/ush_cmd.c **** int USH_UnRegisterCommand(USH_Syscall_t* cmd)
+ 381:./UserSrc/Libs/uShell/ush_cmd.c **** {
+ 1012              		.loc 1 381 1 is_stmt 1 view -0
+ 1013              		.cfi_startproc
+ 1014              		@ args = 0, pretend = 0, frame = 0
+ 1015              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1016              		.loc 1 381 1 is_stmt 0 view .LVU276
+ 1017 0000 08B5     		push	{r3, lr}
+ 1018              	.LCFI12:
+ 1019              		.cfi_def_cfa_offset 8
+ 1020              		.cfi_offset 3, -8
+ 1021              		.cfi_offset 14, -4
+ 382:./UserSrc/Libs/uShell/ush_cmd.c ****     if(cmd == NULL)
+ 1022              		.loc 1 382 5 is_stmt 1 view .LVU277
+ 1023              		.loc 1 382 7 is_stmt 0 view .LVU278
+ 1024 0002 28B1     		cbz	r0, .L80
+ 1025 0004 0146     		mov	r1, r0
+ 383:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 384:./UserSrc/Libs/uShell/ush_cmd.c ****         USH_Printf("\r\nERROR: CMD to remove is NULL");
+ 385:./UserSrc/Libs/uShell/ush_cmd.c ****         return USH_ERROR_FAILED;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 30
+
+
+ 386:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 387:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 388:./UserSrc/Libs/uShell/ush_cmd.c ****     SList_remove(&gCmdList, &cmd->cmdNode);
+ 1026              		.loc 1 388 5 is_stmt 1 view .LVU279
+ 1027 0006 0548     		ldr	r0, .L81
+ 1028              	.LVL115:
+ 1029              		.loc 1 388 5 is_stmt 0 view .LVU280
+ 1030 0008 FFF7FEFF 		bl	SList_remove
+ 1031              	.LVL116:
+ 389:./UserSrc/Libs/uShell/ush_cmd.c ****     return USH_ERROR_OK;
+ 1032              		.loc 1 389 5 is_stmt 1 view .LVU281
+ 1033              		.loc 1 389 12 is_stmt 0 view .LVU282
+ 1034 000c 0020     		movs	r0, #0
+ 1035              	.L76:
+ 390:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 1036              		.loc 1 390 1 view .LVU283
+ 1037 000e 08BD     		pop	{r3, pc}
+ 1038              	.LVL117:
+ 1039              	.L80:
+ 384:./UserSrc/Libs/uShell/ush_cmd.c ****         return USH_ERROR_FAILED;
+ 1040              		.loc 1 384 9 is_stmt 1 view .LVU284
+ 1041 0010 0348     		ldr	r0, .L81+4
+ 1042              	.LVL118:
+ 384:./UserSrc/Libs/uShell/ush_cmd.c ****         return USH_ERROR_FAILED;
+ 1043              		.loc 1 384 9 is_stmt 0 view .LVU285
+ 1044 0012 FFF7FEFF 		bl	USH_Printf
+ 1045              	.LVL119:
+ 385:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 1046              		.loc 1 385 9 is_stmt 1 view .LVU286
+ 385:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 1047              		.loc 1 385 16 is_stmt 0 view .LVU287
+ 1048 0016 0120     		movs	r0, #1
+ 1049 0018 F9E7     		b	.L76
+ 1050              	.L82:
+ 1051 001a 00BF     		.align	2
+ 1052              	.L81:
+ 1053 001c 00000000 		.word	gCmdList
+ 1054 0020 00000000 		.word	.LC20
+ 1055              		.cfi_endproc
+ 1056              	.LFE10:
+ 1058              		.section	.text.USH_CMD_FindCommand,"ax",%progbits
+ 1059              		.align	1
+ 1060              		.global	USH_CMD_FindCommand
+ 1061              		.syntax unified
+ 1062              		.thumb
+ 1063              		.thumb_func
+ 1065              	USH_CMD_FindCommand:
+ 1066              	.LVL120:
+ 1067              	.LFB12:
+ 391:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 392:./UserSrc/Libs/uShell/ush_cmd.c **** int USH_UnRegisterAllCommand(void)
+ 393:./UserSrc/Libs/uShell/ush_cmd.c **** {
+ 394:./UserSrc/Libs/uShell/ush_cmd.c ****     // Empty all cmd in the list
+ 395:./UserSrc/Libs/uShell/ush_cmd.c ****     SList_empty(&gCmdList);
+ 396:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 397:./UserSrc/Libs/uShell/ush_cmd.c ****     // Add system cmd to list again
+ 398:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_CMD_RegisterBuildinCommands();
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 31
+
+
+ 399:./UserSrc/Libs/uShell/ush_cmd.c ****     return USH_ERROR_OK;
+ 400:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 401:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 402:./UserSrc/Libs/uShell/ush_cmd.c **** USH_Syscall_t* USH_CMD_FindCommand(const uint8_t* strCmd, uint32_t size)
+ 403:./UserSrc/Libs/uShell/ush_cmd.c **** {
+ 1068              		.loc 1 403 1 is_stmt 1 view -0
+ 1069              		.cfi_startproc
+ 1070              		@ args = 0, pretend = 0, frame = 0
+ 1071              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1072              		.loc 1 403 1 is_stmt 0 view .LVU289
+ 1073 0000 70B5     		push	{r4, r5, r6, lr}
+ 1074              	.LCFI13:
+ 1075              		.cfi_def_cfa_offset 16
+ 1076              		.cfi_offset 4, -16
+ 1077              		.cfi_offset 5, -12
+ 1078              		.cfi_offset 6, -8
+ 1079              		.cfi_offset 14, -4
+ 404:./UserSrc/Libs/uShell/ush_cmd.c ****     SList_t *curNode;
+ 1080              		.loc 1 404 5 is_stmt 1 view .LVU290
+ 405:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_Syscall_t *cmd;
+ 1081              		.loc 1 405 5 view .LVU291
+ 406:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 407:./UserSrc/Libs/uShell/ush_cmd.c ****     if(strCmd == NULL || ush_strnlen(strCmd, USH_CFG_CMD_SIZE) == 0)
+ 1082              		.loc 1 407 5 view .LVU292
+ 1083              		.loc 1 407 7 is_stmt 0 view .LVU293
+ 1084 0002 40B1     		cbz	r0, .L84
+ 1085 0004 0D46     		mov	r5, r1
+ 1086 0006 0646     		mov	r6, r0
+ 1087              		.loc 1 407 26 discriminator 1 view .LVU294
+ 1088 0008 7821     		movs	r1, #120
+ 1089              	.LVL121:
+ 1090              		.loc 1 407 26 discriminator 1 view .LVU295
+ 1091 000a FFF7FEFF 		bl	ush_strnlen
+ 1092              	.LVL122:
+ 1093              		.loc 1 407 23 discriminator 1 view .LVU296
+ 1094 000e 10B1     		cbz	r0, .L84
+ 408:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 409:./UserSrc/Libs/uShell/ush_cmd.c ****         return NULL;
+ 410:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 411:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 412:./UserSrc/Libs/uShell/ush_cmd.c ****     slist_for_each(curNode, &gCmdList)
+ 1095              		.loc 1 412 5 is_stmt 1 view .LVU297
+ 1096 0010 0A4B     		ldr	r3, .L91
+ 1097 0012 1C68     		ldr	r4, [r3]
+ 1098              	.LVL123:
+ 1099              		.loc 1 412 5 is_stmt 0 view .LVU298
+ 1100 0014 03E0     		b	.L87
+ 1101              	.LVL124:
+ 1102              	.L84:
+ 409:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 1103              		.loc 1 409 9 is_stmt 1 view .LVU299
+ 409:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 1104              		.loc 1 409 16 is_stmt 0 view .LVU300
+ 1105 0016 0024     		movs	r4, #0
+ 1106              	.L83:
+ 413:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 414:./UserSrc/Libs/uShell/ush_cmd.c ****         cmd = (USH_Syscall_t*) curNode;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 32
+
+
+ 415:./UserSrc/Libs/uShell/ush_cmd.c ****         if(ush_strncmp(strCmd, (const uint8_t*)cmd->name, size) == 0 && cmd->name[size] == '\0')
+ 416:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 417:./UserSrc/Libs/uShell/ush_cmd.c ****             return cmd;
+ 418:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 419:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 420:./UserSrc/Libs/uShell/ush_cmd.c ****     return NULL;
+ 421:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 1107              		.loc 1 421 1 view .LVU301
+ 1108 0018 2046     		mov	r0, r4
+ 1109 001a 70BD     		pop	{r4, r5, r6, pc}
+ 1110              	.LVL125:
+ 1111              	.L88:
+ 412:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 1112              		.loc 1 412 5 is_stmt 1 discriminator 2 view .LVU302
+ 1113 001c 2468     		ldr	r4, [r4]
+ 1114              	.LVL126:
+ 1115              	.L87:
+ 412:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 1116              		.loc 1 412 5 discriminator 1 view .LVU303
+ 1117 001e 002C     		cmp	r4, #0
+ 1118 0020 FAD0     		beq	.L83
+ 414:./UserSrc/Libs/uShell/ush_cmd.c ****         if(ush_strncmp(strCmd, (const uint8_t*)cmd->name, size) == 0 && cmd->name[size] == '\0')
+ 1119              		.loc 1 414 9 view .LVU304
+ 1120              	.LVL127:
+ 415:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 1121              		.loc 1 415 9 view .LVU305
+ 415:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 1122              		.loc 1 415 12 is_stmt 0 view .LVU306
+ 1123 0022 2A46     		mov	r2, r5
+ 1124 0024 6168     		ldr	r1, [r4, #4]
+ 1125 0026 3046     		mov	r0, r6
+ 1126 0028 FFF7FEFF 		bl	ush_strncmp
+ 1127              	.LVL128:
+ 415:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 1128              		.loc 1 415 11 discriminator 1 view .LVU307
+ 1129 002c 0028     		cmp	r0, #0
+ 1130 002e F5D1     		bne	.L88
+ 415:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 1131              		.loc 1 415 76 discriminator 1 view .LVU308
+ 1132 0030 6368     		ldr	r3, [r4, #4]
+ 415:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 1133              		.loc 1 415 82 discriminator 1 view .LVU309
+ 1134 0032 5B5D     		ldrb	r3, [r3, r5]	@ zero_extendqisi2
+ 415:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 1135              		.loc 1 415 70 discriminator 1 view .LVU310
+ 1136 0034 002B     		cmp	r3, #0
+ 1137 0036 F1D1     		bne	.L88
+ 1138 0038 EEE7     		b	.L83
+ 1139              	.L92:
+ 1140 003a 00BF     		.align	2
+ 1141              	.L91:
+ 1142 003c 00000000 		.word	gCmdList
+ 1143              		.cfi_endproc
+ 1144              	.LFE12:
+ 1146              		.section	.rodata.USH_RegisterCommand.str1.4,"aMS",%progbits,1
+ 1147              		.align	2
+ 1148              	.LC21:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 33
+
+
+ 1149 0000 0D0A5B55 		.ascii	"\015\012[USH] ERROR: New CMD is NULL.\000"
+ 1149      53485D20 
+ 1149      4552524F 
+ 1149      523A204E 
+ 1149      65772043 
+ 1150              		.align	2
+ 1151              	.LC22:
+ 1152 0020 0D0A5B55 		.ascii	"\015\012[USH] ERROR: New CMD '%s' existed.\000"
+ 1152      53485D20 
+ 1152      4552524F 
+ 1152      523A204E 
+ 1152      65772043 
+ 1153              		.section	.text.USH_RegisterCommand,"ax",%progbits
+ 1154              		.align	1
+ 1155              		.global	USH_RegisterCommand
+ 1156              		.syntax unified
+ 1157              		.thumb
+ 1158              		.thumb_func
+ 1160              	USH_RegisterCommand:
+ 1161              	.LVL129:
+ 1162              	.LFB9:
+ 363:./UserSrc/Libs/uShell/ush_cmd.c ****     if(cmd == NULL)
+ 1163              		.loc 1 363 1 is_stmt 1 view -0
+ 1164              		.cfi_startproc
+ 1165              		@ args = 0, pretend = 0, frame = 0
+ 1166              		@ frame_needed = 0, uses_anonymous_args = 0
+ 363:./UserSrc/Libs/uShell/ush_cmd.c ****     if(cmd == NULL)
+ 1167              		.loc 1 363 1 is_stmt 0 view .LVU312
+ 1168 0000 38B5     		push	{r3, r4, r5, lr}
+ 1169              	.LCFI14:
+ 1170              		.cfi_def_cfa_offset 16
+ 1171              		.cfi_offset 3, -16
+ 1172              		.cfi_offset 4, -12
+ 1173              		.cfi_offset 5, -8
+ 1174              		.cfi_offset 14, -4
+ 364:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 1175              		.loc 1 364 5 is_stmt 1 view .LVU313
+ 364:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 1176              		.loc 1 364 7 is_stmt 0 view .LVU314
+ 1177 0002 78B1     		cbz	r0, .L98
+ 1178 0004 0446     		mov	r4, r0
+ 370:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 1179              		.loc 1 370 5 is_stmt 1 view .LVU315
+ 370:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 1180              		.loc 1 370 41 is_stmt 0 view .LVU316
+ 1181 0006 4568     		ldr	r5, [r0, #4]
+ 370:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 1182              		.loc 1 370 49 view .LVU317
+ 1183 0008 2846     		mov	r0, r5
+ 1184              	.LVL130:
+ 370:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 1185              		.loc 1 370 49 view .LVU318
+ 1186 000a FFF7FEFF 		bl	ush_strlen
+ 1187              	.LVL131:
+ 1188 000e 0146     		mov	r1, r0
+ 370:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 1189              		.loc 1 370 8 discriminator 1 view .LVU319
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 34
+
+
+ 1190 0010 2846     		mov	r0, r5
+ 1191 0012 FFF7FEFF 		bl	USH_CMD_FindCommand
+ 1192              	.LVL132:
+ 370:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 1193              		.loc 1 370 7 discriminator 2 view .LVU320
+ 1194 0016 50B1     		cbz	r0, .L96
+ 372:./UserSrc/Libs/uShell/ush_cmd.c ****         return USH_ERROR_FAILED;
+ 1195              		.loc 1 372 9 is_stmt 1 view .LVU321
+ 1196 0018 6168     		ldr	r1, [r4, #4]
+ 1197 001a 0848     		ldr	r0, .L99
+ 1198 001c FFF7FEFF 		bl	USH_Printf
+ 1199              	.LVL133:
+ 373:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 1200              		.loc 1 373 9 view .LVU322
+ 373:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 1201              		.loc 1 373 16 is_stmt 0 view .LVU323
+ 1202 0020 0120     		movs	r0, #1
+ 1203              	.LVL134:
+ 1204              	.L93:
+ 378:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 1205              		.loc 1 378 1 view .LVU324
+ 1206 0022 38BD     		pop	{r3, r4, r5, pc}
+ 1207              	.LVL135:
+ 1208              	.L98:
+ 366:./UserSrc/Libs/uShell/ush_cmd.c ****         return USH_ERROR_FAILED;
+ 1209              		.loc 1 366 9 is_stmt 1 view .LVU325
+ 1210 0024 0648     		ldr	r0, .L99+4
+ 1211              	.LVL136:
+ 366:./UserSrc/Libs/uShell/ush_cmd.c ****         return USH_ERROR_FAILED;
+ 1212              		.loc 1 366 9 is_stmt 0 view .LVU326
+ 1213 0026 FFF7FEFF 		bl	USH_Printf
+ 1214              	.LVL137:
+ 367:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 1215              		.loc 1 367 9 is_stmt 1 view .LVU327
+ 367:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 1216              		.loc 1 367 16 is_stmt 0 view .LVU328
+ 1217 002a 0120     		movs	r0, #1
+ 1218 002c F9E7     		b	.L93
+ 1219              	.LVL138:
+ 1220              	.L96:
+ 376:./UserSrc/Libs/uShell/ush_cmd.c ****     return USH_ERROR_OK;
+ 1221              		.loc 1 376 5 is_stmt 1 view .LVU329
+ 1222 002e 2146     		mov	r1, r4
+ 1223 0030 0448     		ldr	r0, .L99+8
+ 1224 0032 FFF7FEFF 		bl	SList_insert
+ 1225              	.LVL139:
+ 377:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 1226              		.loc 1 377 5 view .LVU330
+ 377:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 1227              		.loc 1 377 12 is_stmt 0 view .LVU331
+ 1228 0036 0020     		movs	r0, #0
+ 1229 0038 F3E7     		b	.L93
+ 1230              	.L100:
+ 1231 003a 00BF     		.align	2
+ 1232              	.L99:
+ 1233 003c 20000000 		.word	.LC22
+ 1234 0040 00000000 		.word	.LC21
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 35
+
+
+ 1235 0044 00000000 		.word	gCmdList
+ 1236              		.cfi_endproc
+ 1237              	.LFE9:
+ 1239              		.section	.text.USH_CMD_RegisterBuildinCommands,"ax",%progbits
+ 1240              		.align	1
+ 1241              		.global	USH_CMD_RegisterBuildinCommands
+ 1242              		.syntax unified
+ 1243              		.thumb
+ 1244              		.thumb_func
+ 1246              	USH_CMD_RegisterBuildinCommands:
+ 1247              	.LFB8:
+ 353:./UserSrc/Libs/uShell/ush_cmd.c ****     int i;
+ 1248              		.loc 1 353 1 is_stmt 1 view -0
+ 1249              		.cfi_startproc
+ 1250              		@ args = 0, pretend = 0, frame = 0
+ 1251              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1252 0000 10B5     		push	{r4, lr}
+ 1253              	.LCFI15:
+ 1254              		.cfi_def_cfa_offset 8
+ 1255              		.cfi_offset 4, -8
+ 1256              		.cfi_offset 14, -4
+ 354:./UserSrc/Libs/uShell/ush_cmd.c ****     for(i = 0; i < sizeof(gSystemBuildinCmds) / sizeof(gSystemBuildinCmds[0]); i++)
+ 1257              		.loc 1 354 5 view .LVU333
+ 355:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 1258              		.loc 1 355 5 view .LVU334
+ 1259              	.LVL140:
+ 355:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 1260              		.loc 1 355 11 is_stmt 0 view .LVU335
+ 1261 0002 0024     		movs	r4, #0
+ 355:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 1262              		.loc 1 355 5 view .LVU336
+ 1263 0004 05E0     		b	.L102
+ 1264              	.LVL141:
+ 1265              	.L103:
+ 357:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 1266              		.loc 1 357 9 is_stmt 1 view .LVU337
+ 1267 0006 0548     		ldr	r0, .L105
+ 1268 0008 00EB0410 		add	r0, r0, r4, lsl #4
+ 1269 000c FFF7FEFF 		bl	USH_RegisterCommand
+ 1270              	.LVL142:
+ 355:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 1271              		.loc 1 355 81 discriminator 3 view .LVU338
+ 1272 0010 0134     		adds	r4, r4, #1
+ 1273              	.LVL143:
+ 1274              	.L102:
+ 355:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 1275              		.loc 1 355 18 discriminator 1 view .LVU339
+ 1276 0012 022C     		cmp	r4, #2
+ 1277 0014 F7D9     		bls	.L103
+ 359:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 1278              		.loc 1 359 5 view .LVU340
+ 360:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 1279              		.loc 1 360 1 is_stmt 0 view .LVU341
+ 1280 0016 0020     		movs	r0, #0
+ 1281 0018 10BD     		pop	{r4, pc}
+ 1282              	.LVL144:
+ 1283              	.L106:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 36
+
+
+ 360:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 1284              		.loc 1 360 1 view .LVU342
+ 1285 001a 00BF     		.align	2
+ 1286              	.L105:
+ 1287 001c 00000000 		.word	gSystemBuildinCmds
+ 1288              		.cfi_endproc
+ 1289              	.LFE8:
+ 1291              		.section	.text.USH_UnRegisterAllCommand,"ax",%progbits
+ 1292              		.align	1
+ 1293              		.global	USH_UnRegisterAllCommand
+ 1294              		.syntax unified
+ 1295              		.thumb
+ 1296              		.thumb_func
+ 1298              	USH_UnRegisterAllCommand:
+ 1299              	.LFB11:
+ 393:./UserSrc/Libs/uShell/ush_cmd.c ****     // Empty all cmd in the list
+ 1300              		.loc 1 393 1 is_stmt 1 view -0
+ 1301              		.cfi_startproc
+ 1302              		@ args = 0, pretend = 0, frame = 0
+ 1303              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1304 0000 08B5     		push	{r3, lr}
+ 1305              	.LCFI16:
+ 1306              		.cfi_def_cfa_offset 8
+ 1307              		.cfi_offset 3, -8
+ 1308              		.cfi_offset 14, -4
+ 395:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 1309              		.loc 1 395 5 view .LVU344
+ 1310 0002 0348     		ldr	r0, .L109
+ 1311 0004 FFF7FEFF 		bl	SList_empty
+ 1312              	.LVL145:
+ 398:./UserSrc/Libs/uShell/ush_cmd.c ****     return USH_ERROR_OK;
+ 1313              		.loc 1 398 5 view .LVU345
+ 1314 0008 FFF7FEFF 		bl	USH_CMD_RegisterBuildinCommands
+ 1315              	.LVL146:
+ 399:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 1316              		.loc 1 399 5 view .LVU346
+ 400:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 1317              		.loc 1 400 1 is_stmt 0 view .LVU347
+ 1318 000c 0020     		movs	r0, #0
+ 1319 000e 08BD     		pop	{r3, pc}
+ 1320              	.L110:
+ 1321              		.align	2
+ 1322              	.L109:
+ 1323 0010 00000000 		.word	gCmdList
+ 1324              		.cfi_endproc
+ 1325              	.LFE11:
+ 1327              		.section	.rodata.USH_CMD_Exec_Cmd.str1.4,"aMS",%progbits,1
+ 1328              		.align	2
+ 1329              	.LC23:
+ 1330 0000 0D0A4153 		.ascii	"\015\012ASSERT failed (./UserSrc/Libs/uShell/ush_cm"
+ 1330      53455254 
+ 1330      20666169 
+ 1330      6C656420 
+ 1330      282E2F55 
+ 1331 002d 642E633A 		.ascii	"d.c:276). Expected: \"cmd not NULL\"\000"
+ 1331      32373629 
+ 1331      2E204578 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 37
+
+
+ 1331      70656374 
+ 1331      65643A20 
+ 1332              		.align	2
+ 1333              	.LC24:
+ 1334 0050 0D0A4153 		.ascii	"\015\012ASSERT failed (./UserSrc/Libs/uShell/ush_cm"
+ 1334      53455254 
+ 1334      20666169 
+ 1334      6C656420 
+ 1334      282E2F55 
+ 1335 007d 642E633A 		.ascii	"d.c:277). Expected: \"retp not NULL\"\000"
+ 1335      32373729 
+ 1335      2E204578 
+ 1335      70656374 
+ 1335      65643A20 
+ 1336              		.section	.text.USH_CMD_Exec_Cmd,"ax",%progbits
+ 1337              		.align	1
+ 1338              		.syntax unified
+ 1339              		.thumb
+ 1340              		.thumb_func
+ 1342              	USH_CMD_Exec_Cmd:
+ 1343              	.LVL147:
+ 1344              	.LFB6:
+ 270:./UserSrc/Libs/uShell/ush_cmd.c ****     int argc;
+ 1345              		.loc 1 270 1 is_stmt 1 view -0
+ 1346              		.cfi_startproc
+ 1347              		@ args = 0, pretend = 0, frame = 40
+ 1348              		@ frame_needed = 0, uses_anonymous_args = 0
+ 270:./UserSrc/Libs/uShell/ush_cmd.c ****     int argc;
+ 1349              		.loc 1 270 1 is_stmt 0 view .LVU349
+ 1350 0000 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+ 1351              	.LCFI17:
+ 1352              		.cfi_def_cfa_offset 24
+ 1353              		.cfi_offset 4, -24
+ 1354              		.cfi_offset 5, -20
+ 1355              		.cfi_offset 6, -16
+ 1356              		.cfi_offset 7, -12
+ 1357              		.cfi_offset 8, -8
+ 1358              		.cfi_offset 14, -4
+ 1359 0004 8AB0     		sub	sp, sp, #40
+ 1360              	.LCFI18:
+ 1361              		.cfi_def_cfa_offset 64
+ 1362 0006 0C46     		mov	r4, r1
+ 1363 0008 1646     		mov	r6, r2
+ 271:./UserSrc/Libs/uShell/ush_cmd.c ****     uint32_t cmd0_size = 0;
+ 1364              		.loc 1 271 5 is_stmt 1 view .LVU350
+ 272:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_Syscall_t* cmd_func;
+ 1365              		.loc 1 272 5 view .LVU351
+ 1366              	.LVL148:
+ 273:./UserSrc/Libs/uShell/ush_cmd.c ****     uint8_t *argv[USH_CFG_ARG_MAX];
+ 1367              		.loc 1 273 5 view .LVU352
+ 274:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 1368              		.loc 1 274 5 view .LVU353
+ 276:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_ASSERT(retp, "retp not NULL");
+ 1369              		.loc 1 276 5 view .LVU354
+ 276:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_ASSERT(retp, "retp not NULL");
+ 1370              		.loc 1 276 5 view .LVU355
+ 1371 000a 0546     		mov	r5, r0
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 38
+
+
+ 1372 000c 10B1     		cbz	r0, .L122
+ 1373              	.LVL149:
+ 1374              	.L112:
+ 276:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_ASSERT(retp, "retp not NULL");
+ 1375              		.loc 1 276 5 discriminator 3 view .LVU356
+ 277:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 1376              		.loc 1 277 5 view .LVU357
+ 277:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 1377              		.loc 1 277 5 view .LVU358
+ 1378 000e 2EB1     		cbz	r6, .L123
+ 1379              	.L113:
+ 270:./UserSrc/Libs/uShell/ush_cmd.c ****     int argc;
+ 1380              		.loc 1 270 1 is_stmt 0 view .LVU359
+ 1381 0010 0021     		movs	r1, #0
+ 1382 0012 08E0     		b	.L114
+ 1383              	.LVL150:
+ 1384              	.L122:
+ 276:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_ASSERT(retp, "retp not NULL");
+ 1385              		.loc 1 276 5 is_stmt 1 discriminator 1 view .LVU360
+ 1386 0014 1748     		ldr	r0, .L125
+ 1387              	.LVL151:
+ 276:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_ASSERT(retp, "retp not NULL");
+ 1388              		.loc 1 276 5 is_stmt 0 discriminator 1 view .LVU361
+ 1389 0016 FFF7FEFF 		bl	USH_Printf
+ 1390              	.LVL152:
+ 276:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_ASSERT(retp, "retp not NULL");
+ 1391              		.loc 1 276 5 discriminator 1 view .LVU362
+ 1392 001a F8E7     		b	.L112
+ 1393              	.L123:
+ 277:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 1394              		.loc 1 277 5 is_stmt 1 discriminator 1 view .LVU363
+ 1395 001c 1648     		ldr	r0, .L125+4
+ 1396 001e FFF7FEFF 		bl	USH_Printf
+ 1397              	.LVL153:
+ 1398 0022 F5E7     		b	.L113
+ 1399              	.LVL154:
+ 1400              	.L116:
+ 281:./UserSrc/Libs/uShell/ush_cmd.c ****     if (cmd0_size == 0)
+ 1401              		.loc 1 281 9 view .LVU364
+ 281:./UserSrc/Libs/uShell/ush_cmd.c ****     if (cmd0_size == 0)
+ 1402              		.loc 1 281 19 is_stmt 0 view .LVU365
+ 1403 0024 0131     		adds	r1, r1, #1
+ 1404              	.LVL155:
+ 1405              	.L114:
+ 280:./UserSrc/Libs/uShell/ush_cmd.c ****         cmd0_size ++;
+ 1406              		.loc 1 280 62 is_stmt 1 view .LVU366
+ 280:./UserSrc/Libs/uShell/ush_cmd.c ****         cmd0_size ++;
+ 1407              		.loc 1 280 16 is_stmt 0 view .LVU367
+ 1408 0026 6B5C     		ldrb	r3, [r5, r1]	@ zero_extendqisi2
+ 280:./UserSrc/Libs/uShell/ush_cmd.c ****         cmd0_size ++;
+ 1409              		.loc 1 280 62 view .LVU368
+ 1410 0028 202B     		cmp	r3, #32
+ 1411 002a 18BF     		it	ne
+ 1412 002c 092B     		cmpne	r3, #9
+ 1413 002e 01D0     		beq	.L115
+ 280:./UserSrc/Libs/uShell/ush_cmd.c ****         cmd0_size ++;
+ 1414              		.loc 1 280 62 discriminator 1 view .LVU369
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 39
+
+
+ 1415 0030 A142     		cmp	r1, r4
+ 1416 0032 F7D3     		bcc	.L116
+ 1417              	.L115:
+ 282:./UserSrc/Libs/uShell/ush_cmd.c ****         return USH_ERROR_FAILED;
+ 1418              		.loc 1 282 5 is_stmt 1 view .LVU370
+ 282:./UserSrc/Libs/uShell/ush_cmd.c ****         return USH_ERROR_FAILED;
+ 1419              		.loc 1 282 8 is_stmt 0 view .LVU371
+ 1420 0034 19B9     		cbnz	r1, .L124
+ 283:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 1421              		.loc 1 283 16 view .LVU372
+ 1422 0036 0120     		movs	r0, #1
+ 1423              	.LVL156:
+ 1424              	.L111:
+ 298:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 1425              		.loc 1 298 1 view .LVU373
+ 1426 0038 0AB0     		add	sp, sp, #40
+ 1427              	.LCFI19:
+ 1428              		.cfi_remember_state
+ 1429              		.cfi_def_cfa_offset 24
+ 1430              		@ sp needed
+ 1431 003a BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 1432              	.LVL157:
+ 1433              	.L124:
+ 1434              	.LCFI20:
+ 1435              		.cfi_restore_state
+ 285:./UserSrc/Libs/uShell/ush_cmd.c ****     if (cmd_func == NULL)
+ 1436              		.loc 1 285 5 is_stmt 1 view .LVU374
+ 285:./UserSrc/Libs/uShell/ush_cmd.c ****     if (cmd_func == NULL)
+ 1437              		.loc 1 285 16 is_stmt 0 view .LVU375
+ 1438 003e 2846     		mov	r0, r5
+ 1439 0040 FFF7FEFF 		bl	USH_CMD_FindCommand
+ 1440              	.LVL158:
+ 286:./UserSrc/Libs/uShell/ush_cmd.c ****         return USH_ERROR_FAILED;
+ 1441              		.loc 1 286 5 is_stmt 1 view .LVU376
+ 286:./UserSrc/Libs/uShell/ush_cmd.c ****         return USH_ERROR_FAILED;
+ 1442              		.loc 1 286 8 is_stmt 0 view .LVU377
+ 1443 0044 8046     		mov	r8, r0
+ 1444 0046 88B1     		cbz	r0, .L119
+ 290:./UserSrc/Libs/uShell/ush_cmd.c ****     argc = USH_CMD_SplitArgs(cmd, length, argv);
+ 1445              		.loc 1 290 5 is_stmt 1 view .LVU378
+ 1446 0048 2822     		movs	r2, #40
+ 1447 004a 0021     		movs	r1, #0
+ 1448 004c 6846     		mov	r0, sp
+ 1449              	.LVL159:
+ 290:./UserSrc/Libs/uShell/ush_cmd.c ****     argc = USH_CMD_SplitArgs(cmd, length, argv);
+ 1450              		.loc 1 290 5 is_stmt 0 view .LVU379
+ 1451 004e FFF7FEFF 		bl	ush_memset
+ 1452              	.LVL160:
+ 291:./UserSrc/Libs/uShell/ush_cmd.c ****     if (argc == 0)
+ 1453              		.loc 1 291 5 is_stmt 1 view .LVU380
+ 291:./UserSrc/Libs/uShell/ush_cmd.c ****     if (argc == 0)
+ 1454              		.loc 1 291 12 is_stmt 0 view .LVU381
+ 1455 0052 6A46     		mov	r2, sp
+ 1456 0054 2146     		mov	r1, r4
+ 1457 0056 2846     		mov	r0, r5
+ 1458 0058 FFF7FEFF 		bl	USH_CMD_SplitArgs
+ 1459              	.LVL161:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 40
+
+
+ 292:./UserSrc/Libs/uShell/ush_cmd.c ****         return USH_ERROR_FAILED;
+ 1460              		.loc 1 292 5 is_stmt 1 view .LVU382
+ 292:./UserSrc/Libs/uShell/ush_cmd.c ****         return USH_ERROR_FAILED;
+ 1461              		.loc 1 292 8 is_stmt 0 view .LVU383
+ 1462 005c 40B1     		cbz	r0, .L120
+ 296:./UserSrc/Libs/uShell/ush_cmd.c ****     return USH_ERROR_OK;
+ 1463              		.loc 1 296 5 is_stmt 1 view .LVU384
+ 296:./UserSrc/Libs/uShell/ush_cmd.c ****     return USH_ERROR_OK;
+ 1464              		.loc 1 296 21 is_stmt 0 view .LVU385
+ 1465 005e D8F80C20 		ldr	r2, [r8, #12]
+ 296:./UserSrc/Libs/uShell/ush_cmd.c ****     return USH_ERROR_OK;
+ 1466              		.loc 1 296 13 view .LVU386
+ 1467 0062 6946     		mov	r1, sp
+ 1468 0064 9047     		blx	r2
+ 1469              	.LVL162:
+ 296:./UserSrc/Libs/uShell/ush_cmd.c ****     return USH_ERROR_OK;
+ 1470              		.loc 1 296 11 discriminator 1 view .LVU387
+ 1471 0066 3060     		str	r0, [r6]
+ 297:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 1472              		.loc 1 297 5 is_stmt 1 view .LVU388
+ 297:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 1473              		.loc 1 297 12 is_stmt 0 view .LVU389
+ 1474 0068 0020     		movs	r0, #0
+ 1475 006a E5E7     		b	.L111
+ 1476              	.LVL163:
+ 1477              	.L119:
+ 287:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 1478              		.loc 1 287 16 view .LVU390
+ 1479 006c 0120     		movs	r0, #1
+ 1480              	.LVL164:
+ 287:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 1481              		.loc 1 287 16 view .LVU391
+ 1482 006e E3E7     		b	.L111
+ 1483              	.LVL165:
+ 1484              	.L120:
+ 293:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 1485              		.loc 1 293 16 view .LVU392
+ 1486 0070 0120     		movs	r0, #1
+ 1487              	.LVL166:
+ 293:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 1488              		.loc 1 293 16 view .LVU393
+ 1489 0072 E1E7     		b	.L111
+ 1490              	.L126:
+ 1491              		.align	2
+ 1492              	.L125:
+ 1493 0074 00000000 		.word	.LC23
+ 1494 0078 50000000 		.word	.LC24
+ 1495              		.cfi_endproc
+ 1496              	.LFE6:
+ 1498              		.section	.text.USH_SetPrompt,"ax",%progbits
+ 1499              		.align	1
+ 1500              		.global	USH_SetPrompt
+ 1501              		.syntax unified
+ 1502              		.thumb
+ 1503              		.thumb_func
+ 1505              	USH_SetPrompt:
+ 1506              	.LVL167:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 41
+
+
+ 1507              	.LFB13:
+ 422:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 423:./UserSrc/Libs/uShell/ush_cmd.c **** int USH_SetPrompt(const char *prompt)
+ 424:./UserSrc/Libs/uShell/ush_cmd.c **** {
+ 1508              		.loc 1 424 1 is_stmt 1 view -0
+ 1509              		.cfi_startproc
+ 1510              		@ args = 0, pretend = 0, frame = 0
+ 1511              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1512              		.loc 1 424 1 is_stmt 0 view .LVU395
+ 1513 0000 38B5     		push	{r3, r4, r5, lr}
+ 1514              	.LCFI21:
+ 1515              		.cfi_def_cfa_offset 16
+ 1516              		.cfi_offset 3, -16
+ 1517              		.cfi_offset 4, -12
+ 1518              		.cfi_offset 5, -8
+ 1519              		.cfi_offset 14, -4
+ 1520 0002 0546     		mov	r5, r0
+ 425:./UserSrc/Libs/uShell/ush_cmd.c ****     ush_memset(gCustomPrompt.strCustomPrompt, 0, sizeof(gCustomPrompt.strCustomPrompt));
+ 1521              		.loc 1 425 5 is_stmt 1 view .LVU396
+ 1522 0004 074C     		ldr	r4, .L129
+ 1523 0006 2022     		movs	r2, #32
+ 1524 0008 0021     		movs	r1, #0
+ 1525 000a 2046     		mov	r0, r4
+ 1526              	.LVL168:
+ 1527              		.loc 1 425 5 is_stmt 0 view .LVU397
+ 1528 000c FFF7FEFF 		bl	ush_memset
+ 1529              	.LVL169:
+ 426:./UserSrc/Libs/uShell/ush_cmd.c ****     ush_strncpy(gCustomPrompt.strCustomPrompt, (const uint8_t*)prompt, USH_CFG_PROMPT_MAX_SIZE);
+ 1530              		.loc 1 426 5 is_stmt 1 view .LVU398
+ 1531 0010 2022     		movs	r2, #32
+ 1532 0012 2946     		mov	r1, r5
+ 1533 0014 2046     		mov	r0, r4
+ 1534 0016 FFF7FEFF 		bl	ush_strncpy
+ 1535              	.LVL170:
+ 427:./UserSrc/Libs/uShell/ush_cmd.c ****     gCustomPrompt.isUseCustomPrompt = USH_TRUE;
+ 1536              		.loc 1 427 5 view .LVU399
+ 1537              		.loc 1 427 37 is_stmt 0 view .LVU400
+ 1538 001a 0123     		movs	r3, #1
+ 1539 001c 04F8013C 		strb	r3, [r4, #-1]
+ 428:./UserSrc/Libs/uShell/ush_cmd.c ****     return USH_ERROR_OK;
+ 1540              		.loc 1 428 5 is_stmt 1 view .LVU401
+ 429:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 1541              		.loc 1 429 1 is_stmt 0 view .LVU402
+ 1542 0020 0020     		movs	r0, #0
+ 1543 0022 38BD     		pop	{r3, r4, r5, pc}
+ 1544              	.LVL171:
+ 1545              	.L130:
+ 1546              		.loc 1 429 1 view .LVU403
+ 1547              		.align	2
+ 1548              	.L129:
+ 1549 0024 01000000 		.word	gCustomPrompt+1
+ 1550              		.cfi_endproc
+ 1551              	.LFE13:
+ 1553              		.section	.rodata.USH_GetPrompt.str1.4,"aMS",%progbits,1
+ 1554              		.align	2
+ 1555              	.LC25:
+ 1556 0000 7573683E 		.ascii	"ush> \000"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 42
+
+
+ 1556      2000
+ 1557              		.section	.text.USH_GetPrompt,"ax",%progbits
+ 1558              		.align	1
+ 1559              		.global	USH_GetPrompt
+ 1560              		.syntax unified
+ 1561              		.thumb
+ 1562              		.thumb_func
+ 1564              	USH_GetPrompt:
+ 1565              	.LFB14:
+ 430:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 431:./UserSrc/Libs/uShell/ush_cmd.c **** const char* USH_GetPrompt()
+ 432:./UserSrc/Libs/uShell/ush_cmd.c **** {
+ 1566              		.loc 1 432 1 is_stmt 1 view -0
+ 1567              		.cfi_startproc
+ 1568              		@ args = 0, pretend = 0, frame = 0
+ 1569              		@ frame_needed = 0, uses_anonymous_args = 0
+ 433:./UserSrc/Libs/uShell/ush_cmd.c **** #define _USH_PROMPT "ush> "
+ 434:./UserSrc/Libs/uShell/ush_cmd.c ****     static uint8_t ush_prompt[USH_CFG_PROMPT_MAX_SIZE + 1] = {0};
+ 1570              		.loc 1 434 5 view .LVU405
+ 435:./UserSrc/Libs/uShell/ush_cmd.c ****     if(gCustomPrompt.isUseCustomPrompt) {
+ 1571              		.loc 1 435 5 view .LVU406
+ 1572              		.loc 1 435 21 is_stmt 0 view .LVU407
+ 1573 0000 064B     		ldr	r3, .L139
+ 1574 0002 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 1575              		.loc 1 435 7 view .LVU408
+ 1576 0004 0BB9     		cbnz	r3, .L138
+ 436:./UserSrc/Libs/uShell/ush_cmd.c ****         ush_strncpy(ush_prompt, gCustomPrompt.strCustomPrompt, USH_CFG_PROMPT_MAX_SIZE);
+ 437:./UserSrc/Libs/uShell/ush_cmd.c ****         return (const char*)ush_prompt;
+ 438:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 439:./UserSrc/Libs/uShell/ush_cmd.c ****     else {
+ 440:./UserSrc/Libs/uShell/ush_cmd.c ****         // ush_strcpy(ush_prompt, (const uint8_t*)_USH_PROMPT);
+ 441:./UserSrc/Libs/uShell/ush_cmd.c ****         // ush_strcat(ush_prompt, (const uint8_t*)"> ");
+ 442:./UserSrc/Libs/uShell/ush_cmd.c ****         // return (const char*)ush_prompt;
+ 443:./UserSrc/Libs/uShell/ush_cmd.c ****         return _USH_PROMPT;
+ 1577              		.loc 1 443 16 view .LVU409
+ 1578 0006 0648     		ldr	r0, .L139+4
+ 444:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 445:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 1579              		.loc 1 445 1 view .LVU410
+ 1580 0008 7047     		bx	lr
+ 1581              	.L138:
+ 432:./UserSrc/Libs/uShell/ush_cmd.c **** #define _USH_PROMPT "ush> "
+ 1582              		.loc 1 432 1 view .LVU411
+ 1583 000a 10B5     		push	{r4, lr}
+ 1584              	.LCFI22:
+ 1585              		.cfi_def_cfa_offset 8
+ 1586              		.cfi_offset 4, -8
+ 1587              		.cfi_offset 14, -4
+ 436:./UserSrc/Libs/uShell/ush_cmd.c ****         ush_strncpy(ush_prompt, gCustomPrompt.strCustomPrompt, USH_CFG_PROMPT_MAX_SIZE);
+ 1588              		.loc 1 436 9 is_stmt 1 view .LVU412
+ 1589 000c 054C     		ldr	r4, .L139+8
+ 1590 000e 2022     		movs	r2, #32
+ 1591 0010 0549     		ldr	r1, .L139+12
+ 1592 0012 2046     		mov	r0, r4
+ 1593 0014 FFF7FEFF 		bl	ush_strncpy
+ 1594              	.LVL172:
+ 437:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 43
+
+
+ 1595              		.loc 1 437 9 view .LVU413
+ 437:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 1596              		.loc 1 437 16 is_stmt 0 view .LVU414
+ 1597 0018 2046     		mov	r0, r4
+ 1598              		.loc 1 445 1 view .LVU415
+ 1599 001a 10BD     		pop	{r4, pc}
+ 1600              	.L140:
+ 1601              		.align	2
+ 1602              	.L139:
+ 1603 001c 00000000 		.word	gCustomPrompt
+ 1604 0020 00000000 		.word	.LC25
+ 1605 0024 00000000 		.word	ush_prompt.0
+ 1606 0028 01000000 		.word	gCustomPrompt+1
+ 1607              		.cfi_endproc
+ 1608              	.LFE14:
+ 1610              		.section	.rodata.USH_CMD_AutoComplete.str1.4,"aMS",%progbits,1
+ 1611              		.align	2
+ 1612              	.LC26:
+ 1613 0000 0D0A2573 		.ascii	"\015\012%s%s\000"
+ 1613      257300
+ 1614              		.section	.text.USH_CMD_AutoComplete,"ax",%progbits
+ 1615              		.align	1
+ 1616              		.global	USH_CMD_AutoComplete
+ 1617              		.syntax unified
+ 1618              		.thumb
+ 1619              		.thumb_func
+ 1621              	USH_CMD_AutoComplete:
+ 1622              	.LVL173:
+ 1623              	.LFB15:
+ 446:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 447:./UserSrc/Libs/uShell/ush_cmd.c **** void USH_CMD_AutoComplete(uint8_t *prefix)
+ 448:./UserSrc/Libs/uShell/ush_cmd.c **** {
+ 1624              		.loc 1 448 1 is_stmt 1 view -0
+ 1625              		.cfi_startproc
+ 1626              		@ args = 0, pretend = 0, frame = 0
+ 1627              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1628              		.loc 1 448 1 is_stmt 0 view .LVU417
+ 1629 0000 10B5     		push	{r4, lr}
+ 1630              	.LCFI23:
+ 1631              		.cfi_def_cfa_offset 8
+ 1632              		.cfi_offset 4, -8
+ 1633              		.cfi_offset 14, -4
+ 1634 0002 0446     		mov	r4, r0
+ 449:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_Printf("\r\n");
+ 1635              		.loc 1 449 5 is_stmt 1 view .LVU418
+ 1636 0004 0648     		ldr	r0, .L143
+ 1637              	.LVL174:
+ 1638              		.loc 1 449 5 is_stmt 0 view .LVU419
+ 1639 0006 FFF7FEFF 		bl	USH_Printf
+ 1640              	.LVL175:
+ 450:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_CMD_AutoCompleteHandler(prefix);
+ 1641              		.loc 1 450 5 is_stmt 1 view .LVU420
+ 1642 000a 2046     		mov	r0, r4
+ 1643 000c FFF7FEFF 		bl	USH_CMD_AutoCompleteHandler
+ 1644              	.LVL176:
+ 451:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_Printf("\r\n%s%s", USH_GetPrompt(), prefix);
+ 1645              		.loc 1 451 5 view .LVU421
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 44
+
+
+ 1646 0010 FFF7FEFF 		bl	USH_GetPrompt
+ 1647              	.LVL177:
+ 1648 0014 0146     		mov	r1, r0
+ 1649              		.loc 1 451 5 is_stmt 0 discriminator 1 view .LVU422
+ 1650 0016 2246     		mov	r2, r4
+ 1651 0018 0248     		ldr	r0, .L143+4
+ 1652 001a FFF7FEFF 		bl	USH_Printf
+ 1653              	.LVL178:
+ 452:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 1654              		.loc 1 452 1 view .LVU423
+ 1655 001e 10BD     		pop	{r4, pc}
+ 1656              	.LVL179:
+ 1657              	.L144:
+ 1658              		.loc 1 452 1 view .LVU424
+ 1659              		.align	2
+ 1660              	.L143:
+ 1661 0020 24000000 		.word	.LC9
+ 1662 0024 00000000 		.word	.LC26
+ 1663              		.cfi_endproc
+ 1664              	.LFE15:
+ 1666              		.section	.rodata.USH_CMD_Exec.str1.4,"aMS",%progbits,1
+ 1667              		.align	2
+ 1668              	.LC27:
+ 1669 0000 25733A20 		.ascii	"%s: command not found.\015\012\000"
+ 1669      636F6D6D 
+ 1669      616E6420 
+ 1669      6E6F7420 
+ 1669      666F756E 
+ 1670              		.section	.text.USH_CMD_Exec,"ax",%progbits
+ 1671              		.align	1
+ 1672              		.global	USH_CMD_Exec
+ 1673              		.syntax unified
+ 1674              		.thumb
+ 1675              		.thumb_func
+ 1677              	USH_CMD_Exec:
+ 1678              	.LVL180:
+ 1679              	.LFB16:
+ 453:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 454:./UserSrc/Libs/uShell/ush_cmd.c **** int USH_CMD_Exec(uint8_t* cmd, uint32_t length)
+ 455:./UserSrc/Libs/uShell/ush_cmd.c **** {
+ 1680              		.loc 1 455 1 is_stmt 1 view -0
+ 1681              		.cfi_startproc
+ 1682              		@ args = 0, pretend = 0, frame = 8
+ 1683              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1684              		.loc 1 455 1 is_stmt 0 view .LVU426
+ 1685 0000 10B5     		push	{r4, lr}
+ 1686              	.LCFI24:
+ 1687              		.cfi_def_cfa_offset 8
+ 1688              		.cfi_offset 4, -8
+ 1689              		.cfi_offset 14, -4
+ 1690 0002 82B0     		sub	sp, sp, #8
+ 1691              	.LCFI25:
+ 1692              		.cfi_def_cfa_offset 16
+ 1693 0004 0446     		mov	r4, r0
+ 456:./UserSrc/Libs/uShell/ush_cmd.c ****     int cmd_ret;
+ 1694              		.loc 1 456 5 is_stmt 1 view .LVU427
+ 457:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 45
+
+
+ 458:./UserSrc/Libs/uShell/ush_cmd.c ****     /* strim the beginning of command */
+ 459:./UserSrc/Libs/uShell/ush_cmd.c ****     while (*cmd  == ' ' || *cmd == '\t')
+ 1695              		.loc 1 459 5 view .LVU428
+ 1696              		.loc 1 459 11 is_stmt 0 view .LVU429
+ 1697 0006 01E0     		b	.L146
+ 1698              	.LVL181:
+ 1699              	.L147:
+ 460:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 461:./UserSrc/Libs/uShell/ush_cmd.c ****         cmd++;
+ 1700              		.loc 1 461 9 is_stmt 1 view .LVU430
+ 1701              		.loc 1 461 12 is_stmt 0 view .LVU431
+ 1702 0008 0134     		adds	r4, r4, #1
+ 1703              	.LVL182:
+ 462:./UserSrc/Libs/uShell/ush_cmd.c ****         length--;
+ 1704              		.loc 1 462 9 is_stmt 1 view .LVU432
+ 1705              		.loc 1 462 15 is_stmt 0 view .LVU433
+ 1706 000a 0139     		subs	r1, r1, #1
+ 1707              	.LVL183:
+ 1708              	.L146:
+ 459:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 1709              		.loc 1 459 25 is_stmt 1 view .LVU434
+ 459:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 1710              		.loc 1 459 12 is_stmt 0 view .LVU435
+ 1711 000c 2378     		ldrb	r3, [r4]	@ zero_extendqisi2
+ 459:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 1712              		.loc 1 459 25 view .LVU436
+ 1713 000e 202B     		cmp	r3, #32
+ 1714 0010 FAD0     		beq	.L147
+ 459:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 1715              		.loc 1 459 25 view .LVU437
+ 1716 0012 092B     		cmp	r3, #9
+ 1717 0014 F8D0     		beq	.L147
+ 463:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 464:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 465:./UserSrc/Libs/uShell/ush_cmd.c ****     if (length == 0)
+ 1718              		.loc 1 465 5 is_stmt 1 view .LVU438
+ 1719              		.loc 1 465 8 is_stmt 0 view .LVU439
+ 1720 0016 11B9     		cbnz	r1, .L156
+ 466:./UserSrc/Libs/uShell/ush_cmd.c ****         return 0;
+ 1721              		.loc 1 466 16 view .LVU440
+ 1722 0018 0020     		movs	r0, #0
+ 1723              	.LVL184:
+ 1724              	.L145:
+ 467:./UserSrc/Libs/uShell/ush_cmd.c ****     
+ 468:./UserSrc/Libs/uShell/ush_cmd.c ****     if (USH_CMD_Exec_Cmd(cmd, length, &cmd_ret) == 0)
+ 469:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 470:./UserSrc/Libs/uShell/ush_cmd.c ****         return cmd_ret;
+ 471:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 472:./UserSrc/Libs/uShell/ush_cmd.c **** 
+ 473:./UserSrc/Libs/uShell/ush_cmd.c ****     /* truncate the cmd at the first space. */
+ 474:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 475:./UserSrc/Libs/uShell/ush_cmd.c ****         uint8_t *tcmd;
+ 476:./UserSrc/Libs/uShell/ush_cmd.c ****         tcmd = cmd;
+ 477:./UserSrc/Libs/uShell/ush_cmd.c ****         while (*tcmd != ' ' && *tcmd != '\0')
+ 478:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 479:./UserSrc/Libs/uShell/ush_cmd.c ****             tcmd++;
+ 480:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 46
+
+
+ 481:./UserSrc/Libs/uShell/ush_cmd.c ****         *tcmd = '\0';
+ 482:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 483:./UserSrc/Libs/uShell/ush_cmd.c ****     USH_Printf("%s: command not found.\r\n", cmd);
+ 484:./UserSrc/Libs/uShell/ush_cmd.c ****     return -1;
+ 485:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 1725              		.loc 1 485 1 view .LVU441
+ 1726 001a 02B0     		add	sp, sp, #8
+ 1727              	.LCFI26:
+ 1728              		.cfi_remember_state
+ 1729              		.cfi_def_cfa_offset 8
+ 1730              		@ sp needed
+ 1731 001c 10BD     		pop	{r4, pc}
+ 1732              	.LVL185:
+ 1733              	.L156:
+ 1734              	.LCFI27:
+ 1735              		.cfi_restore_state
+ 468:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 1736              		.loc 1 468 5 is_stmt 1 view .LVU442
+ 468:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 1737              		.loc 1 468 9 is_stmt 0 view .LVU443
+ 1738 001e 01AA     		add	r2, sp, #4
+ 1739 0020 2046     		mov	r0, r4
+ 1740 0022 FFF7FEFF 		bl	USH_CMD_Exec_Cmd
+ 1741              	.LVL186:
+ 468:./UserSrc/Libs/uShell/ush_cmd.c ****     {
+ 1742              		.loc 1 468 8 discriminator 1 view .LVU444
+ 1743 0026 80B9     		cbnz	r0, .L153
+ 470:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 1744              		.loc 1 470 9 is_stmt 1 view .LVU445
+ 470:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 1745              		.loc 1 470 16 is_stmt 0 view .LVU446
+ 1746 0028 0198     		ldr	r0, [sp, #4]
+ 1747 002a F6E7     		b	.L145
+ 1748              	.LVL187:
+ 1749              	.L150:
+ 1750              	.LBB2:
+ 479:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 1751              		.loc 1 479 13 is_stmt 1 view .LVU447
+ 479:./UserSrc/Libs/uShell/ush_cmd.c ****         }
+ 1752              		.loc 1 479 17 is_stmt 0 view .LVU448
+ 1753 002c 0133     		adds	r3, r3, #1
+ 1754              	.LVL188:
+ 1755              	.L149:
+ 477:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 1756              		.loc 1 477 29 is_stmt 1 view .LVU449
+ 477:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 1757              		.loc 1 477 16 is_stmt 0 view .LVU450
+ 1758 002e 1A78     		ldrb	r2, [r3]	@ zero_extendqisi2
+ 477:./UserSrc/Libs/uShell/ush_cmd.c ****         {
+ 1759              		.loc 1 477 29 view .LVU451
+ 1760 0030 202A     		cmp	r2, #32
+ 1761 0032 01D0     		beq	.L154
+ 1762 0034 002A     		cmp	r2, #0
+ 1763 0036 F9D1     		bne	.L150
+ 1764              	.L154:
+ 481:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 1765              		.loc 1 481 9 is_stmt 1 view .LVU452
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 47
+
+
+ 481:./UserSrc/Libs/uShell/ush_cmd.c ****     }
+ 1766              		.loc 1 481 15 is_stmt 0 view .LVU453
+ 1767 0038 0022     		movs	r2, #0
+ 1768 003a 1A70     		strb	r2, [r3]
+ 1769              	.LBE2:
+ 483:./UserSrc/Libs/uShell/ush_cmd.c ****     return -1;
+ 1770              		.loc 1 483 5 is_stmt 1 view .LVU454
+ 1771 003c 2146     		mov	r1, r4
+ 1772 003e 0448     		ldr	r0, .L157
+ 1773 0040 FFF7FEFF 		bl	USH_Printf
+ 1774              	.LVL189:
+ 484:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 1775              		.loc 1 484 5 view .LVU455
+ 484:./UserSrc/Libs/uShell/ush_cmd.c **** }
+ 1776              		.loc 1 484 12 is_stmt 0 view .LVU456
+ 1777 0044 4FF0FF30 		mov	r0, #-1
+ 1778 0048 E7E7     		b	.L145
+ 1779              	.LVL190:
+ 1780              	.L153:
+ 1781              	.LBB3:
+ 476:./UserSrc/Libs/uShell/ush_cmd.c ****         while (*tcmd != ' ' && *tcmd != '\0')
+ 1782              		.loc 1 476 14 view .LVU457
+ 1783 004a 2346     		mov	r3, r4
+ 1784 004c EFE7     		b	.L149
+ 1785              	.L158:
+ 1786 004e 00BF     		.align	2
+ 1787              	.L157:
+ 1788 0050 00000000 		.word	.LC27
+ 1789              	.LBE3:
+ 1790              		.cfi_endproc
+ 1791              	.LFE16:
+ 1793              		.section	.bss.ush_prompt.0,"aw",%nobits
+ 1794              		.align	2
+ 1797              	ush_prompt.0:
+ 1798 0000 00000000 		.space	33
+ 1798      00000000 
+ 1798      00000000 
+ 1798      00000000 
+ 1798      00000000 
+ 1799              		.section	.bss.buf_chardump.1,"aw",%nobits
+ 1800              		.align	2
+ 1803              	buf_chardump.1:
+ 1804 0000 00000000 		.space	17
+ 1804      00000000 
+ 1804      00000000 
+ 1804      00000000 
+ 1804      00
+ 1805              		.section	.bss.buf_hexdump.2,"aw",%nobits
+ 1806              		.align	2
+ 1809              	buf_hexdump.2:
+ 1810 0000 00000000 		.space	49
+ 1810      00000000 
+ 1810      00000000 
+ 1810      00000000 
+ 1810      00000000 
+ 1811              		.section	.rodata.str1.4,"aMS",%progbits,1
+ 1812              		.align	2
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 48
+
+
+ 1813              	.LC28:
+ 1814 0000 68656C70 		.ascii	"help\000"
+ 1814      00
+ 1815 0005 000000   		.align	2
+ 1816              	.LC29:
+ 1817 0008 4C697374 		.ascii	"List all the registered commands.\000"
+ 1817      20616C6C 
+ 1817      20746865 
+ 1817      20726567 
+ 1817      69737465 
+ 1818 002a 0000     		.align	2
+ 1819              	.LC30:
+ 1820 002c 636C6561 		.ascii	"clear\000"
+ 1820      7200
+ 1821 0032 0000     		.align	2
+ 1822              	.LC31:
+ 1823 0034 436C6561 		.ascii	"Clear the console screen.\000"
+ 1823      72207468 
+ 1823      6520636F 
+ 1823      6E736F6C 
+ 1823      65207363 
+ 1824 004e 0000     		.align	2
+ 1825              	.LC32:
+ 1826 0050 68657864 		.ascii	"hexdump\000"
+ 1826      756D7000 
+ 1827              		.align	2
+ 1828              	.LC33:
+ 1829 0058 44697370 		.ascii	"Display memory data in hexadecimal format.\000"
+ 1829      6C617920 
+ 1829      6D656D6F 
+ 1829      72792064 
+ 1829      61746120 
+ 1830              		.section	.data.gSystemBuildinCmds,"aw"
+ 1831              		.align	2
+ 1834              	gSystemBuildinCmds:
+ 1835 0000 00000000 		.space	4
+ 1836 0004 00000000 		.word	.LC28
+ 1837 0008 08000000 		.word	.LC29
+ 1838 000c 00000000 		.word	USH_CMD_Buildin_help
+ 1839 0010 00000000 		.space	4
+ 1840 0014 2C000000 		.word	.LC30
+ 1841 0018 34000000 		.word	.LC31
+ 1842 001c 00000000 		.word	USH_CMD_Buildin_clear
+ 1843 0020 00000000 		.space	4
+ 1844 0024 50000000 		.word	.LC32
+ 1845 0028 58000000 		.word	.LC33
+ 1846 002c 00000000 		.word	USH_CMD_Buildin_hexdump
+ 1847              		.section	.bss.gCmdList,"aw",%nobits
+ 1848              		.align	2
+ 1851              	gCmdList:
+ 1852 0000 00000000 		.space	4
+ 1853              		.section	.bss.gCustomPrompt,"aw",%nobits
+ 1854              		.align	2
+ 1857              	gCustomPrompt:
+ 1858 0000 00000000 		.space	33
+ 1858      00000000 
+ 1858      00000000 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 49
+
+
+ 1858      00000000 
+ 1858      00000000 
+ 1859              		.text
+ 1860              	.Letext0:
+ 1861              		.file 2 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/ma
+ 1862              		.file 3 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/sy
+ 1863              		.file 4 "./UserSrc/Libs/uShell/ush_slist.h"
+ 1864              		.file 5 "./UserSrc/Libs/uShell/ush.h"
+ 1865              		.file 6 "./UserSrc/Libs/uShell/ush_libc.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 50
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 ush_cmd.c
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:20     .text.ush_str_common:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:25     .text.ush_str_common:00000000 ush_str_common
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:93     .rodata.USH_CMD_Buildin_clear.str1.4:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:97     .text.USH_CMD_Buildin_clear:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:102    .text.USH_CMD_Buildin_clear:00000000 USH_CMD_Buildin_clear
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:128    .text.USH_CMD_Buildin_clear:0000000c $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:133    .rodata.USH_CMD_Buildin_help.str1.4:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:152    .text.USH_CMD_Buildin_help:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:157    .text.USH_CMD_Buildin_help:00000000 USH_CMD_Buildin_help
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:235    .text.USH_CMD_Buildin_help:00000044 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1851   .bss.gCmdList:00000000 gCmdList
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:246    .rodata.USH_CMD_SplitArgs.str1.4:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:256    .text.USH_CMD_SplitArgs:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:261    .text.USH_CMD_SplitArgs:00000000 USH_CMD_SplitArgs
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:489    .text.USH_CMD_SplitArgs:000000b4 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:496    .rodata.USH_CMD_Buildin_hexdump_handle.str1.4:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:517    .text.USH_CMD_Buildin_hexdump_handle:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:522    .text.USH_CMD_Buildin_hexdump_handle:00000000 USH_CMD_Buildin_hexdump_handle
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:722    .text.USH_CMD_Buildin_hexdump_handle:000000d0 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1809   .bss.buf_hexdump.2:00000000 buf_hexdump.2
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1803   .bss.buf_chardump.1:00000000 buf_chardump.1
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:734    .rodata.USH_CMD_Buildin_hexdump.str1.4:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:746    .text.USH_CMD_Buildin_hexdump:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:751    .text.USH_CMD_Buildin_hexdump:00000000 USH_CMD_Buildin_hexdump
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:832    .text.USH_CMD_Buildin_hexdump:00000044 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:839    .rodata.USH_CMD_AutoCompleteHandler.str1.4:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:843    .text.USH_CMD_AutoCompleteHandler:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:848    .text.USH_CMD_AutoCompleteHandler:00000000 USH_CMD_AutoCompleteHandler
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:993    .text.USH_CMD_AutoCompleteHandler:00000080 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:999    .rodata.USH_UnRegisterCommand.str1.4:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1003   .text.USH_UnRegisterCommand:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1009   .text.USH_UnRegisterCommand:00000000 USH_UnRegisterCommand
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1053   .text.USH_UnRegisterCommand:0000001c $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1059   .text.USH_CMD_FindCommand:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1065   .text.USH_CMD_FindCommand:00000000 USH_CMD_FindCommand
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1142   .text.USH_CMD_FindCommand:0000003c $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1147   .rodata.USH_RegisterCommand.str1.4:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1154   .text.USH_RegisterCommand:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1160   .text.USH_RegisterCommand:00000000 USH_RegisterCommand
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1233   .text.USH_RegisterCommand:0000003c $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1240   .text.USH_CMD_RegisterBuildinCommands:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1246   .text.USH_CMD_RegisterBuildinCommands:00000000 USH_CMD_RegisterBuildinCommands
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1287   .text.USH_CMD_RegisterBuildinCommands:0000001c $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1834   .data.gSystemBuildinCmds:00000000 gSystemBuildinCmds
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1292   .text.USH_UnRegisterAllCommand:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1298   .text.USH_UnRegisterAllCommand:00000000 USH_UnRegisterAllCommand
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1323   .text.USH_UnRegisterAllCommand:00000010 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1328   .rodata.USH_CMD_Exec_Cmd.str1.4:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1337   .text.USH_CMD_Exec_Cmd:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1342   .text.USH_CMD_Exec_Cmd:00000000 USH_CMD_Exec_Cmd
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1493   .text.USH_CMD_Exec_Cmd:00000074 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1499   .text.USH_SetPrompt:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1505   .text.USH_SetPrompt:00000000 USH_SetPrompt
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1549   .text.USH_SetPrompt:00000024 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1857   .bss.gCustomPrompt:00000000 gCustomPrompt
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s 			page 51
+
+
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1554   .rodata.USH_GetPrompt.str1.4:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1558   .text.USH_GetPrompt:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1564   .text.USH_GetPrompt:00000000 USH_GetPrompt
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1603   .text.USH_GetPrompt:0000001c $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1797   .bss.ush_prompt.0:00000000 ush_prompt.0
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1611   .rodata.USH_CMD_AutoComplete.str1.4:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1615   .text.USH_CMD_AutoComplete:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1621   .text.USH_CMD_AutoComplete:00000000 USH_CMD_AutoComplete
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1661   .text.USH_CMD_AutoComplete:00000020 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1667   .rodata.USH_CMD_Exec.str1.4:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1671   .text.USH_CMD_Exec:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1677   .text.USH_CMD_Exec:00000000 USH_CMD_Exec
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1788   .text.USH_CMD_Exec:00000050 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1794   .bss.ush_prompt.0:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1800   .bss.buf_chardump.1:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1806   .bss.buf_hexdump.2:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1812   .rodata.str1.4:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1831   .data.gSystemBuildinCmds:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1848   .bss.gCmdList:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccfMqCiC.s:1854   .bss.gCustomPrompt:00000000 $d
+
+UNDEFINED SYMBOLS
+USH_Printf
+ush_memset
+ush_strtol
+ush_strlen
+ush_strncmp
+ush_strncpy
+SList_remove
+ush_strnlen
+SList_insert
+SList_empty

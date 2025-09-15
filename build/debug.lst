@@ -1,0 +1,722 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckrSinN.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"debug.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/Libs/Logger/debug.c"
+  19              		.section	.text.LoggerInit,"ax",%progbits
+  20              		.align	1
+  21              		.global	LoggerInit
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	LoggerInit:
+  27              	.LVL0:
+  28              	.LFB0:
+   1:./UserSrc/Libs/Logger/debug.c **** #include <stdarg.h>
+   2:./UserSrc/Libs/Logger/debug.c **** #include <stdint.h>
+   3:./UserSrc/Libs/Logger/debug.c **** #include "debug_printf.h"
+   4:./UserSrc/Libs/Logger/debug.c **** #include "debug.h"
+   5:./UserSrc/Libs/Logger/debug.c **** 
+   6:./UserSrc/Libs/Logger/debug.c **** volatile log_output_fn_type write_callback = 0;
+   7:./UserSrc/Libs/Logger/debug.c **** 
+   8:./UserSrc/Libs/Logger/debug.c **** static LogLevel logLevel = LOG_LEVEL_ALL;
+   9:./UserSrc/Libs/Logger/debug.c **** 
+  10:./UserSrc/Libs/Logger/debug.c **** void LoggerInit(log_output_fn_type output_fn, LogLevel level)
+  11:./UserSrc/Libs/Logger/debug.c **** {
+  29              		.loc 1 11 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  12:./UserSrc/Libs/Logger/debug.c ****     write_callback = output_fn;
+  34              		.loc 1 12 5 view .LVU1
+  35              		.loc 1 12 20 is_stmt 0 view .LVU2
+  36 0000 024B     		ldr	r3, .L2
+  37 0002 1860     		str	r0, [r3]
+  13:./UserSrc/Libs/Logger/debug.c ****     logLevel = level;
+  38              		.loc 1 13 5 is_stmt 1 view .LVU3
+  39              		.loc 1 13 14 is_stmt 0 view .LVU4
+  40 0004 024B     		ldr	r3, .L2+4
+  41 0006 1970     		strb	r1, [r3]
+  14:./UserSrc/Libs/Logger/debug.c **** }
+  42              		.loc 1 14 1 view .LVU5
+  43 0008 7047     		bx	lr
+  44              	.L3:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckrSinN.s 			page 2
+
+
+  45 000a 00BF     		.align	2
+  46              	.L2:
+  47 000c 00000000 		.word	write_callback
+  48 0010 00000000 		.word	logLevel
+  49              		.cfi_endproc
+  50              	.LFE0:
+  52              		.section	.text.log_enabled,"ax",%progbits
+  53              		.align	1
+  54              		.global	log_enabled
+  55              		.syntax unified
+  56              		.thumb
+  57              		.thumb_func
+  59              	log_enabled:
+  60              	.LVL1:
+  61              	.LFB1:
+  15:./UserSrc/Libs/Logger/debug.c **** 
+  16:./UserSrc/Libs/Logger/debug.c **** int log_enabled(int level)
+  17:./UserSrc/Libs/Logger/debug.c **** {
+  62              		.loc 1 17 1 is_stmt 1 view -0
+  63              		.cfi_startproc
+  64              		@ args = 0, pretend = 0, frame = 0
+  65              		@ frame_needed = 0, uses_anonymous_args = 0
+  66              		@ link register save eliminated.
+  18:./UserSrc/Libs/Logger/debug.c ****     if (level >= logLevel)
+  67              		.loc 1 18 5 view .LVU7
+  68              		.loc 1 18 15 is_stmt 0 view .LVU8
+  69 0000 034B     		ldr	r3, .L7
+  70 0002 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  71              		.loc 1 18 8 view .LVU9
+  72 0004 8342     		cmp	r3, r0
+  73 0006 01DD     		ble	.L6
+  19:./UserSrc/Libs/Logger/debug.c ****     {
+  20:./UserSrc/Libs/Logger/debug.c ****         return 1;
+  21:./UserSrc/Libs/Logger/debug.c ****     }
+  22:./UserSrc/Libs/Logger/debug.c ****     return 0;
+  74              		.loc 1 22 12 view .LVU10
+  75 0008 0020     		movs	r0, #0
+  76              	.LVL2:
+  77              		.loc 1 22 12 view .LVU11
+  78 000a 7047     		bx	lr
+  79              	.LVL3:
+  80              	.L6:
+  20:./UserSrc/Libs/Logger/debug.c ****     }
+  81              		.loc 1 20 16 view .LVU12
+  82 000c 0120     		movs	r0, #1
+  83              	.LVL4:
+  23:./UserSrc/Libs/Logger/debug.c **** }
+  84              		.loc 1 23 1 view .LVU13
+  85 000e 7047     		bx	lr
+  86              	.L8:
+  87              		.align	2
+  88              	.L7:
+  89 0010 00000000 		.word	logLevel
+  90              		.cfi_endproc
+  91              	.LFE1:
+  93              		.section	.text.log_message,"ax",%progbits
+  94              		.align	1
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckrSinN.s 			page 3
+
+
+  95              		.global	log_message
+  96              		.syntax unified
+  97              		.thumb
+  98              		.thumb_func
+ 100              	log_message:
+ 101              	.LVL5:
+ 102              	.LFB2:
+  24:./UserSrc/Libs/Logger/debug.c **** 
+  25:./UserSrc/Libs/Logger/debug.c **** void log_message(LogLevel level, const char *format, ...)
+  26:./UserSrc/Libs/Logger/debug.c **** {
+ 103              		.loc 1 26 1 is_stmt 1 view -0
+ 104              		.cfi_startproc
+ 105              		@ args = 4, pretend = 12, frame = 8
+ 106              		@ frame_needed = 0, uses_anonymous_args = 1
+ 107              		.loc 1 26 1 is_stmt 0 view .LVU15
+ 108 0000 0EB4     		push	{r1, r2, r3}
+ 109              	.LCFI0:
+ 110              		.cfi_def_cfa_offset 12
+ 111              		.cfi_offset 1, -12
+ 112              		.cfi_offset 2, -8
+ 113              		.cfi_offset 3, -4
+ 114 0002 00B5     		push	{lr}
+ 115              	.LCFI1:
+ 116              		.cfi_def_cfa_offset 16
+ 117              		.cfi_offset 14, -16
+ 118 0004 82B0     		sub	sp, sp, #8
+ 119              	.LCFI2:
+ 120              		.cfi_def_cfa_offset 24
+  27:./UserSrc/Libs/Logger/debug.c ****     if (!write_callback || (level < logLevel))
+ 121              		.loc 1 27 5 is_stmt 1 view .LVU16
+ 122              		.loc 1 27 9 is_stmt 0 view .LVU17
+ 123 0006 124B     		ldr	r3, .L17
+ 124 0008 1B68     		ldr	r3, [r3]
+ 125              		.loc 1 27 8 view .LVU18
+ 126 000a 1BB1     		cbz	r3, .L9
+ 127              		.loc 1 27 35 discriminator 1 view .LVU19
+ 128 000c 114B     		ldr	r3, .L17+4
+ 129 000e 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 130              		.loc 1 27 25 discriminator 1 view .LVU20
+ 131 0010 8342     		cmp	r3, r0
+ 132 0012 04D9     		bls	.L16
+ 133              	.LVL6:
+ 134              	.L9:
+  28:./UserSrc/Libs/Logger/debug.c ****     {
+  29:./UserSrc/Libs/Logger/debug.c ****         return;
+  30:./UserSrc/Libs/Logger/debug.c ****     }
+  31:./UserSrc/Libs/Logger/debug.c **** 
+  32:./UserSrc/Libs/Logger/debug.c ****     va_list vArgs;
+  33:./UserSrc/Libs/Logger/debug.c ****     int n;
+  34:./UserSrc/Libs/Logger/debug.c ****     static uint8_t buf[LOG_MAX_MESSAGE_LENGTH];
+  35:./UserSrc/Libs/Logger/debug.c **** 
+  36:./UserSrc/Libs/Logger/debug.c ****     va_start(vArgs, format);
+  37:./UserSrc/Libs/Logger/debug.c ****     n = vsnprintf((char*)buf, sizeof(buf), format, vArgs);
+  38:./UserSrc/Libs/Logger/debug.c ****     va_end(vArgs);
+  39:./UserSrc/Libs/Logger/debug.c **** 
+  40:./UserSrc/Libs/Logger/debug.c ****     if (n > (int)sizeof(buf) - 1)
+  41:./UserSrc/Libs/Logger/debug.c ****     {
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckrSinN.s 			page 4
+
+
+  42:./UserSrc/Libs/Logger/debug.c ****         buf[sizeof(buf) - 2] = '~';
+  43:./UserSrc/Libs/Logger/debug.c ****         n = sizeof(buf) - 1;
+  44:./UserSrc/Libs/Logger/debug.c ****     }
+  45:./UserSrc/Libs/Logger/debug.c **** 
+  46:./UserSrc/Libs/Logger/debug.c ****     if (write_callback)
+  47:./UserSrc/Libs/Logger/debug.c ****         write_callback((uint8_t*)buf, n);
+  48:./UserSrc/Libs/Logger/debug.c **** }
+ 135              		.loc 1 48 1 view .LVU21
+ 136 0014 02B0     		add	sp, sp, #8
+ 137              	.LCFI3:
+ 138              		.cfi_remember_state
+ 139              		.cfi_def_cfa_offset 16
+ 140              		@ sp needed
+ 141 0016 5DF804EB 		ldr	lr, [sp], #4
+ 142              	.LCFI4:
+ 143              		.cfi_restore 14
+ 144              		.cfi_def_cfa_offset 12
+ 145 001a 03B0     		add	sp, sp, #12
+ 146              	.LCFI5:
+ 147              		.cfi_restore 3
+ 148              		.cfi_restore 2
+ 149              		.cfi_restore 1
+ 150              		.cfi_def_cfa_offset 0
+ 151 001c 7047     		bx	lr
+ 152              	.LVL7:
+ 153              	.L16:
+ 154              	.LCFI6:
+ 155              		.cfi_restore_state
+  32:./UserSrc/Libs/Logger/debug.c ****     int n;
+ 156              		.loc 1 32 5 is_stmt 1 view .LVU22
+  33:./UserSrc/Libs/Logger/debug.c ****     static uint8_t buf[LOG_MAX_MESSAGE_LENGTH];
+ 157              		.loc 1 33 5 view .LVU23
+  34:./UserSrc/Libs/Logger/debug.c **** 
+ 158              		.loc 1 34 5 view .LVU24
+  36:./UserSrc/Libs/Logger/debug.c ****     n = vsnprintf((char*)buf, sizeof(buf), format, vArgs);
+ 159              		.loc 1 36 5 view .LVU25
+ 160 001e 04AB     		add	r3, sp, #16
+ 161 0020 0193     		str	r3, [sp, #4]
+  37:./UserSrc/Libs/Logger/debug.c ****     va_end(vArgs);
+ 162              		.loc 1 37 5 view .LVU26
+  37:./UserSrc/Libs/Logger/debug.c ****     va_end(vArgs);
+ 163              		.loc 1 37 9 is_stmt 0 view .LVU27
+ 164 0022 039A     		ldr	r2, [sp, #12]
+ 165 0024 A021     		movs	r1, #160
+ 166 0026 0C48     		ldr	r0, .L17+8
+ 167              	.LVL8:
+  37:./UserSrc/Libs/Logger/debug.c ****     va_end(vArgs);
+ 168              		.loc 1 37 9 view .LVU28
+ 169 0028 FFF7FEFF 		bl	vsnprintf_
+ 170              	.LVL9:
+ 171 002c 0146     		mov	r1, r0
+ 172              	.LVL10:
+  38:./UserSrc/Libs/Logger/debug.c **** 
+ 173              		.loc 1 38 5 is_stmt 1 view .LVU29
+  40:./UserSrc/Libs/Logger/debug.c ****     {
+ 174              		.loc 1 40 5 view .LVU30
+  40:./UserSrc/Libs/Logger/debug.c ****     {
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckrSinN.s 			page 5
+
+
+ 175              		.loc 1 40 8 is_stmt 0 view .LVU31
+ 176 002e 9F28     		cmp	r0, #159
+ 177 0030 04DD     		ble	.L13
+  42:./UserSrc/Libs/Logger/debug.c ****         n = sizeof(buf) - 1;
+ 178              		.loc 1 42 9 is_stmt 1 view .LVU32
+  42:./UserSrc/Libs/Logger/debug.c ****         n = sizeof(buf) - 1;
+ 179              		.loc 1 42 30 is_stmt 0 view .LVU33
+ 180 0032 094B     		ldr	r3, .L17+8
+ 181 0034 7E22     		movs	r2, #126
+ 182 0036 83F89E20 		strb	r2, [r3, #158]
+  43:./UserSrc/Libs/Logger/debug.c ****     }
+ 183              		.loc 1 43 9 is_stmt 1 view .LVU34
+ 184              	.LVL11:
+  43:./UserSrc/Libs/Logger/debug.c ****     }
+ 185              		.loc 1 43 11 is_stmt 0 view .LVU35
+ 186 003a 9F21     		movs	r1, #159
+ 187              	.LVL12:
+ 188              	.L13:
+  46:./UserSrc/Libs/Logger/debug.c ****         write_callback((uint8_t*)buf, n);
+ 189              		.loc 1 46 5 is_stmt 1 view .LVU36
+  46:./UserSrc/Libs/Logger/debug.c ****         write_callback((uint8_t*)buf, n);
+ 190              		.loc 1 46 9 is_stmt 0 view .LVU37
+ 191 003c 044B     		ldr	r3, .L17
+ 192 003e 1B68     		ldr	r3, [r3]
+  46:./UserSrc/Libs/Logger/debug.c ****         write_callback((uint8_t*)buf, n);
+ 193              		.loc 1 46 8 view .LVU38
+ 194 0040 002B     		cmp	r3, #0
+ 195 0042 E7D0     		beq	.L9
+  47:./UserSrc/Libs/Logger/debug.c **** }
+ 196              		.loc 1 47 9 is_stmt 1 view .LVU39
+ 197 0044 024B     		ldr	r3, .L17
+ 198 0046 1B68     		ldr	r3, [r3]
+ 199 0048 0348     		ldr	r0, .L17+8
+ 200 004a 9847     		blx	r3
+ 201              	.LVL13:
+  47:./UserSrc/Libs/Logger/debug.c **** }
+ 202              		.loc 1 47 9 is_stmt 0 view .LVU40
+ 203 004c E2E7     		b	.L9
+ 204              	.L18:
+ 205 004e 00BF     		.align	2
+ 206              	.L17:
+ 207 0050 00000000 		.word	write_callback
+ 208 0054 00000000 		.word	logLevel
+ 209 0058 00000000 		.word	buf.1
+ 210              		.cfi_endproc
+ 211              	.LFE2:
+ 213              		.section	.text.out_byte,"ax",%progbits
+ 214              		.align	1
+ 215              		.global	out_byte
+ 216              		.syntax unified
+ 217              		.thumb
+ 218              		.thumb_func
+ 220              	out_byte:
+ 221              	.LVL14:
+ 222              	.LFB3:
+  49:./UserSrc/Libs/Logger/debug.c **** 
+  50:./UserSrc/Libs/Logger/debug.c **** void out_byte(uint8_t byte)
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckrSinN.s 			page 6
+
+
+  51:./UserSrc/Libs/Logger/debug.c **** {
+ 223              		.loc 1 51 1 is_stmt 1 view -0
+ 224              		.cfi_startproc
+ 225              		@ args = 0, pretend = 0, frame = 8
+ 226              		@ frame_needed = 0, uses_anonymous_args = 0
+ 227              		.loc 1 51 1 is_stmt 0 view .LVU42
+ 228 0000 00B5     		push	{lr}
+ 229              	.LCFI7:
+ 230              		.cfi_def_cfa_offset 4
+ 231              		.cfi_offset 14, -4
+ 232 0002 83B0     		sub	sp, sp, #12
+ 233              	.LCFI8:
+ 234              		.cfi_def_cfa_offset 16
+ 235 0004 8DF80700 		strb	r0, [sp, #7]
+  52:./UserSrc/Libs/Logger/debug.c ****     if (write_callback)
+ 236              		.loc 1 52 5 is_stmt 1 view .LVU43
+ 237              		.loc 1 52 9 is_stmt 0 view .LVU44
+ 238 0008 054B     		ldr	r3, .L22
+ 239 000a 1B68     		ldr	r3, [r3]
+ 240              		.loc 1 52 8 view .LVU45
+ 241 000c 2BB1     		cbz	r3, .L19
+  53:./UserSrc/Libs/Logger/debug.c ****         write_callback((uint8_t*)&byte, 1);
+ 242              		.loc 1 53 9 is_stmt 1 view .LVU46
+ 243 000e 044B     		ldr	r3, .L22
+ 244 0010 1B68     		ldr	r3, [r3]
+ 245 0012 0121     		movs	r1, #1
+ 246 0014 0DF10700 		add	r0, sp, #7
+ 247              	.LVL15:
+ 248              		.loc 1 53 9 is_stmt 0 view .LVU47
+ 249 0018 9847     		blx	r3
+ 250              	.LVL16:
+ 251              	.L19:
+  54:./UserSrc/Libs/Logger/debug.c **** }
+ 252              		.loc 1 54 1 view .LVU48
+ 253 001a 03B0     		add	sp, sp, #12
+ 254              	.LCFI9:
+ 255              		.cfi_def_cfa_offset 4
+ 256              		@ sp needed
+ 257 001c 5DF804FB 		ldr	pc, [sp], #4
+ 258              	.L23:
+ 259              		.align	2
+ 260              	.L22:
+ 261 0020 00000000 		.word	write_callback
+ 262              		.cfi_endproc
+ 263              	.LFE3:
+ 265              		.section	.rodata.log_hexdump.str1.4,"aMS",%progbits,1
+ 266              		.align	2
+ 267              	.LC1:
+ 268 0000 0D0A5B48 		.ascii	"\015\012[HEXDUMP ptr %p, len %zd]\000"
+ 268      45584455 
+ 268      4D502070 
+ 268      74722025 
+ 268      702C206C 
+ 269              		.align	2
+ 270              	.LC2:
+ 271 001c 0D0A2570 		.ascii	"\015\012%p: \000"
+ 271      3A2000
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckrSinN.s 			page 7
+
+
+ 272 0023 00       		.align	2
+ 273              	.LC3:
+ 274 0024 257300   		.ascii	"%s\000"
+ 275 0027 00       		.align	2
+ 276              	.LC0:
+ 277 0028 30313233 		.ascii	"0123456789abcdef\000"
+ 277      34353637 
+ 277      38396162 
+ 277      63646566 
+ 277      00
+ 278              		.section	.text.log_hexdump,"ax",%progbits
+ 279              		.align	1
+ 280              		.global	log_hexdump
+ 281              		.syntax unified
+ 282              		.thumb
+ 283              		.thumb_func
+ 285              	log_hexdump:
+ 286              	.LVL17:
+ 287              	.LFB4:
+  55:./UserSrc/Libs/Logger/debug.c **** 
+  56:./UserSrc/Libs/Logger/debug.c **** void log_hexdump(LogLevel level, const void *_ptr, int size)
+  57:./UserSrc/Libs/Logger/debug.c **** {
+ 288              		.loc 1 57 1 is_stmt 1 view -0
+ 289              		.cfi_startproc
+ 290              		@ args = 0, pretend = 0, frame = 24
+ 291              		@ frame_needed = 0, uses_anonymous_args = 0
+ 292              		.loc 1 57 1 is_stmt 0 view .LVU50
+ 293 0000 F0B5     		push	{r4, r5, r6, r7, lr}
+ 294              	.LCFI10:
+ 295              		.cfi_def_cfa_offset 20
+ 296              		.cfi_offset 4, -20
+ 297              		.cfi_offset 5, -16
+ 298              		.cfi_offset 6, -12
+ 299              		.cfi_offset 7, -8
+ 300              		.cfi_offset 14, -4
+ 301 0002 87B0     		sub	sp, sp, #28
+ 302              	.LCFI11:
+ 303              		.cfi_def_cfa_offset 48
+  58:./UserSrc/Libs/Logger/debug.c ****     if (size <= 0 || !write_callback || (level < logLevel))
+ 304              		.loc 1 58 5 is_stmt 1 view .LVU51
+ 305              		.loc 1 58 8 is_stmt 0 view .LVU52
+ 306 0004 151E     		subs	r5, r2, #0
+ 307 0006 08DD     		ble	.L24
+ 308 0008 0646     		mov	r6, r0
+ 309 000a 0C46     		mov	r4, r1
+ 310              		.loc 1 58 22 discriminator 1 view .LVU53
+ 311 000c 2B4B     		ldr	r3, .L35
+ 312 000e 1B68     		ldr	r3, [r3]
+ 313              		.loc 1 58 19 discriminator 1 view .LVU54
+ 314 0010 1BB1     		cbz	r3, .L24
+ 315              		.loc 1 58 48 discriminator 2 view .LVU55
+ 316 0012 2B4B     		ldr	r3, .L35+4
+ 317 0014 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 318              		.loc 1 58 38 discriminator 2 view .LVU56
+ 319 0016 8342     		cmp	r3, r0
+ 320 0018 01D9     		bls	.L34
+ 321              	.LVL18:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckrSinN.s 			page 8
+
+
+ 322              	.L24:
+  59:./UserSrc/Libs/Logger/debug.c ****     {
+  60:./UserSrc/Libs/Logger/debug.c ****         return;
+  61:./UserSrc/Libs/Logger/debug.c ****     }
+  62:./UserSrc/Libs/Logger/debug.c **** 
+  63:./UserSrc/Libs/Logger/debug.c ****     const unsigned char *ptr = _ptr;
+  64:./UserSrc/Libs/Logger/debug.c ****     const char hex[] = "0123456789abcdef";
+  65:./UserSrc/Libs/Logger/debug.c ****     unsigned int i;
+  66:./UserSrc/Libs/Logger/debug.c ****     int offs = 0;
+  67:./UserSrc/Libs/Logger/debug.c ****     
+  68:./UserSrc/Libs/Logger/debug.c ****     // Hex data is flushed in chunks (1byte ~ [xx][ ] => take 3 slots)
+  69:./UserSrc/Libs/Logger/debug.c ****     static char buf[LOG_MAX_HEXDUMP_BYTE_PER_LINE * 3 + 1];
+  70:./UserSrc/Libs/Logger/debug.c **** 
+  71:./UserSrc/Libs/Logger/debug.c ****     // Compatibility callback expects null-terminated strings
+  72:./UserSrc/Libs/Logger/debug.c ****     buf[sizeof(buf) - 1] = 0;
+  73:./UserSrc/Libs/Logger/debug.c **** 
+  74:./UserSrc/Libs/Logger/debug.c ****     log_message(level, "\r\n[HEXDUMP ptr %p, len %zd]", ptr, size);
+  75:./UserSrc/Libs/Logger/debug.c **** 
+  76:./UserSrc/Libs/Logger/debug.c ****     while (size > 0)
+  77:./UserSrc/Libs/Logger/debug.c ****     {
+  78:./UserSrc/Libs/Logger/debug.c ****         log_message(level, "\r\n%p: ", ptr);
+  79:./UserSrc/Libs/Logger/debug.c ****         for (i = 0; i < (size > LOG_MAX_HEXDUMP_BYTE_PER_LINE ? LOG_MAX_HEXDUMP_BYTE_PER_LINE : siz
+  80:./UserSrc/Libs/Logger/debug.c ****         {
+  81:./UserSrc/Libs/Logger/debug.c ****             buf[offs++] = hex[*ptr >> 4];
+  82:./UserSrc/Libs/Logger/debug.c ****             buf[offs++] = hex[*ptr & 0x0f];
+  83:./UserSrc/Libs/Logger/debug.c ****             buf[offs++] = ' ';
+  84:./UserSrc/Libs/Logger/debug.c ****             ptr++;
+  85:./UserSrc/Libs/Logger/debug.c ****         }
+  86:./UserSrc/Libs/Logger/debug.c ****         buf[offs] = 0x00;
+  87:./UserSrc/Libs/Logger/debug.c ****         log_message(level, "%s", buf);
+  88:./UserSrc/Libs/Logger/debug.c ****         if (size < LOG_MAX_HEXDUMP_BYTE_PER_LINE)
+  89:./UserSrc/Libs/Logger/debug.c ****             break;
+  90:./UserSrc/Libs/Logger/debug.c ****         size -= LOG_MAX_HEXDUMP_BYTE_PER_LINE;
+  91:./UserSrc/Libs/Logger/debug.c ****         offs = 0;
+  92:./UserSrc/Libs/Logger/debug.c ****     }
+  93:./UserSrc/Libs/Logger/debug.c **** }
+ 323              		.loc 1 93 1 view .LVU57
+ 324 001a 07B0     		add	sp, sp, #28
+ 325              	.LCFI12:
+ 326              		.cfi_remember_state
+ 327              		.cfi_def_cfa_offset 20
+ 328              		@ sp needed
+ 329 001c F0BD     		pop	{r4, r5, r6, r7, pc}
+ 330              	.LVL19:
+ 331              	.L34:
+ 332              	.LCFI13:
+ 333              		.cfi_restore_state
+  63:./UserSrc/Libs/Logger/debug.c ****     const char hex[] = "0123456789abcdef";
+ 334              		.loc 1 63 5 is_stmt 1 view .LVU58
+  64:./UserSrc/Libs/Logger/debug.c ****     unsigned int i;
+ 335              		.loc 1 64 5 view .LVU59
+  64:./UserSrc/Libs/Logger/debug.c ****     unsigned int i;
+ 336              		.loc 1 64 16 is_stmt 0 view .LVU60
+ 337 001e 0DF1040C 		add	ip, sp, #4
+ 338 0022 284F     		ldr	r7, .L35+8
+ 339 0024 0FCF     		ldmia	r7!, {r0, r1, r2, r3}
+ 340              	.LVL20:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckrSinN.s 			page 9
+
+
+  64:./UserSrc/Libs/Logger/debug.c ****     unsigned int i;
+ 341              		.loc 1 64 16 view .LVU61
+ 342 0026 ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
+ 343 002a 3B68     		ldr	r3, [r7]
+ 344 002c 8CF80030 		strb	r3, [ip]
+  65:./UserSrc/Libs/Logger/debug.c ****     int offs = 0;
+ 345              		.loc 1 65 5 is_stmt 1 view .LVU62
+  66:./UserSrc/Libs/Logger/debug.c ****     
+ 346              		.loc 1 66 5 view .LVU63
+ 347              	.LVL21:
+  69:./UserSrc/Libs/Logger/debug.c **** 
+ 348              		.loc 1 69 5 view .LVU64
+  72:./UserSrc/Libs/Logger/debug.c **** 
+ 349              		.loc 1 72 5 view .LVU65
+  72:./UserSrc/Libs/Logger/debug.c **** 
+ 350              		.loc 1 72 26 is_stmt 0 view .LVU66
+ 351 0030 254B     		ldr	r3, .L35+12
+ 352 0032 0022     		movs	r2, #0
+ 353 0034 83F83020 		strb	r2, [r3, #48]
+  74:./UserSrc/Libs/Logger/debug.c **** 
+ 354              		.loc 1 74 5 is_stmt 1 view .LVU67
+ 355 0038 2B46     		mov	r3, r5
+ 356 003a 2246     		mov	r2, r4
+ 357 003c 2349     		ldr	r1, .L35+16
+ 358 003e 3046     		mov	r0, r6
+ 359 0040 FFF7FEFF 		bl	log_message
+ 360              	.LVL22:
+  76:./UserSrc/Libs/Logger/debug.c ****     {
+ 361              		.loc 1 76 5 view .LVU68
+  76:./UserSrc/Libs/Logger/debug.c ****     {
+ 362              		.loc 1 76 11 is_stmt 0 view .LVU69
+ 363 0044 2EE0     		b	.L28
+ 364              	.LVL23:
+ 365              	.L30:
+  81:./UserSrc/Libs/Logger/debug.c ****             buf[offs++] = hex[*ptr & 0x0f];
+ 366              		.loc 1 81 13 is_stmt 1 view .LVU70
+  81:./UserSrc/Libs/Logger/debug.c ****             buf[offs++] = hex[*ptr & 0x0f];
+ 367              		.loc 1 81 31 is_stmt 0 view .LVU71
+ 368 0046 2378     		ldrb	r3, [r4]	@ zero_extendqisi2
+  81:./UserSrc/Libs/Logger/debug.c ****             buf[offs++] = hex[*ptr & 0x0f];
+ 369              		.loc 1 81 21 view .LVU72
+ 370 0048 0CF1010E 		add	lr, ip, #1
+ 371              	.LVL24:
+  81:./UserSrc/Libs/Logger/debug.c ****             buf[offs++] = hex[*ptr & 0x0f];
+ 372              		.loc 1 81 30 view .LVU73
+ 373 004c 06AA     		add	r2, sp, #24
+ 374 004e 02EB1313 		add	r3, r2, r3, lsr #4
+ 375 0052 13F8143C 		ldrb	r3, [r3, #-20]	@ zero_extendqisi2
+  81:./UserSrc/Libs/Logger/debug.c ****             buf[offs++] = hex[*ptr & 0x0f];
+ 376              		.loc 1 81 25 view .LVU74
+ 377 0056 1C49     		ldr	r1, .L35+12
+ 378 0058 01F80C30 		strb	r3, [r1, ip]
+  82:./UserSrc/Libs/Logger/debug.c ****             buf[offs++] = ' ';
+ 379              		.loc 1 82 13 is_stmt 1 view .LVU75
+  82:./UserSrc/Libs/Logger/debug.c ****             buf[offs++] = ' ';
+ 380              		.loc 1 82 31 is_stmt 0 view .LVU76
+ 381 005c 14F8013B 		ldrb	r3, [r4], #1	@ zero_extendqisi2
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckrSinN.s 			page 10
+
+
+ 382              	.LVL25:
+  82:./UserSrc/Libs/Logger/debug.c ****             buf[offs++] = ' ';
+ 383              		.loc 1 82 36 view .LVU77
+ 384 0060 03F00F03 		and	r3, r3, #15
+  82:./UserSrc/Libs/Logger/debug.c ****             buf[offs++] = ' ';
+ 385              		.loc 1 82 21 view .LVU78
+ 386 0064 0CF10202 		add	r2, ip, #2
+ 387              	.LVL26:
+  82:./UserSrc/Libs/Logger/debug.c ****             buf[offs++] = ' ';
+ 388              		.loc 1 82 30 view .LVU79
+ 389 0068 1833     		adds	r3, r3, #24
+ 390 006a 6B44     		add	r3, sp, r3
+ 391 006c 13F8143C 		ldrb	r3, [r3, #-20]	@ zero_extendqisi2
+  82:./UserSrc/Libs/Logger/debug.c ****             buf[offs++] = ' ';
+ 392              		.loc 1 82 25 view .LVU80
+ 393 0070 01F80E30 		strb	r3, [r1, lr]
+  83:./UserSrc/Libs/Logger/debug.c ****             ptr++;
+ 394              		.loc 1 83 13 is_stmt 1 view .LVU81
+ 395              	.LVL27:
+  83:./UserSrc/Libs/Logger/debug.c ****             ptr++;
+ 396              		.loc 1 83 25 is_stmt 0 view .LVU82
+ 397 0074 4FF0200E 		mov	lr, #32
+ 398 0078 01F802E0 		strb	lr, [r1, r2]
+ 399 007c 0CF1030C 		add	ip, ip, #3
+ 400              	.LVL28:
+  84:./UserSrc/Libs/Logger/debug.c ****         }
+ 401              		.loc 1 84 13 is_stmt 1 view .LVU83
+  79:./UserSrc/Libs/Logger/debug.c ****         {
+ 402              		.loc 1 79 105 discriminator 3 view .LVU84
+ 403 0080 0130     		adds	r0, r0, #1
+ 404              	.LVL29:
+ 405              	.L29:
+  79:./UserSrc/Libs/Logger/debug.c ****         {
+ 406              		.loc 1 79 23 discriminator 1 view .LVU85
+  79:./UserSrc/Libs/Logger/debug.c ****         {
+ 407              		.loc 1 79 95 is_stmt 0 discriminator 1 view .LVU86
+ 408 0082 2B46     		mov	r3, r5
+ 409 0084 102D     		cmp	r5, #16
+ 410 0086 A8BF     		it	ge
+ 411 0088 1023     		movge	r3, #16
+  79:./UserSrc/Libs/Logger/debug.c ****         {
+ 412              		.loc 1 79 23 discriminator 1 view .LVU87
+ 413 008a 8342     		cmp	r3, r0
+ 414 008c DBD8     		bhi	.L30
+  86:./UserSrc/Libs/Logger/debug.c ****         log_message(level, "%s", buf);
+ 415              		.loc 1 86 9 is_stmt 1 view .LVU88
+  86:./UserSrc/Libs/Logger/debug.c ****         log_message(level, "%s", buf);
+ 416              		.loc 1 86 19 is_stmt 0 view .LVU89
+ 417 008e 0E4A     		ldr	r2, .L35+12
+ 418 0090 0023     		movs	r3, #0
+ 419 0092 02F80C30 		strb	r3, [r2, ip]
+  87:./UserSrc/Libs/Logger/debug.c ****         if (size < LOG_MAX_HEXDUMP_BYTE_PER_LINE)
+ 420              		.loc 1 87 9 is_stmt 1 view .LVU90
+ 421 0096 0E49     		ldr	r1, .L35+20
+ 422 0098 3046     		mov	r0, r6
+ 423              	.LVL30:
+  87:./UserSrc/Libs/Logger/debug.c ****         if (size < LOG_MAX_HEXDUMP_BYTE_PER_LINE)
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckrSinN.s 			page 11
+
+
+ 424              		.loc 1 87 9 is_stmt 0 view .LVU91
+ 425 009a FFF7FEFF 		bl	log_message
+ 426              	.LVL31:
+  88:./UserSrc/Libs/Logger/debug.c ****             break;
+ 427              		.loc 1 88 9 is_stmt 1 view .LVU92
+  88:./UserSrc/Libs/Logger/debug.c ****             break;
+ 428              		.loc 1 88 12 is_stmt 0 view .LVU93
+ 429 009e 0F2D     		cmp	r5, #15
+ 430 00a0 BBDD     		ble	.L24
+  90:./UserSrc/Libs/Logger/debug.c ****         offs = 0;
+ 431              		.loc 1 90 9 is_stmt 1 view .LVU94
+  90:./UserSrc/Libs/Logger/debug.c ****         offs = 0;
+ 432              		.loc 1 90 14 is_stmt 0 view .LVU95
+ 433 00a2 103D     		subs	r5, r5, #16
+ 434              	.LVL32:
+  91:./UserSrc/Libs/Logger/debug.c ****     }
+ 435              		.loc 1 91 9 is_stmt 1 view .LVU96
+ 436              	.L28:
+  76:./UserSrc/Libs/Logger/debug.c ****     {
+ 437              		.loc 1 76 17 view .LVU97
+ 438 00a4 002D     		cmp	r5, #0
+ 439 00a6 B8DD     		ble	.L24
+  78:./UserSrc/Libs/Logger/debug.c ****         for (i = 0; i < (size > LOG_MAX_HEXDUMP_BYTE_PER_LINE ? LOG_MAX_HEXDUMP_BYTE_PER_LINE : siz
+ 440              		.loc 1 78 9 view .LVU98
+ 441 00a8 2246     		mov	r2, r4
+ 442 00aa 0A49     		ldr	r1, .L35+24
+ 443 00ac 3046     		mov	r0, r6
+ 444 00ae FFF7FEFF 		bl	log_message
+ 445              	.LVL33:
+  79:./UserSrc/Libs/Logger/debug.c ****         {
+ 446              		.loc 1 79 9 view .LVU99
+  79:./UserSrc/Libs/Logger/debug.c ****         {
+ 447              		.loc 1 79 9 is_stmt 0 view .LVU100
+ 448 00b2 4FF0000C 		mov	ip, #0
+  79:./UserSrc/Libs/Logger/debug.c ****         {
+ 449              		.loc 1 79 16 view .LVU101
+ 450 00b6 6046     		mov	r0, ip
+  79:./UserSrc/Libs/Logger/debug.c ****         {
+ 451              		.loc 1 79 9 view .LVU102
+ 452 00b8 E3E7     		b	.L29
+ 453              	.L36:
+ 454 00ba 00BF     		.align	2
+ 455              	.L35:
+ 456 00bc 00000000 		.word	write_callback
+ 457 00c0 00000000 		.word	logLevel
+ 458 00c4 28000000 		.word	.LC0
+ 459 00c8 00000000 		.word	buf.0
+ 460 00cc 00000000 		.word	.LC1
+ 461 00d0 24000000 		.word	.LC3
+ 462 00d4 1C000000 		.word	.LC2
+ 463              		.cfi_endproc
+ 464              	.LFE4:
+ 466              		.section	.bss.buf.0,"aw",%nobits
+ 467              		.align	2
+ 470              	buf.0:
+ 471 0000 00000000 		.space	49
+ 471      00000000 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckrSinN.s 			page 12
+
+
+ 471      00000000 
+ 471      00000000 
+ 471      00000000 
+ 472              		.section	.bss.buf.1,"aw",%nobits
+ 473              		.align	2
+ 476              	buf.1:
+ 477 0000 00000000 		.space	160
+ 477      00000000 
+ 477      00000000 
+ 477      00000000 
+ 477      00000000 
+ 478              		.section	.data.logLevel,"aw"
+ 481              	logLevel:
+ 482 0000 01       		.byte	1
+ 483              		.global	write_callback
+ 484              		.section	.bss.write_callback,"aw",%nobits
+ 485              		.align	2
+ 488              	write_callback:
+ 489 0000 00000000 		.space	4
+ 490              		.text
+ 491              	.Letext0:
+ 492              		.file 2 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/lib/gcc/arm-none-eabi/14
+ 493              		.file 3 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/ma
+ 494              		.file 4 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/sy
+ 495              		.file 5 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/lib/gcc/arm-none-eabi/14
+ 496              		.file 6 "./UserSrc/Libs/Logger/debug.h"
+ 497              		.file 7 "<built-in>"
+ 498              		.file 8 "./UserSrc/Libs/Logger/debug_printf.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\cckrSinN.s 			page 13
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 debug.c
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:20     .text.LoggerInit:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:26     .text.LoggerInit:00000000 LoggerInit
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:47     .text.LoggerInit:0000000c $d
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:488    .bss.write_callback:00000000 write_callback
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:481    .data.logLevel:00000000 logLevel
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:53     .text.log_enabled:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:59     .text.log_enabled:00000000 log_enabled
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:89     .text.log_enabled:00000010 $d
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:94     .text.log_message:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:100    .text.log_message:00000000 log_message
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:207    .text.log_message:00000050 $d
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:476    .bss.buf.1:00000000 buf.1
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:214    .text.out_byte:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:220    .text.out_byte:00000000 out_byte
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:261    .text.out_byte:00000020 $d
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:266    .rodata.log_hexdump.str1.4:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:279    .text.log_hexdump:00000000 $t
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:285    .text.log_hexdump:00000000 log_hexdump
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:456    .text.log_hexdump:000000bc $d
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:470    .bss.buf.0:00000000 buf.0
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:467    .bss.buf.0:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:473    .bss.buf.1:00000000 $d
+C:\Users\HP\AppData\Local\Temp\cckrSinN.s:485    .bss.write_callback:00000000 $d
+
+UNDEFINED SYMBOLS
+vsnprintf_

@@ -1,0 +1,1703 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"os_cpu_c.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c"
+  19              		.section	.text.OSIdleTaskHook,"ax",%progbits
+  20              		.align	1
+  21              		.global	OSIdleTaskHook
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	OSIdleTaskHook:
+  27              	.LFB0:
+   1:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** /*
+   2:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+   3:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                              uC/OS-III
+   4:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                        The Real-Time Kernel
+   5:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+   6:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    Copyright 2009-2020 Silicon Laboratories Inc. www.silabs.com
+   7:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+   8:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                 SPDX-License-Identifier: APACHE-2.0
+   9:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+  10:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *               This software is subject to an open source license and is distributed by
+  11:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                Silicon Laboratories Inc. pursuant to the terms of the Apache License,
+  12:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    Version 2.0 available at www.apache.org/licenses/LICENSE-2.0.
+  13:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+  14:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+  15:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** */
+  16:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+  17:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** /*
+  18:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+  19:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+  20:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                             ARMv7-M Port
+  21:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+  22:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * File    : os_cpu_c.c
+  23:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Version : V3.08.00
+  24:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+  25:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * For     : ARMv7-M Cortex-M
+  26:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Mode    : Thumb-2 ISA
+  27:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+  28:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Note(s) : (1) This port supports the ARM Cortex-M3, Cortex-M4 and Cortex-M7 architectures.
+  29:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *           (2) It has been tested with the following Hardware Floating Point Unit.
+  30:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *               (a) Single-precision: FPv4-SP-D16-M and FPv5-SP-D16-M
+  31:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *               (b) Double-precision: FPv5-D16-M
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 2
+
+
+  32:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+  33:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** */
+  34:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+  35:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #define   OS_CPU_GLOBALS
+  36:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+  37:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #ifdef VSC_INCLUDE_SOURCE_FILE_NAMES
+  38:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** const  CPU_CHAR  *os_cpu_c__c = "$Id: $";
+  39:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+  40:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+  41:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+  42:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** /*
+  43:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+  44:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                             INCLUDE FILES
+  45:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+  46:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** */
+  47:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+  48:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #include  "../../../Source/os.h"
+  49:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+  50:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+  51:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #ifdef __cplusplus
+  52:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** extern  "C" {
+  53:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+  54:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+  55:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** /*
+  56:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+  57:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                       LOCAL GLOBAL VARIABLES
+  58:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+  59:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** */
+  60:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+  61:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** CPU_INT32U  OS_KA_BASEPRI_Boundary;                             /* Base Priority boundary.         
+  62:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+  63:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+  64:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** /*
+  65:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+  66:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                         FLOATING POINT DEFINES
+  67:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+  68:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** */
+  69:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+  70:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #define  CPU_REG_FP_FPCCR              (*((CPU_REG32 *)0xE000EF34uL))   /* Floating-Point Context C
+  71:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+  72:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****                                                                         /* Enabled FP lazy stacking
+  73:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****                                                                         /* ..automatic state saving
+  74:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #define  CPU_REG_FPCCR_LAZY_STK                        0xC0000000uL
+  75:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+  76:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+  77:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** /*
+  78:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+  79:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                           IDLE TASK HOOK
+  80:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+  81:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Description: This function is called by the idle task.  This hook has been added to allow you to 
+  82:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *              such things as STOP the CPU to conserve power.
+  83:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+  84:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Arguments  : None.
+  85:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+  86:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Note(s)    : None.
+  87:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+  88:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** */
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 3
+
+
+  89:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+  90:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** void  OSIdleTaskHook (void)
+  91:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** {
+  28              		.loc 1 91 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32 0000 08B5     		push	{r3, lr}
+  33              	.LCFI0:
+  34              		.cfi_def_cfa_offset 8
+  35              		.cfi_offset 3, -8
+  36              		.cfi_offset 14, -4
+  92:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if OS_CFG_APP_HOOKS_EN > 0u
+  93:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     if (OS_AppIdleTaskHookPtr != (OS_APP_HOOK_VOID)0) {
+  37              		.loc 1 93 5 view .LVU1
+  38              		.loc 1 93 31 is_stmt 0 view .LVU2
+  39 0002 024B     		ldr	r3, .L4
+  40 0004 1B68     		ldr	r3, [r3]
+  41              		.loc 1 93 8 view .LVU3
+  42 0006 03B1     		cbz	r3, .L1
+  94:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****         (*OS_AppIdleTaskHookPtr)();
+  43              		.loc 1 94 9 is_stmt 1 view .LVU4
+  44              		.loc 1 94 10 is_stmt 0 view .LVU5
+  45 0008 9847     		blx	r3
+  46              	.LVL0:
+  47              	.L1:
+  95:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     }
+  96:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+  97:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** }
+  48              		.loc 1 97 1 view .LVU6
+  49 000a 08BD     		pop	{r3, pc}
+  50              	.L5:
+  51              		.align	2
+  52              	.L4:
+  53 000c 00000000 		.word	OS_AppIdleTaskHookPtr
+  54              		.cfi_endproc
+  55              	.LFE0:
+  57              		.section	.text.OSInitHook,"ax",%progbits
+  58              		.align	1
+  59              		.global	OSInitHook
+  60              		.syntax unified
+  61              		.thumb
+  62              		.thumb_func
+  64              	OSInitHook:
+  65              	.LFB1:
+  98:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+  99:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 100:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** /*
+ 101:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 102:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                       OS INITIALIZATION HOOK
+ 103:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 104:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Description: This function is called by OSInit() at the beginning of OSInit().
+ 105:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 106:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Arguments  : None.
+ 107:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 108:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Note(s)    : 1) When using hardware floating point please do the following during the reset handl
+ 109:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                 a) Set full access for CP10 & CP11 bits in CPACR register.
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 4
+
+
+ 110:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                 b) Set bits ASPEN and LSPEN in FPCCR register.
+ 111:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 112:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** */
+ 113:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 114:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** void  OSInitHook (void)
+ 115:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** {
+  66              		.loc 1 115 1 is_stmt 1 view -0
+  67              		.cfi_startproc
+  68              		@ args = 0, pretend = 0, frame = 0
+  69              		@ frame_needed = 0, uses_anonymous_args = 0
+  70              		@ link register save eliminated.
+ 116:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if (OS_CPU_ARM_FP_EN > 0u)
+ 117:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     CPU_INT32U   reg_val;
+  71              		.loc 1 117 5 view .LVU8
+ 118:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 119:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****                                                                 /* 8-byte align the ISR stack.     
+ 120:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     OS_CPU_ExceptStkBase = (CPU_STK *)(OSCfg_ISRStkBasePtr + OSCfg_ISRStkSize);
+  72              		.loc 1 120 5 view .LVU9
+  73              		.loc 1 120 60 is_stmt 0 view .LVU10
+  74 0000 0C4B     		ldr	r3, .L9
+  75 0002 1A68     		ldr	r2, [r3]
+  76              		.loc 1 120 28 view .LVU11
+  77 0004 0C4B     		ldr	r3, .L9+4
+  78 0006 1B68     		ldr	r3, [r3]
+  79 0008 03EB8203 		add	r3, r3, r2, lsl #2
+  80              		.loc 1 120 26 view .LVU12
+  81 000c 0B4A     		ldr	r2, .L9+8
+  82 000e 1360     		str	r3, [r2]
+ 121:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     OS_CPU_ExceptStkBase = (CPU_STK *)((CPU_STK)(OS_CPU_ExceptStkBase) & 0xFFFFFFF8);
+  83              		.loc 1 121 5 is_stmt 1 view .LVU13
+  84              		.loc 1 121 72 is_stmt 0 view .LVU14
+  85 0010 23F00703 		bic	r3, r3, #7
+  86              		.loc 1 121 26 view .LVU15
+  87 0014 1360     		str	r3, [r2]
+ 122:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 123:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if (OS_CPU_ARM_FP_EN > 0u)
+ 124:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     reg_val = CPU_REG_FP_FPCCR;                                 /* Check the floating point mode.  
+  88              		.loc 1 124 5 is_stmt 1 view .LVU16
+  89              		.loc 1 124 13 is_stmt 0 view .LVU17
+  90 0016 4FF0E023 		mov	r3, #-536813568
+  91 001a D3F8343F 		ldr	r3, [r3, #3892]
+  92              	.LVL1:
+ 125:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     if ((reg_val & CPU_REG_FPCCR_LAZY_STK) != CPU_REG_FPCCR_LAZY_STK) {
+  93              		.loc 1 125 5 is_stmt 1 view .LVU18
+  94              		.loc 1 125 18 is_stmt 0 view .LVU19
+  95 001e 03F04043 		and	r3, r3, #-1073741824
+  96              	.LVL2:
+  97              		.loc 1 125 8 view .LVU20
+  98 0022 B3F1404F 		cmp	r3, #-1073741824
+  99 0026 00D0     		beq	.L7
+ 100              	.L8:
+ 126:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****         while (1u) {                                            /* See Note (1).                   
+ 101              		.loc 1 126 9 is_stmt 1 view .LVU21
+ 127:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****             ;
+ 102              		.loc 1 127 13 view .LVU22
+ 126:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****         while (1u) {                                            /* See Note (1).                   
+ 103              		.loc 1 126 15 view .LVU23
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 5
+
+
+ 104 0028 FEE7     		b	.L8
+ 105              	.L7:
+ 128:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****         }
+ 129:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     }
+ 130:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 131:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****                                                                 /* Set BASEPRI boundary from the co
+ 132:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     OS_KA_BASEPRI_Boundary = (CPU_INT32U)(CPU_CFG_KA_IPL_BOUNDARY << (8u - CPU_CFG_NVIC_PRIO_BITS))
+ 106              		.loc 1 132 5 view .LVU24
+ 107              		.loc 1 132 28 is_stmt 0 view .LVU25
+ 108 002a 054B     		ldr	r3, .L9+12
+ 109 002c 4022     		movs	r2, #64
+ 110 002e 1A60     		str	r2, [r3]
+ 133:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** }
+ 111              		.loc 1 133 1 view .LVU26
+ 112 0030 7047     		bx	lr
+ 113              	.L10:
+ 114 0032 00BF     		.align	2
+ 115              	.L9:
+ 116 0034 00000000 		.word	OSCfg_ISRStkSize
+ 117 0038 00000000 		.word	OSCfg_ISRStkBasePtr
+ 118 003c 00000000 		.word	OS_CPU_ExceptStkBase
+ 119 0040 00000000 		.word	OS_KA_BASEPRI_Boundary
+ 120              		.cfi_endproc
+ 121              	.LFE1:
+ 123              		.section	.text.OSStatTaskHook,"ax",%progbits
+ 124              		.align	1
+ 125              		.global	OSStatTaskHook
+ 126              		.syntax unified
+ 127              		.thumb
+ 128              		.thumb_func
+ 130              	OSStatTaskHook:
+ 131              	.LFB2:
+ 134:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 135:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 136:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** /*
+ 137:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 138:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                           REDZONE HIT HOOK
+ 139:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 140:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Description: This function is called when a task's stack overflowed.
+ 141:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 142:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Arguments  : p_tcb        Pointer to the task control block of the offending task. NULL if ISR.
+ 143:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 144:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Note(s)    : None.
+ 145:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 146:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** */
+ 147:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if (OS_CFG_TASK_STK_REDZONE_EN > 0u)
+ 148:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** void  OSRedzoneHitHook (OS_TCB  *p_tcb)
+ 149:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** {
+ 150:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if OS_CFG_APP_HOOKS_EN > 0u
+ 151:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     if (OS_AppRedzoneHitHookPtr != (OS_APP_HOOK_TCB)0) {
+ 152:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****         (*OS_AppRedzoneHitHookPtr)(p_tcb);
+ 153:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     } else {
+ 154:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****         CPU_SW_EXCEPTION(;);
+ 155:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     }
+ 156:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #else
+ 157:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     (void)p_tcb;                                                /* Prevent compiler warning        
+ 158:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     CPU_SW_EXCEPTION(;);
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 6
+
+
+ 159:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 160:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** }
+ 161:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 162:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 163:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 164:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** /*
+ 165:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 166:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                         STATISTIC TASK HOOK
+ 167:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 168:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Description: This function is called every second by uC/OS-III's statistics task.  This allows yo
+ 169:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *              application to add functionality to the statistics task.
+ 170:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 171:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Arguments  : None.
+ 172:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 173:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Note(s)    : None.
+ 174:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 175:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** */
+ 176:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 177:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** void  OSStatTaskHook (void)
+ 178:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** {
+ 132              		.loc 1 178 1 is_stmt 1 view -0
+ 133              		.cfi_startproc
+ 134              		@ args = 0, pretend = 0, frame = 0
+ 135              		@ frame_needed = 0, uses_anonymous_args = 0
+ 136 0000 08B5     		push	{r3, lr}
+ 137              	.LCFI1:
+ 138              		.cfi_def_cfa_offset 8
+ 139              		.cfi_offset 3, -8
+ 140              		.cfi_offset 14, -4
+ 179:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if OS_CFG_APP_HOOKS_EN > 0u
+ 180:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     if (OS_AppStatTaskHookPtr != (OS_APP_HOOK_VOID)0) {
+ 141              		.loc 1 180 5 view .LVU28
+ 142              		.loc 1 180 31 is_stmt 0 view .LVU29
+ 143 0002 024B     		ldr	r3, .L14
+ 144 0004 1B68     		ldr	r3, [r3]
+ 145              		.loc 1 180 8 view .LVU30
+ 146 0006 03B1     		cbz	r3, .L11
+ 181:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****         (*OS_AppStatTaskHookPtr)();
+ 147              		.loc 1 181 9 is_stmt 1 view .LVU31
+ 148              		.loc 1 181 10 is_stmt 0 view .LVU32
+ 149 0008 9847     		blx	r3
+ 150              	.LVL3:
+ 151              	.L11:
+ 182:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     }
+ 183:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 184:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** }
+ 152              		.loc 1 184 1 view .LVU33
+ 153 000a 08BD     		pop	{r3, pc}
+ 154              	.L15:
+ 155              		.align	2
+ 156              	.L14:
+ 157 000c 00000000 		.word	OS_AppStatTaskHookPtr
+ 158              		.cfi_endproc
+ 159              	.LFE2:
+ 161              		.section	.text.OSTaskCreateHook,"ax",%progbits
+ 162              		.align	1
+ 163              		.global	OSTaskCreateHook
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 7
+
+
+ 164              		.syntax unified
+ 165              		.thumb
+ 166              		.thumb_func
+ 168              	OSTaskCreateHook:
+ 169              	.LVL4:
+ 170              	.LFB3:
+ 185:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 186:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 187:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** /*
+ 188:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 189:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          TASK CREATION HOOK
+ 190:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 191:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Description: This function is called when a task is created.
+ 192:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 193:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Arguments  : p_tcb        Pointer to the task control block of the task being created.
+ 194:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 195:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Note(s)    : None.
+ 196:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 197:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** */
+ 198:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 199:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** void  OSTaskCreateHook (OS_TCB  *p_tcb)
+ 200:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** {
+ 171              		.loc 1 200 1 is_stmt 1 view -0
+ 172              		.cfi_startproc
+ 173              		@ args = 0, pretend = 0, frame = 0
+ 174              		@ frame_needed = 0, uses_anonymous_args = 0
+ 175              		.loc 1 200 1 is_stmt 0 view .LVU35
+ 176 0000 08B5     		push	{r3, lr}
+ 177              	.LCFI2:
+ 178              		.cfi_def_cfa_offset 8
+ 179              		.cfi_offset 3, -8
+ 180              		.cfi_offset 14, -4
+ 201:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if OS_CFG_APP_HOOKS_EN > 0u
+ 202:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     if (OS_AppTaskCreateHookPtr != (OS_APP_HOOK_TCB)0) {
+ 181              		.loc 1 202 5 is_stmt 1 view .LVU36
+ 182              		.loc 1 202 33 is_stmt 0 view .LVU37
+ 183 0002 024B     		ldr	r3, .L19
+ 184 0004 1B68     		ldr	r3, [r3]
+ 185              		.loc 1 202 8 view .LVU38
+ 186 0006 03B1     		cbz	r3, .L16
+ 203:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****         (*OS_AppTaskCreateHookPtr)(p_tcb);
+ 187              		.loc 1 203 9 is_stmt 1 view .LVU39
+ 188              		.loc 1 203 10 is_stmt 0 view .LVU40
+ 189 0008 9847     		blx	r3
+ 190              	.LVL5:
+ 191              	.L16:
+ 204:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     }
+ 205:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #else
+ 206:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     (void)p_tcb;                                                /* Prevent compiler warning        
+ 207:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 208:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** }
+ 192              		.loc 1 208 1 view .LVU41
+ 193 000a 08BD     		pop	{r3, pc}
+ 194              	.L20:
+ 195              		.align	2
+ 196              	.L19:
+ 197 000c 00000000 		.word	OS_AppTaskCreateHookPtr
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 8
+
+
+ 198              		.cfi_endproc
+ 199              	.LFE3:
+ 201              		.section	.text.OSTaskDelHook,"ax",%progbits
+ 202              		.align	1
+ 203              		.global	OSTaskDelHook
+ 204              		.syntax unified
+ 205              		.thumb
+ 206              		.thumb_func
+ 208              	OSTaskDelHook:
+ 209              	.LVL6:
+ 210              	.LFB4:
+ 209:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 210:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 211:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** /*
+ 212:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 213:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                           TASK DELETION HOOK
+ 214:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 215:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Description: This function is called when a task is deleted.
+ 216:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 217:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Arguments  : p_tcb        Pointer to the task control block of the task being deleted.
+ 218:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 219:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Note(s)    : None.
+ 220:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 221:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** */
+ 222:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 223:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** void  OSTaskDelHook (OS_TCB  *p_tcb)
+ 224:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** {
+ 211              		.loc 1 224 1 is_stmt 1 view -0
+ 212              		.cfi_startproc
+ 213              		@ args = 0, pretend = 0, frame = 0
+ 214              		@ frame_needed = 0, uses_anonymous_args = 0
+ 215              		.loc 1 224 1 is_stmt 0 view .LVU43
+ 216 0000 08B5     		push	{r3, lr}
+ 217              	.LCFI3:
+ 218              		.cfi_def_cfa_offset 8
+ 219              		.cfi_offset 3, -8
+ 220              		.cfi_offset 14, -4
+ 225:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if OS_CFG_APP_HOOKS_EN > 0u
+ 226:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     if (OS_AppTaskDelHookPtr != (OS_APP_HOOK_TCB)0) {
+ 221              		.loc 1 226 5 is_stmt 1 view .LVU44
+ 222              		.loc 1 226 30 is_stmt 0 view .LVU45
+ 223 0002 024B     		ldr	r3, .L24
+ 224 0004 1B68     		ldr	r3, [r3]
+ 225              		.loc 1 226 8 view .LVU46
+ 226 0006 03B1     		cbz	r3, .L21
+ 227:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****         (*OS_AppTaskDelHookPtr)(p_tcb);
+ 227              		.loc 1 227 9 is_stmt 1 view .LVU47
+ 228              		.loc 1 227 10 is_stmt 0 view .LVU48
+ 229 0008 9847     		blx	r3
+ 230              	.LVL7:
+ 231              	.L21:
+ 228:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     }
+ 229:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #else
+ 230:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     (void)p_tcb;                                                /* Prevent compiler warning        
+ 231:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 232:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** }
+ 232              		.loc 1 232 1 view .LVU49
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 9
+
+
+ 233 000a 08BD     		pop	{r3, pc}
+ 234              	.L25:
+ 235              		.align	2
+ 236              	.L24:
+ 237 000c 00000000 		.word	OS_AppTaskDelHookPtr
+ 238              		.cfi_endproc
+ 239              	.LFE4:
+ 241              		.section	.text.OSTaskReturnHook,"ax",%progbits
+ 242              		.align	1
+ 243              		.global	OSTaskReturnHook
+ 244              		.syntax unified
+ 245              		.thumb
+ 246              		.thumb_func
+ 248              	OSTaskReturnHook:
+ 249              	.LVL8:
+ 250              	.LFB5:
+ 233:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 234:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 235:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** /*
+ 236:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 237:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                            TASK RETURN HOOK
+ 238:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 239:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Description: This function is called if a task accidentally returns.  In other words, a task shou
+ 240:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *              either be an infinite loop or delete itself when done.
+ 241:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 242:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Arguments  : p_tcb        Pointer to the task control block of the task that is returning.
+ 243:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 244:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Note(s)    : None.
+ 245:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 246:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** */
+ 247:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 248:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** void  OSTaskReturnHook (OS_TCB  *p_tcb)
+ 249:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** {
+ 251              		.loc 1 249 1 is_stmt 1 view -0
+ 252              		.cfi_startproc
+ 253              		@ args = 0, pretend = 0, frame = 0
+ 254              		@ frame_needed = 0, uses_anonymous_args = 0
+ 255              		.loc 1 249 1 is_stmt 0 view .LVU51
+ 256 0000 08B5     		push	{r3, lr}
+ 257              	.LCFI4:
+ 258              		.cfi_def_cfa_offset 8
+ 259              		.cfi_offset 3, -8
+ 260              		.cfi_offset 14, -4
+ 250:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if OS_CFG_APP_HOOKS_EN > 0u
+ 251:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     if (OS_AppTaskReturnHookPtr != (OS_APP_HOOK_TCB)0) {
+ 261              		.loc 1 251 5 is_stmt 1 view .LVU52
+ 262              		.loc 1 251 33 is_stmt 0 view .LVU53
+ 263 0002 024B     		ldr	r3, .L29
+ 264 0004 1B68     		ldr	r3, [r3]
+ 265              		.loc 1 251 8 view .LVU54
+ 266 0006 03B1     		cbz	r3, .L26
+ 252:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****         (*OS_AppTaskReturnHookPtr)(p_tcb);
+ 267              		.loc 1 252 9 is_stmt 1 view .LVU55
+ 268              		.loc 1 252 10 is_stmt 0 view .LVU56
+ 269 0008 9847     		blx	r3
+ 270              	.LVL9:
+ 271              	.L26:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 10
+
+
+ 253:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     }
+ 254:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #else
+ 255:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     (void)p_tcb;                                                /* Prevent compiler warning        
+ 256:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 257:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** }
+ 272              		.loc 1 257 1 view .LVU57
+ 273 000a 08BD     		pop	{r3, pc}
+ 274              	.L30:
+ 275              		.align	2
+ 276              	.L29:
+ 277 000c 00000000 		.word	OS_AppTaskReturnHookPtr
+ 278              		.cfi_endproc
+ 279              	.LFE5:
+ 281              		.section	.text.OSTaskStkInit,"ax",%progbits
+ 282              		.align	1
+ 283              		.global	OSTaskStkInit
+ 284              		.syntax unified
+ 285              		.thumb
+ 286              		.thumb_func
+ 288              	OSTaskStkInit:
+ 289              	.LVL10:
+ 290              	.LFB6:
+ 258:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 259:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 260:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** /*
+ 261:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 262:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                        INITIALIZE A TASK'S STACK
+ 263:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 264:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Description: This function is called by either OSTaskCreate() or OSTaskCreateExt() to initialize 
+ 265:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *              stack frame of the task being created.  This function is highly processor specific.
+ 266:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 267:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Arguments  : p_task       Pointer to the task entry point address.
+ 268:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 269:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *              p_arg        Pointer to a user supplied data area that will be passed to the task
+ 270:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                               when the task first executes.
+ 271:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 272:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *              p_stk_base   Pointer to the base address of the stack.
+ 273:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 274:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *              stk_size     Size of the stack, in number of CPU_STK elements.
+ 275:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 276:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *              opt          Options used to alter the behavior of OS_Task_StkInit().
+ 277:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                            (see OS.H for OS_TASK_OPT_xxx).
+ 278:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 279:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Returns    : Always returns the location of the new top-of-stack once the processor registers hav
+ 280:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *              been placed on the stack in the proper order.
+ 281:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 282:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Note(s)    : (1) Interrupts are enabled when task starts executing.
+ 283:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 284:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *              (2) All tasks run in Thread mode, using process stack.
+ 285:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 286:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *              (3) There are two different stack frames depending on whether the Floating-Point(FP)
+ 287:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                  co-processor is enabled or not.
+ 288:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 289:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                  (a) The stack frame shown in the diagram is used when the Co-processor Access Co
+ 290:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                      Register(CPACR) is disabling the Floating Point Unit. In this case, the FP
+ 291:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                      registers(S0- S31) & FP Status Control(FPSCR) register are not saved in the 
+ 292:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 11
+
+
+ 293:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                  (b) The stack frame shown in the diagram is used when the Floating Point Unit is
+ 294:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                      that is, CP10 and CP11 field in CPACR are ones and FPCCR sets bits ASPEN and
+ 295:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 296:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                      (1) When enabling the FPU through CPACR, make sure to set bits ASPEN and LSP
+ 297:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                          Floating-Point Context Control Register (FPCCR).
+ 298:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 299:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          +-------------+
+ 300:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          |             |
+ 301:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          +-------------+
+ 302:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          |             |
+ 303:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          +-------------+
+ 304:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          |    FPSCR    |
+ 305:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          +-------------+
+ 306:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          |     S15     |
+ 307:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          +-------------+
+ 308:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          |     S14     |
+ 309:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          +-------------+
+ 310:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          |     S13     |
+ 311:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          +-------------+
+ 312:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                                .
+ 313:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                                .
+ 314:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                                .
+ 315:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          +-------------+
+ 316:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          |     S2      |
+ 317:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          +-------------+
+ 318:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          |     S1      |
+ 319:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    +-------------+       +-------------+
+ 320:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    |             |       |     S0      |
+ 321:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    +-------------+       +-------------+
+ 322:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    |    xPSR     |       |    xPSR     |
+ 323:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    +-------------+       +-------------+
+ 324:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    | Return Addr |       | Return Addr |
+ 325:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    +-------------+       +-------------+
+ 326:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    |  LR(R14)    |       |   LR(R14)   |
+ 327:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    +-------------+       +-------------+
+ 328:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    |    R12      |       |     R12     |
+ 329:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    +-------------+       +-------------+
+ 330:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    |    R3       |       |     R3      |
+ 331:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    +-------------+       +-------------+
+ 332:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    |    R2       |       |     R0      |
+ 333:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    +-------------+       +-------------+
+ 334:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    |    R1       |       |     R1      |
+ 335:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    +-------------+       +-------------+
+ 336:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    |    R0       |       |     R0      |
+ 337:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    +-------------+       +-------------+
+ 338:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    | EXEC_RETURN |       | EXEC_RETURN |
+ 339:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    +-------------+       +-------------+
+ 340:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    |    R11      |       |     R11     |
+ 341:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    +-------------+       +-------------+
+ 342:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    |    R10      |       |     R10     |
+ 343:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    +-------------+       +-------------+
+ 344:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    |    R9       |       |     R9      |
+ 345:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    +-------------+       +-------------+
+ 346:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    |    R8       |       |     R8      |
+ 347:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    +-------------+       +-------------+
+ 348:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    |    R7       |       |     R7      |
+ 349:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    +-------------+       +-------------+
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 12
+
+
+ 350:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    |    R6       |       |     R6      |
+ 351:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    +-------------+       +-------------+
+ 352:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    |    R5       |       |     R5      |
+ 353:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    +-------------+       +-------------+
+ 354:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    |    R4       |       |     R4      |
+ 355:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    +-------------+       +-------------+
+ 356:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                          (a)             |     S31     |
+ 357:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          +-------------+
+ 358:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          |     S30     |
+ 359:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          +-------------+
+ 360:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          |     S29     |
+ 361:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****                                            +-------------+
+ 362:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                                .
+ 363:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                                .
+ 364:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                                .
+ 365:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          +-------------+
+ 366:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          |     S17     |
+ 367:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****                                            +-------------+
+ 368:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          |     S16     |
+ 369:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          +-------------+
+ 370:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                               (b)
+ 371:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 372:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *             (4) The SP must be 8-byte aligned in conforming to the Procedure Call Standard for th
+ 373:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 374:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                    (a) Section 2.1 of the  ABI for the ARM Architecture Advisory Note. SP must be
+ 375:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                        on entry to AAPCS-Conforming functions states :
+ 376:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 377:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                        The Procedure Call Standard for the ARM Architecture [AAPCS] requires prim
+ 378:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                        data types to be naturally aligned according to their sizes (for size = 1,
+ 379:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                        Doing otherwise creates more problems than it solves.
+ 380:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 381:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                        In return for preserving the natural alignment of data, conforming code is
+ 382:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                        to rely on that alignment. To support aligning data allocated on the stack
+ 383:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                        pointer (SP) is required to be 8-byte aligned on entry to a conforming fun
+ 384:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                        practice this requirement is met if:
+ 385:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 386:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                           (1) At each call site, the current size of the calling function's stack
+ 387:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                               This places an obligation on compilers and assembly language progra
+ 388:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 389:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                           (2) SP is a multiple of 8 when control first enters a program.
+ 390:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                               This places an obligation on authors of low level OS, RTOS, and run
+ 391:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                               code to align SP at all points at which control first enters
+ 392:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                               a body of (AAPCS-conforming) code.
+ 393:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 394:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                       In turn, this requires the value of SP to be aligned to 0 modulo 8:
+ 395:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 396:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                           (3) By exception handlers, before calling AAPCS-conforming code.
+ 397:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 398:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                           (4) By OS/RTOS/run-time system code, before giving control to an applic
+ 399:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 400:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                 (b) Section 2.3.1 corrective steps from the the SP must be 8-byte aligned on entr
+ 401:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                     to AAPCS-conforming functions advisory note also states.
+ 402:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 403:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                     " This requirement extends to operating systems and run-time code for all arc
+ 404:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                       prior to ARMV7 and to the A, R and M architecture profiles thereafter. Spec
+ 405:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                       associated with ARMV7M are discussed in section 2.3.3"
+ 406:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 13
+
+
+ 407:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                     (1) Even if the SP 8-byte aligment is not a requirement for the ARMv7M profil
+ 408:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                         to 8-byte boundaries to support legacy execution enviroments.
+ 409:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 410:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                 (c) Section 5.2.1.2 from the Procedure Call Standard for the ARM
+ 411:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                     architecture states :  "The stack must also conform to the following
+ 412:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                     constraint at a public interface:
+ 413:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 414:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                     (1) SP mod 8 = 0. The stack must be double-word aligned"
+ 415:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 416:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                 (d) From the ARM Technical Support Knowledge Base. 8 Byte stack aligment.
+ 417:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 418:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                     "8 byte stack alignment is a requirement of the ARM Architecture Procedure
+ 419:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                      Call Standard [AAPCS]. This specifies that functions must maintain an 8 byte
+ 420:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                      aligned stack address (e.g. 0x00, 0x08, 0x10, 0x18, 0x20) on all external
+ 421:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                      interfaces. In practice this requirement is met if:
+ 422:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 423:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                      (1) At each external interface, the current stack pointer
+ 424:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                          is a multiple of 8 bytes.
+ 425:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 426:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                      (2) Your OS maintains 8 byte stack alignment on its external interfaces
+ 427:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                          e.g. on task switches"
+ 428:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 429:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *              (5) Exception Return Behavior(EXEC_RETURN)
+ 430:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                  0xFFFFFFFD      Return to Thread mode, exception return uses non-floating point 
+ 431:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                  from the PSP and execution uses PSP after return.
+ 432:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 433:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                  0xFFFFFFED      Return to Thread mode, exception return uses floating point stat
+ 434:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                  from the PSP and execution uses PSP after return.
+ 435:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 436:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** */
+ 437:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 438:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** CPU_STK  *OSTaskStkInit (OS_TASK_PTR    p_task,
+ 439:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****                          void          *p_arg,
+ 440:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****                          CPU_STK       *p_stk_base,
+ 441:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****                          CPU_STK       *p_stk_limit,
+ 442:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****                          CPU_STK_SIZE   stk_size,
+ 443:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****                          OS_OPT         opt)
+ 444:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** {
+ 291              		.loc 1 444 1 is_stmt 1 view -0
+ 292              		.cfi_startproc
+ 293              		@ args = 8, pretend = 0, frame = 0
+ 294              		@ frame_needed = 0, uses_anonymous_args = 0
+ 295              		@ link register save eliminated.
+ 296              		.loc 1 444 1 is_stmt 0 view .LVU59
+ 297 0000 10B4     		push	{r4}
+ 298              	.LCFI5:
+ 299              		.cfi_def_cfa_offset 4
+ 300              		.cfi_offset 4, -4
+ 445:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     CPU_STK    *p_stk;
+ 301              		.loc 1 445 5 is_stmt 1 view .LVU60
+ 446:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 447:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 448:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     (void)opt;                                                  /* 'opt' is not used, prevent warni
+ 302              		.loc 1 448 5 view .LVU61
+ 449:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 450:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     p_stk = &p_stk_base[stk_size];                              /* Load stack pointer              
+ 303              		.loc 1 450 5 view .LVU62
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 14
+
+
+ 304              		.loc 1 450 11 is_stmt 0 view .LVU63
+ 305 0002 019C     		ldr	r4, [sp, #4]
+ 306 0004 02EB8402 		add	r2, r2, r4, lsl #2
+ 307              	.LVL11:
+ 451:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****                                                                 /* Align the stack to 8-bytes.     
+ 452:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     p_stk = (CPU_STK *)((CPU_STK)(p_stk) & 0xFFFFFFF8u);
+ 308              		.loc 1 452 5 is_stmt 1 view .LVU64
+ 309              		.loc 1 452 42 is_stmt 0 view .LVU65
+ 310 0008 22F00702 		bic	r2, r2, #7
+ 311              	.LVL12:
+ 453:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****                                                                 /* Registers stacked as if auto-sav
+ 454:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if (OS_CPU_ARM_FP_EN > 0u)                                     /* FPU auto-saved registers.       
+ 455:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****      --p_stk;
+ 312              		.loc 1 455 6 is_stmt 1 view .LVU66
+ 456:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x02000000u;                          /* FPSCR                           
+ 313              		.loc 1 456 5 view .LVU67
+ 314              		.loc 1 456 16 is_stmt 0 view .LVU68
+ 315 000c 4FF00074 		mov	r4, #33554432
+ 316 0010 42F8084C 		str	r4, [r2, #-8]
+ 457:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****                                                                 /* Initialize S0-S15 floating point
+ 458:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41700000u;                          /* S15                             
+ 317              		.loc 1 458 5 is_stmt 1 view .LVU69
+ 318              	.LVL13:
+ 319              		.loc 1 458 16 is_stmt 0 view .LVU70
+ 320 0014 5F4C     		ldr	r4, .L33
+ 321 0016 42F80C4C 		str	r4, [r2, #-12]
+ 459:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41600000u;                          /* S14                             
+ 322              		.loc 1 459 5 is_stmt 1 view .LVU71
+ 323              	.LVL14:
+ 324              		.loc 1 459 16 is_stmt 0 view .LVU72
+ 325 001a A4F58014 		sub	r4, r4, #1048576
+ 326 001e 42F8104C 		str	r4, [r2, #-16]
+ 460:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41500000u;                          /* S13                             
+ 327              		.loc 1 460 5 is_stmt 1 view .LVU73
+ 328              	.LVL15:
+ 329              		.loc 1 460 16 is_stmt 0 view .LVU74
+ 330 0022 A4F58014 		sub	r4, r4, #1048576
+ 331 0026 42F8144C 		str	r4, [r2, #-20]
+ 461:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41400000u;                          /* S12                             
+ 332              		.loc 1 461 5 is_stmt 1 view .LVU75
+ 333              	.LVL16:
+ 334              		.loc 1 461 16 is_stmt 0 view .LVU76
+ 335 002a A4F58014 		sub	r4, r4, #1048576
+ 336 002e 42F8184C 		str	r4, [r2, #-24]
+ 462:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41300000u;                          /* S11                             
+ 337              		.loc 1 462 5 is_stmt 1 view .LVU77
+ 338              	.LVL17:
+ 339              		.loc 1 462 16 is_stmt 0 view .LVU78
+ 340 0032 A4F58014 		sub	r4, r4, #1048576
+ 341 0036 42F81C4C 		str	r4, [r2, #-28]
+ 463:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41200000u;                          /* S10                             
+ 342              		.loc 1 463 5 is_stmt 1 view .LVU79
+ 343              	.LVL18:
+ 344              		.loc 1 463 16 is_stmt 0 view .LVU80
+ 345 003a A4F58014 		sub	r4, r4, #1048576
+ 346 003e 42F8204C 		str	r4, [r2, #-32]
+ 464:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41100000u;                          /* S9                              
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 15
+
+
+ 347              		.loc 1 464 5 is_stmt 1 view .LVU81
+ 348              	.LVL19:
+ 349              		.loc 1 464 16 is_stmt 0 view .LVU82
+ 350 0042 A4F58014 		sub	r4, r4, #1048576
+ 351 0046 42F8244C 		str	r4, [r2, #-36]
+ 465:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41000000u;                          /* S8                              
+ 352              		.loc 1 465 5 is_stmt 1 view .LVU83
+ 353              	.LVL20:
+ 354              		.loc 1 465 16 is_stmt 0 view .LVU84
+ 355 004a 4FF08244 		mov	r4, #1090519040
+ 356 004e 42F8284C 		str	r4, [r2, #-40]
+ 466:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x40E00000u;                          /* S7                              
+ 357              		.loc 1 466 5 is_stmt 1 view .LVU85
+ 358              	.LVL21:
+ 359              		.loc 1 466 16 is_stmt 0 view .LVU86
+ 360 0052 A4F50014 		sub	r4, r4, #2097152
+ 361 0056 42F82C4C 		str	r4, [r2, #-44]
+ 467:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x40C00000u;                          /* S6                              
+ 362              		.loc 1 467 5 is_stmt 1 view .LVU87
+ 363              	.LVL22:
+ 364              		.loc 1 467 16 is_stmt 0 view .LVU88
+ 365 005a A4F50014 		sub	r4, r4, #2097152
+ 366 005e 42F8304C 		str	r4, [r2, #-48]
+ 468:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x40A00000u;                          /* S5                              
+ 367              		.loc 1 468 5 is_stmt 1 view .LVU89
+ 368              	.LVL23:
+ 369              		.loc 1 468 16 is_stmt 0 view .LVU90
+ 370 0062 A4F50014 		sub	r4, r4, #2097152
+ 371 0066 42F8344C 		str	r4, [r2, #-52]
+ 469:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x40800000u;                          /* S4                              
+ 372              		.loc 1 469 5 is_stmt 1 view .LVU91
+ 373              	.LVL24:
+ 374              		.loc 1 469 16 is_stmt 0 view .LVU92
+ 375 006a 4FF08144 		mov	r4, #1082130432
+ 376 006e 42F8384C 		str	r4, [r2, #-56]
+ 470:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x40400000u;                          /* S3                              
+ 377              		.loc 1 470 5 is_stmt 1 view .LVU93
+ 378              	.LVL25:
+ 379              		.loc 1 470 16 is_stmt 0 view .LVU94
+ 380 0072 A4F58004 		sub	r4, r4, #4194304
+ 381 0076 42F83C4C 		str	r4, [r2, #-60]
+ 471:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x40000000u;                          /* S2                              
+ 382              		.loc 1 471 5 is_stmt 1 view .LVU95
+ 383              	.LVL26:
+ 384              		.loc 1 471 16 is_stmt 0 view .LVU96
+ 385 007a 4FF08044 		mov	r4, #1073741824
+ 386 007e 42F8404C 		str	r4, [r2, #-64]
+ 472:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x3F800000u;                          /* S1                              
+ 387              		.loc 1 472 5 is_stmt 1 view .LVU97
+ 388              	.LVL27:
+ 389              		.loc 1 472 16 is_stmt 0 view .LVU98
+ 390 0082 4FF07E54 		mov	r4, #1065353216
+ 391 0086 42F8444C 		str	r4, [r2, #-68]
+ 473:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x00000000u;                          /* S0                              
+ 392              		.loc 1 473 5 is_stmt 1 view .LVU99
+ 393              	.LVL28:
+ 394              		.loc 1 473 16 is_stmt 0 view .LVU100
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 16
+
+
+ 395 008a 0024     		movs	r4, #0
+ 396 008c 42F8484C 		str	r4, [r2, #-72]
+ 474:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 475:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x01000000u;                          /* xPSR                            
+ 397              		.loc 1 475 5 is_stmt 1 view .LVU101
+ 398              	.LVL29:
+ 399              		.loc 1 475 16 is_stmt 0 view .LVU102
+ 400 0090 4FF08074 		mov	r4, #16777216
+ 401 0094 42F84C4C 		str	r4, [r2, #-76]
+ 476:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)p_task;                               /* Entry Point                     
+ 402              		.loc 1 476 5 is_stmt 1 view .LVU103
+ 403              	.LVL30:
+ 404              		.loc 1 476 16 is_stmt 0 view .LVU104
+ 405 0098 42F8500C 		str	r0, [r2, #-80]
+ 477:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)OS_TaskReturn;                        /* R14 (LR)                        
+ 406              		.loc 1 477 5 is_stmt 1 view .LVU105
+ 407              	.LVL31:
+ 408              		.loc 1 477 18 is_stmt 0 view .LVU106
+ 409 009c 3E48     		ldr	r0, .L33+4
+ 410              	.LVL32:
+ 411              		.loc 1 477 16 view .LVU107
+ 412 009e 42F8540C 		str	r0, [r2, #-84]
+ 478:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x12121212u;                          /* R12                             
+ 413              		.loc 1 478 5 is_stmt 1 view .LVU108
+ 414              	.LVL33:
+ 415              		.loc 1 478 16 is_stmt 0 view .LVU109
+ 416 00a2 4FF01230 		mov	r0, #303174162
+ 417 00a6 42F8580C 		str	r0, [r2, #-88]
+ 479:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x03030303u;                          /* R3                              
+ 418              		.loc 1 479 5 is_stmt 1 view .LVU110
+ 419              	.LVL34:
+ 420              		.loc 1 479 16 is_stmt 0 view .LVU111
+ 421 00aa 4FF00330 		mov	r0, #50529027
+ 422 00ae 42F85C0C 		str	r0, [r2, #-92]
+ 480:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x02020202u;                          /* R2                              
+ 423              		.loc 1 480 5 is_stmt 1 view .LVU112
+ 424              	.LVL35:
+ 425              		.loc 1 480 16 is_stmt 0 view .LVU113
+ 426 00b2 4FF00230 		mov	r0, #33686018
+ 427 00b6 42F8600C 		str	r0, [r2, #-96]
+ 481:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)p_stk_limit;                          /* R1                              
+ 428              		.loc 1 481 5 is_stmt 1 view .LVU114
+ 429              	.LVL36:
+ 430              		.loc 1 481 16 is_stmt 0 view .LVU115
+ 431 00ba 42F8643C 		str	r3, [r2, #-100]
+ 482:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)p_arg;                                /* R0 : argument                   
+ 432              		.loc 1 482 5 is_stmt 1 view .LVU116
+ 433              	.LVL37:
+ 434              		.loc 1 482 16 is_stmt 0 view .LVU117
+ 435 00be 42F8681C 		str	r1, [r2, #-104]
+ 483:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 484:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if (OS_CPU_ARM_FP_EN > 0u)
+ 485:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0xFFFFFFEDuL;                         /* R14: EXEC_RETURN; See Note 5    
+ 436              		.loc 1 485 5 is_stmt 1 view .LVU118
+ 437              	.LVL38:
+ 438              		.loc 1 485 16 is_stmt 0 view .LVU119
+ 439 00c2 6FF01203 		mvn	r3, #18
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 17
+
+
+ 440              	.LVL39:
+ 441              		.loc 1 485 16 view .LVU120
+ 442 00c6 42F86C3C 		str	r3, [r2, #-108]
+ 486:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #else
+ 487:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0xFFFFFFFDuL;                         /* R14: EXEC_RETURN; See Note 5    
+ 488:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 489:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****                                                                 /* Remaining registers saved on pro
+ 490:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x11111111uL;                         /* R11                             
+ 443              		.loc 1 490 5 is_stmt 1 view .LVU121
+ 444              	.LVL40:
+ 445              		.loc 1 490 16 is_stmt 0 view .LVU122
+ 446 00ca 4FF01133 		mov	r3, #286331153
+ 447 00ce 42F8703C 		str	r3, [r2, #-112]
+ 491:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x10101010uL;                         /* R10                             
+ 448              		.loc 1 491 5 is_stmt 1 view .LVU123
+ 449              	.LVL41:
+ 450              		.loc 1 491 16 is_stmt 0 view .LVU124
+ 451 00d2 4FF01033 		mov	r3, #269488144
+ 452 00d6 42F8743C 		str	r3, [r2, #-116]
+ 492:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x09090909uL;                         /* R9                              
+ 453              		.loc 1 492 5 is_stmt 1 view .LVU125
+ 454              	.LVL42:
+ 455              		.loc 1 492 16 is_stmt 0 view .LVU126
+ 456 00da 4FF00933 		mov	r3, #151587081
+ 457 00de 42F8783C 		str	r3, [r2, #-120]
+ 493:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x08080808uL;                         /* R8                              
+ 458              		.loc 1 493 5 is_stmt 1 view .LVU127
+ 459              	.LVL43:
+ 460              		.loc 1 493 16 is_stmt 0 view .LVU128
+ 461 00e2 4FF00833 		mov	r3, #134744072
+ 462 00e6 42F87C3C 		str	r3, [r2, #-124]
+ 494:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x07070707uL;                         /* R7                              
+ 463              		.loc 1 494 5 is_stmt 1 view .LVU129
+ 464              	.LVL44:
+ 465              		.loc 1 494 16 is_stmt 0 view .LVU130
+ 466 00ea 4FF00733 		mov	r3, #117901063
+ 467 00ee 42F8803C 		str	r3, [r2, #-128]
+ 495:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x06060606uL;                         /* R6                              
+ 468              		.loc 1 495 5 is_stmt 1 view .LVU131
+ 469              	.LVL45:
+ 470              		.loc 1 495 16 is_stmt 0 view .LVU132
+ 471 00f2 4FF00633 		mov	r3, #101058054
+ 472 00f6 42F8843C 		str	r3, [r2, #-132]
+ 496:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x05050505uL;                         /* R5                              
+ 473              		.loc 1 496 5 is_stmt 1 view .LVU133
+ 474              	.LVL46:
+ 475              		.loc 1 496 16 is_stmt 0 view .LVU134
+ 476 00fa 4FF00533 		mov	r3, #84215045
+ 477 00fe 42F8883C 		str	r3, [r2, #-136]
+ 497:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x04040404uL;                         /* R4                              
+ 478              		.loc 1 497 5 is_stmt 1 view .LVU135
+ 479              	.LVL47:
+ 480              		.loc 1 497 16 is_stmt 0 view .LVU136
+ 481 0102 4FF00433 		mov	r3, #67372036
+ 482 0106 42F88C3C 		str	r3, [r2, #-140]
+ 498:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 499:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if (OS_CPU_ARM_FP_EN > 0u)
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 18
+
+
+ 500:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****                                                                 /* Initialize S16-S31 floating poin
+ 501:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41F80000u;                          /* S31                             
+ 483              		.loc 1 501 5 is_stmt 1 view .LVU137
+ 484              	.LVL48:
+ 485              		.loc 1 501 16 is_stmt 0 view .LVU138
+ 486 010a 244B     		ldr	r3, .L33+8
+ 487 010c 42F8903C 		str	r3, [r2, #-144]
+ 502:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41F00000u;                          /* S30                             
+ 488              		.loc 1 502 5 is_stmt 1 view .LVU139
+ 489              	.LVL49:
+ 490              		.loc 1 502 16 is_stmt 0 view .LVU140
+ 491 0110 A3F50023 		sub	r3, r3, #524288
+ 492 0114 42F8943C 		str	r3, [r2, #-148]
+ 503:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41E80000u;                          /* S29                             
+ 493              		.loc 1 503 5 is_stmt 1 view .LVU141
+ 494              	.LVL50:
+ 495              		.loc 1 503 16 is_stmt 0 view .LVU142
+ 496 0118 A3F50023 		sub	r3, r3, #524288
+ 497 011c 42F8983C 		str	r3, [r2, #-152]
+ 504:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41E00000u;                          /* S28                             
+ 498              		.loc 1 504 5 is_stmt 1 view .LVU143
+ 499              	.LVL51:
+ 500              		.loc 1 504 16 is_stmt 0 view .LVU144
+ 501 0120 A3F50023 		sub	r3, r3, #524288
+ 502 0124 42F89C3C 		str	r3, [r2, #-156]
+ 505:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41D80000u;                          /* S27                             
+ 503              		.loc 1 505 5 is_stmt 1 view .LVU145
+ 504              	.LVL52:
+ 505              		.loc 1 505 16 is_stmt 0 view .LVU146
+ 506 0128 A3F50023 		sub	r3, r3, #524288
+ 507 012c 42F8A03C 		str	r3, [r2, #-160]
+ 506:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41D00000u;                          /* S26                             
+ 508              		.loc 1 506 5 is_stmt 1 view .LVU147
+ 509              	.LVL53:
+ 510              		.loc 1 506 16 is_stmt 0 view .LVU148
+ 511 0130 A3F50023 		sub	r3, r3, #524288
+ 512 0134 42F8A43C 		str	r3, [r2, #-164]
+ 507:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41C80000u;                          /* S25                             
+ 513              		.loc 1 507 5 is_stmt 1 view .LVU149
+ 514              	.LVL54:
+ 515              		.loc 1 507 16 is_stmt 0 view .LVU150
+ 516 0138 A3F50023 		sub	r3, r3, #524288
+ 517 013c 42F8A83C 		str	r3, [r2, #-168]
+ 508:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41C00000u;                          /* S24                             
+ 518              		.loc 1 508 5 is_stmt 1 view .LVU151
+ 519              	.LVL55:
+ 520              		.loc 1 508 16 is_stmt 0 view .LVU152
+ 521 0140 A3F50023 		sub	r3, r3, #524288
+ 522 0144 42F8AC3C 		str	r3, [r2, #-172]
+ 509:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41B80000u;                          /* S23                             
+ 523              		.loc 1 509 5 is_stmt 1 view .LVU153
+ 524              	.LVL56:
+ 525              		.loc 1 509 16 is_stmt 0 view .LVU154
+ 526 0148 A3F50023 		sub	r3, r3, #524288
+ 527 014c 42F8B03C 		str	r3, [r2, #-176]
+ 510:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41B00000u;                          /* S22                             
+ 528              		.loc 1 510 5 is_stmt 1 view .LVU155
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 19
+
+
+ 529              	.LVL57:
+ 530              		.loc 1 510 16 is_stmt 0 view .LVU156
+ 531 0150 A3F50023 		sub	r3, r3, #524288
+ 532 0154 42F8B43C 		str	r3, [r2, #-180]
+ 511:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41A80000u;                          /* S21                             
+ 533              		.loc 1 511 5 is_stmt 1 view .LVU157
+ 534              	.LVL58:
+ 535              		.loc 1 511 16 is_stmt 0 view .LVU158
+ 536 0158 A3F50023 		sub	r3, r3, #524288
+ 537 015c 42F8B83C 		str	r3, [r2, #-184]
+ 512:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41A00000u;                          /* S20                             
+ 538              		.loc 1 512 5 is_stmt 1 view .LVU159
+ 539              	.LVL59:
+ 540              		.loc 1 512 16 is_stmt 0 view .LVU160
+ 541 0160 A3F50023 		sub	r3, r3, #524288
+ 542 0164 42F8BC3C 		str	r3, [r2, #-188]
+ 513:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41980000u;                          /* S19                             
+ 543              		.loc 1 513 5 is_stmt 1 view .LVU161
+ 544              	.LVL60:
+ 545              		.loc 1 513 16 is_stmt 0 view .LVU162
+ 546 0168 A3F50023 		sub	r3, r3, #524288
+ 547 016c 42F8C03C 		str	r3, [r2, #-192]
+ 514:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41900000u;                          /* S18                             
+ 548              		.loc 1 514 5 is_stmt 1 view .LVU163
+ 549              	.LVL61:
+ 550              		.loc 1 514 16 is_stmt 0 view .LVU164
+ 551 0170 A3F50023 		sub	r3, r3, #524288
+ 552 0174 42F8C43C 		str	r3, [r2, #-196]
+ 515:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41880000u;                          /* S17                             
+ 553              		.loc 1 515 5 is_stmt 1 view .LVU165
+ 554              	.LVL62:
+ 555              		.loc 1 515 16 is_stmt 0 view .LVU166
+ 556 0178 A3F50023 		sub	r3, r3, #524288
+ 557 017c 42F8C83C 		str	r3, [r2, #-200]
+ 516:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     *(--p_stk) = (CPU_STK)0x41800000u;                          /* S16                             
+ 558              		.loc 1 516 5 is_stmt 1 view .LVU167
+ 559              	.LVL63:
+ 560              		.loc 1 516 16 is_stmt 0 view .LVU168
+ 561 0180 4FF08343 		mov	r3, #1098907648
+ 562 0184 42F8CC3C 		str	r3, [r2, #-204]
+ 517:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 518:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 519:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     return (p_stk);
+ 563              		.loc 1 519 5 is_stmt 1 view .LVU169
+ 520:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** }
+ 564              		.loc 1 520 1 is_stmt 0 view .LVU170
+ 565 0188 A2F1CC00 		sub	r0, r2, #204
+ 566              	.LVL64:
+ 567              		.loc 1 520 1 view .LVU171
+ 568 018c 5DF8044B 		ldr	r4, [sp], #4
+ 569              	.LCFI6:
+ 570              		.cfi_restore 4
+ 571              		.cfi_def_cfa_offset 0
+ 572              	.LVL65:
+ 573              		.loc 1 520 1 view .LVU172
+ 574 0190 7047     		bx	lr
+ 575              	.L34:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 20
+
+
+ 576 0192 00BF     		.align	2
+ 577              	.L33:
+ 578 0194 00007041 		.word	1097859072
+ 579 0198 00000000 		.word	OS_TaskReturn
+ 580 019c 0000F841 		.word	1106771968
+ 581              		.cfi_endproc
+ 582              	.LFE6:
+ 584              		.section	.text.OSTaskSwHook,"ax",%progbits
+ 585              		.align	1
+ 586              		.global	OSTaskSwHook
+ 587              		.syntax unified
+ 588              		.thumb
+ 589              		.thumb_func
+ 591              	OSTaskSwHook:
+ 592              	.LFB7:
+ 521:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 522:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 523:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** /*
+ 524:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 525:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                           TASK SWITCH HOOK
+ 526:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 527:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Description: This function is called when a task switch is performed.  This allows you to perform
+ 528:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *              operations during a context switch.
+ 529:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 530:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Arguments  : None.
+ 531:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 532:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Note(s)    : 1) Interrupts are disabled during this call.
+ 533:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *              2) It is assumed that the global pointer 'OSTCBHighRdyPtr' points to the TCB of the 
+ 534:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                 that will be 'switched in' (i.e. the highest priority task) and, 'OSTCBCurPtr' po
+ 535:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                 to the task being switched out (i.e. the preempted task).
+ 536:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 537:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** */
+ 538:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 539:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** void  OSTaskSwHook (void)
+ 540:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** {
+ 593              		.loc 1 540 1 is_stmt 1 view -0
+ 594              		.cfi_startproc
+ 595              		@ args = 0, pretend = 0, frame = 0
+ 596              		@ frame_needed = 0, uses_anonymous_args = 0
+ 597 0000 08B5     		push	{r3, lr}
+ 598              	.LCFI7:
+ 599              		.cfi_def_cfa_offset 8
+ 600              		.cfi_offset 3, -8
+ 601              		.cfi_offset 14, -4
+ 541:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if OS_CFG_TASK_PROFILE_EN > 0u
+ 542:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     CPU_TS  ts;
+ 543:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 544:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #ifdef  CPU_CFG_INT_DIS_MEAS_EN
+ 545:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     CPU_TS  int_dis_time;
+ 546:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 547:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if (OS_CFG_TASK_STK_REDZONE_EN > 0u)
+ 548:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     CPU_BOOLEAN  stk_status;
+ 549:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 550:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 551:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if (OS_CPU_ARM_FP_EN > 0u)
+ 552:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     OS_CPU_FP_Reg_Push(OSTCBCurPtr->StkPtr);                    /* Push the FP registers of the cur
+ 602              		.loc 1 552 5 view .LVU174
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 21
+
+
+ 603              		.loc 1 552 35 is_stmt 0 view .LVU175
+ 604 0002 074B     		ldr	r3, .L38
+ 605 0004 1B68     		ldr	r3, [r3]
+ 606              		.loc 1 552 5 view .LVU176
+ 607 0006 1868     		ldr	r0, [r3]
+ 608 0008 FFF7FEFF 		bl	OS_CPU_FP_Reg_Push
+ 609              	.LVL66:
+ 553:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 554:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 555:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if OS_CFG_APP_HOOKS_EN > 0u
+ 556:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     if (OS_AppTaskSwHookPtr != (OS_APP_HOOK_VOID)0) {
+ 610              		.loc 1 556 5 is_stmt 1 view .LVU177
+ 611              		.loc 1 556 29 is_stmt 0 view .LVU178
+ 612 000c 054B     		ldr	r3, .L38+4
+ 613 000e 1B68     		ldr	r3, [r3]
+ 614              		.loc 1 556 8 view .LVU179
+ 615 0010 03B1     		cbz	r3, .L36
+ 557:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****         (*OS_AppTaskSwHookPtr)();
+ 616              		.loc 1 557 9 is_stmt 1 view .LVU180
+ 617              		.loc 1 557 10 is_stmt 0 view .LVU181
+ 618 0012 9847     		blx	r3
+ 619              	.LVL67:
+ 620              	.L36:
+ 558:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     }
+ 559:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 560:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 561:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     OS_TRACE_TASK_SWITCHED_IN(OSTCBHighRdyPtr);
+ 621              		.loc 1 561 47 is_stmt 1 view .LVU182
+ 562:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 563:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if OS_CFG_TASK_PROFILE_EN > 0u
+ 564:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     ts = OS_TS_GET();
+ 565:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     if (OSTCBCurPtr != OSTCBHighRdyPtr) {
+ 566:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****         OSTCBCurPtr->CyclesDelta  = ts - OSTCBCurPtr->CyclesStart;
+ 567:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****         OSTCBCurPtr->CyclesTotal += (OS_CYCLES)OSTCBCurPtr->CyclesDelta;
+ 568:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     }
+ 569:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 570:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     OSTCBHighRdyPtr->CyclesStart = ts;
+ 571:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 572:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 573:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #ifdef  CPU_CFG_INT_DIS_MEAS_EN
+ 574:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     int_dis_time = CPU_IntDisMeasMaxCurReset();                 /* Keep track of per-task interrupt
+ 575:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     if (OSTCBCurPtr->IntDisTimeMax < int_dis_time) {
+ 576:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****         OSTCBCurPtr->IntDisTimeMax = int_dis_time;
+ 577:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     }
+ 578:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 579:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 580:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if OS_CFG_SCHED_LOCK_TIME_MEAS_EN > 0u
+ 581:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****                                                                 /* Keep track of per-task scheduler
+ 582:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     if (OSTCBCurPtr->SchedLockTimeMax < OSSchedLockTimeMaxCur) {
+ 583:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****         OSTCBCurPtr->SchedLockTimeMax = OSSchedLockTimeMaxCur;
+ 584:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     }
+ 585:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     OSSchedLockTimeMaxCur = (CPU_TS)0;                          /* Reset the per-task value        
+ 586:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 587:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 588:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if (OS_CFG_TASK_STK_REDZONE_EN > 0u)
+ 589:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****                                                                 /* Check if stack overflowed.      
+ 590:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     stk_status = OSTaskStkRedzoneChk((OS_TCB *)0u);
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 22
+
+
+ 591:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     if (stk_status != OS_TRUE) {
+ 592:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****         OSRedzoneHitHook(OSTCBCurPtr);
+ 593:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     }
+ 594:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 595:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 596:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if (OS_CPU_ARM_FP_EN > 0u)
+ 597:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     OS_CPU_FP_Reg_Pop(OSTCBHighRdyPtr->StkPtr);                 /* Pop the FP registers of the high
+ 622              		.loc 1 597 5 view .LVU183
+ 623              		.loc 1 597 38 is_stmt 0 view .LVU184
+ 624 0014 044B     		ldr	r3, .L38+8
+ 625 0016 1B68     		ldr	r3, [r3]
+ 626              		.loc 1 597 5 view .LVU185
+ 627 0018 1868     		ldr	r0, [r3]
+ 628 001a FFF7FEFF 		bl	OS_CPU_FP_Reg_Pop
+ 629              	.LVL68:
+ 598:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 599:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** }
+ 630              		.loc 1 599 1 view .LVU186
+ 631 001e 08BD     		pop	{r3, pc}
+ 632              	.L39:
+ 633              		.align	2
+ 634              	.L38:
+ 635 0020 00000000 		.word	OSTCBCurPtr
+ 636 0024 00000000 		.word	OS_AppTaskSwHookPtr
+ 637 0028 00000000 		.word	OSTCBHighRdyPtr
+ 638              		.cfi_endproc
+ 639              	.LFE7:
+ 641              		.section	.text.OSTimeTickHook,"ax",%progbits
+ 642              		.align	1
+ 643              		.global	OSTimeTickHook
+ 644              		.syntax unified
+ 645              		.thumb
+ 646              		.thumb_func
+ 648              	OSTimeTickHook:
+ 649              	.LFB8:
+ 600:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 601:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 602:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** /*
+ 603:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 604:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                              TICK HOOK
+ 605:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 606:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Description: This function is called every tick.
+ 607:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 608:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Arguments  : None.
+ 609:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 610:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Note(s)    : 1) This function is assumed to be called from the Tick ISR.
+ 611:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 612:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** */
+ 613:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 614:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** void  OSTimeTickHook (void)
+ 615:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** {
+ 650              		.loc 1 615 1 is_stmt 1 view -0
+ 651              		.cfi_startproc
+ 652              		@ args = 0, pretend = 0, frame = 0
+ 653              		@ frame_needed = 0, uses_anonymous_args = 0
+ 654 0000 08B5     		push	{r3, lr}
+ 655              	.LCFI8:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 23
+
+
+ 656              		.cfi_def_cfa_offset 8
+ 657              		.cfi_offset 3, -8
+ 658              		.cfi_offset 14, -4
+ 616:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if OS_CFG_APP_HOOKS_EN > 0u
+ 617:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     if (OS_AppTimeTickHookPtr != (OS_APP_HOOK_VOID)0) {
+ 659              		.loc 1 617 5 view .LVU188
+ 660              		.loc 1 617 31 is_stmt 0 view .LVU189
+ 661 0002 024B     		ldr	r3, .L43
+ 662 0004 1B68     		ldr	r3, [r3]
+ 663              		.loc 1 617 8 view .LVU190
+ 664 0006 03B1     		cbz	r3, .L40
+ 618:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****         (*OS_AppTimeTickHookPtr)();
+ 665              		.loc 1 618 9 is_stmt 1 view .LVU191
+ 666              		.loc 1 618 10 is_stmt 0 view .LVU192
+ 667 0008 9847     		blx	r3
+ 668              	.LVL69:
+ 669              	.L40:
+ 619:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     }
+ 620:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 621:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** }
+ 670              		.loc 1 621 1 view .LVU193
+ 671 000a 08BD     		pop	{r3, pc}
+ 672              	.L44:
+ 673              		.align	2
+ 674              	.L43:
+ 675 000c 00000000 		.word	OS_AppTimeTickHookPtr
+ 676              		.cfi_endproc
+ 677              	.LFE8:
+ 679              		.section	.text.OS_CPU_SysTickHandler,"ax",%progbits
+ 680              		.align	1
+ 681              		.global	OS_CPU_SysTickHandler
+ 682              		.syntax unified
+ 683              		.thumb
+ 684              		.thumb_func
+ 686              	OS_CPU_SysTickHandler:
+ 687              	.LFB9:
+ 622:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 623:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 624:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** /*
+ 625:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 626:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                          SYS TICK HANDLER
+ 627:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 628:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Description: Handle the system tick (SysTick) interrupt, which is used to generate the uC/OS-III 
+ 629:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *              interrupt.
+ 630:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 631:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Arguments  : None.
+ 632:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 633:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Note(s)    : 1) This function MUST be placed on entry 15 of the Cortex-M vector table.
+ 634:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 635:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** */
+ 636:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 637:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** void  OS_CPU_SysTickHandler  (void)
+ 638:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** {
+ 688              		.loc 1 638 1 is_stmt 1 view -0
+ 689              		.cfi_startproc
+ 690              		@ args = 0, pretend = 0, frame = 0
+ 691              		@ frame_needed = 0, uses_anonymous_args = 0
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 24
+
+
+ 692 0000 10B5     		push	{r4, lr}
+ 693              	.LCFI9:
+ 694              		.cfi_def_cfa_offset 8
+ 695              		.cfi_offset 4, -8
+ 696              		.cfi_offset 14, -4
+ 639:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     CPU_SR_ALLOC();
+ 697              		.loc 1 639 5 view .LVU195
+ 698              	.LVL70:
+ 640:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 641:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 642:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     CPU_CRITICAL_ENTER();
+ 699              		.loc 1 642 5 view .LVU196
+ 700              		.loc 1 642 5 view .LVU197
+ 701              		.loc 1 642 5 view .LVU198
+ 702 0002 4020     		movs	r0, #64
+ 703 0004 FFF7FEFF 		bl	CPU_SR_Save
+ 704              	.LVL71:
+ 705 0008 0446     		mov	r4, r0
+ 706              	.LVL72:
+ 707              		.loc 1 642 5 discriminator 1 view .LVU199
+ 708              		.loc 1 642 5 discriminator 1 view .LVU200
+ 643:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     OSIntEnter();                                               /* Tell uC/OS-III that we are start
+ 709              		.loc 1 643 5 view .LVU201
+ 710 000a FFF7FEFF 		bl	OSIntEnter
+ 711              	.LVL73:
+ 644:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     CPU_CRITICAL_EXIT();
+ 712              		.loc 1 644 5 view .LVU202
+ 713              		.loc 1 644 5 view .LVU203
+ 714              		.loc 1 644 5 view .LVU204
+ 715 000e 2046     		mov	r0, r4
+ 716 0010 FFF7FEFF 		bl	CPU_SR_Restore
+ 717              	.LVL74:
+ 718              		.loc 1 644 5 discriminator 1 view .LVU205
+ 719              		.loc 1 644 5 discriminator 1 view .LVU206
+ 645:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 646:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     OSTimeTick();                                               /* Call uC/OS-III's OSTimeTick()   
+ 720              		.loc 1 646 5 view .LVU207
+ 721 0014 FFF7FEFF 		bl	OSTimeTick
+ 722              	.LVL75:
+ 647:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 648:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     OSIntExit();                                                /* Tell uC/OS-III that we are leavi
+ 723              		.loc 1 648 5 view .LVU208
+ 724 0018 FFF7FEFF 		bl	OSIntExit
+ 725              	.LVL76:
+ 649:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** }
+ 726              		.loc 1 649 1 is_stmt 0 view .LVU209
+ 727 001c 10BD     		pop	{r4, pc}
+ 728              		.loc 1 649 1 view .LVU210
+ 729              		.cfi_endproc
+ 730              	.LFE9:
+ 732              		.section	.text.OS_CPU_SysTickInit,"ax",%progbits
+ 733              		.align	1
+ 734              		.global	OS_CPU_SysTickInit
+ 735              		.syntax unified
+ 736              		.thumb
+ 737              		.thumb_func
+ 739              	OS_CPU_SysTickInit:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 25
+
+
+ 740              	.LVL77:
+ 741              	.LFB11:
+ 650:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 651:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 652:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** /*
+ 653:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 654:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                         INITIALIZE SYS TICK
+ 655:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 656:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Description: Initialize the SysTick using the CPU clock frequency.
+ 657:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 658:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Arguments  : cpu_freq         CPU clock frequency.
+ 659:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 660:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Note(s)    : 1) This function MUST be called after OSStart() & after processor initialization.
+ 661:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 662:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *              2) Either OS_CPU_SysTickInitFreq or OS_CPU_SysTickInit() can be called.
+ 663:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 664:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** */
+ 665:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 666:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** void  OS_CPU_SysTickInitFreq (CPU_INT32U  cpu_freq)
+ 667:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** {
+ 668:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if (OS_CFG_TICK_EN > 0u)
+ 669:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     CPU_INT32U  cnts;
+ 670:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 671:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 672:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     cnts = (cpu_freq / (CPU_INT32U)OSCfg_TickRate_Hz);          /* Determine nbr SysTick cnts betwe
+ 673:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 674:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     OS_CPU_SysTickInit(cnts);
+ 675:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #else
+ 676:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     (void)cpu_freq;
+ 677:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 678:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** }
+ 679:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 680:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 681:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** /*
+ 682:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 683:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *                                         INITIALIZE SYS TICK
+ 684:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 685:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Description: Initialize the SysTick using the number of countes between two ticks.
+ 686:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 687:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Arguments  : cnts         Number of SysTick counts between two OS tick interrupts.
+ 688:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 689:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** * Note(s)    : 1) This function MUST be called after OSStart() & after processor initialization.
+ 690:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *
+ 691:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** *              2) Either OS_CPU_SysTickInitFreq or OS_CPU_SysTickInit() can be called.
+ 692:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** ***************************************************************************************************
+ 693:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** */
+ 694:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 695:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** void  OS_CPU_SysTickInit (CPU_INT32U  cnts)
+ 696:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** {
+ 742              		.loc 1 696 1 is_stmt 1 view -0
+ 743              		.cfi_startproc
+ 744              		@ args = 0, pretend = 0, frame = 0
+ 745              		@ frame_needed = 0, uses_anonymous_args = 0
+ 746              		@ link register save eliminated.
+ 697:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if (OS_CFG_TICK_EN > 0u)
+ 698:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     CPU_INT32U  prio;
+ 747              		.loc 1 698 5 view .LVU212
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 26
+
+
+ 699:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     CPU_INT32U  basepri;
+ 748              		.loc 1 699 5 view .LVU213
+ 700:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 701:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 702:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****                                                                 /* Set BASEPRI boundary from the co
+ 703:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     basepri             = (CPU_INT32U)(CPU_CFG_KA_IPL_BOUNDARY << (8u - CPU_CFG_NVIC_PRIO_BITS));
+ 749              		.loc 1 703 5 view .LVU214
+ 704:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     CPU_REG_SYST_RVR    = cnts - 1u;                            /* Set Reload Register             
+ 750              		.loc 1 704 5 view .LVU215
+ 751              		.loc 1 704 32 is_stmt 0 view .LVU216
+ 752 0000 0138     		subs	r0, r0, #1
+ 753              	.LVL78:
+ 754              		.loc 1 704 25 view .LVU217
+ 755 0002 4FF0E023 		mov	r3, #-536813568
+ 756 0006 5861     		str	r0, [r3, #20]
+ 705:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 706:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****                                                                 /* Set SysTick handler prio.       
+ 707:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     prio                = CPU_REG_SCB_SHPRI3;
+ 757              		.loc 1 707 5 is_stmt 1 view .LVU218
+ 758              		.loc 1 707 25 is_stmt 0 view .LVU219
+ 759 0008 D3F8202D 		ldr	r2, [r3, #3360]
+ 760              	.LVL79:
+ 708:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     prio               &= 0x00FFFFFFu;
+ 761              		.loc 1 708 5 is_stmt 1 view .LVU220
+ 762              		.loc 1 708 24 is_stmt 0 view .LVU221
+ 763 000c 22F07F42 		bic	r2, r2, #-16777216
+ 764              	.LVL80:
+ 709:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     prio               |= (basepri << 24u);
+ 765              		.loc 1 709 5 is_stmt 1 view .LVU222
+ 766              		.loc 1 709 24 is_stmt 0 view .LVU223
+ 767 0010 42F08042 		orr	r2, r2, #1073741824
+ 768              	.LVL81:
+ 710:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 711:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     CPU_REG_SCB_SHPRI3  = prio;
+ 769              		.loc 1 711 5 is_stmt 1 view .LVU224
+ 770              		.loc 1 711 25 is_stmt 0 view .LVU225
+ 771 0014 C3F8202D 		str	r2, [r3, #3360]
+ 712:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 713:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****                                                                 /* Enable timer.                   
+ 714:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     CPU_REG_SYST_CSR   |= CPU_REG_SYST_CSR_CLKSOURCE |
+ 772              		.loc 1 714 5 is_stmt 1 view .LVU226
+ 773 0018 1A69     		ldr	r2, [r3, #16]
+ 774              	.LVL82:
+ 775              		.loc 1 714 24 is_stmt 0 view .LVU227
+ 776 001a 42F00502 		orr	r2, r2, #5
+ 777 001e 1A61     		str	r2, [r3, #16]
+ 778              	.LVL83:
+ 715:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****                           CPU_REG_SYST_CSR_ENABLE;
+ 716:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 717:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     CPU_REG_SYST_CSR   |= CPU_REG_SYST_CSR_TICKINT;             /* Enable timer interrupt.         
+ 779              		.loc 1 717 5 is_stmt 1 view .LVU228
+ 780 0020 1A69     		ldr	r2, [r3, #16]
+ 781              		.loc 1 717 24 is_stmt 0 view .LVU229
+ 782 0022 42F00202 		orr	r2, r2, #2
+ 783 0026 1A61     		str	r2, [r3, #16]
+ 718:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #else
+ 719:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c ****     (void)cnts;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 27
+
+
+ 720:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #endif
+ 721:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** }
+ 784              		.loc 1 721 1 view .LVU230
+ 785 0028 7047     		bx	lr
+ 786              		.cfi_endproc
+ 787              	.LFE11:
+ 789              		.section	.text.OS_CPU_SysTickInitFreq,"ax",%progbits
+ 790              		.align	1
+ 791              		.global	OS_CPU_SysTickInitFreq
+ 792              		.syntax unified
+ 793              		.thumb
+ 794              		.thumb_func
+ 796              	OS_CPU_SysTickInitFreq:
+ 797              	.LVL84:
+ 798              	.LFB10:
+ 667:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if (OS_CFG_TICK_EN > 0u)
+ 799              		.loc 1 667 1 is_stmt 1 view -0
+ 800              		.cfi_startproc
+ 801              		@ args = 0, pretend = 0, frame = 0
+ 802              		@ frame_needed = 0, uses_anonymous_args = 0
+ 667:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #if (OS_CFG_TICK_EN > 0u)
+ 803              		.loc 1 667 1 is_stmt 0 view .LVU232
+ 804 0000 08B5     		push	{r3, lr}
+ 805              	.LCFI10:
+ 806              		.cfi_def_cfa_offset 8
+ 807              		.cfi_offset 3, -8
+ 808              		.cfi_offset 14, -4
+ 669:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 809              		.loc 1 669 5 is_stmt 1 view .LVU233
+ 672:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 810              		.loc 1 672 5 view .LVU234
+ 672:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 811              		.loc 1 672 24 is_stmt 0 view .LVU235
+ 812 0002 034B     		ldr	r3, .L50
+ 813 0004 1B68     		ldr	r3, [r3]
+ 814              	.LVL85:
+ 674:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #else
+ 815              		.loc 1 674 5 is_stmt 1 view .LVU236
+ 816 0006 B0FBF3F0 		udiv	r0, r0, r3
+ 817              	.LVL86:
+ 674:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** #else
+ 818              		.loc 1 674 5 is_stmt 0 view .LVU237
+ 819 000a FFF7FEFF 		bl	OS_CPU_SysTickInit
+ 820              	.LVL87:
+ 678:./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/os_cpu_c.c **** 
+ 821              		.loc 1 678 1 view .LVU238
+ 822 000e 08BD     		pop	{r3, pc}
+ 823              	.L51:
+ 824              		.align	2
+ 825              	.L50:
+ 826 0010 00000000 		.word	OSCfg_TickRate_Hz
+ 827              		.cfi_endproc
+ 828              	.LFE10:
+ 830              		.global	OS_KA_BASEPRI_Boundary
+ 831              		.section	.bss.OS_KA_BASEPRI_Boundary,"aw",%nobits
+ 832              		.align	2
+ 835              	OS_KA_BASEPRI_Boundary:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 28
+
+
+ 836 0000 00000000 		.space	4
+ 837              		.global	OS_CPU_ExceptStkBase
+ 838              		.section	.bss.OS_CPU_ExceptStkBase,"aw",%nobits
+ 839              		.align	2
+ 842              	OS_CPU_ExceptStkBase:
+ 843 0000 00000000 		.space	4
+ 844              		.text
+ 845              	.Letext0:
+ 846              		.file 2 "./UserSrc/uCOS_v3.08/uC-CPU/ARM-Cortex-M/ARMv7-M/GNU/cpu.h"
+ 847              		.file 3 "./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/../../../Source/os_type.h"
+ 848              		.file 4 "./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/../../../Source/os.h"
+ 849              		.file 5 "./UserSrc/uCOS_v3.08/uCOS-III/Ports/ARM-Cortex-M/ARMv7-M/GNU/os_cpu.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 29
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 os_cpu_c.c
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:20     .text.OSIdleTaskHook:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:26     .text.OSIdleTaskHook:00000000 OSIdleTaskHook
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:53     .text.OSIdleTaskHook:0000000c $d
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:58     .text.OSInitHook:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:64     .text.OSInitHook:00000000 OSInitHook
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:116    .text.OSInitHook:00000034 $d
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:842    .bss.OS_CPU_ExceptStkBase:00000000 OS_CPU_ExceptStkBase
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:835    .bss.OS_KA_BASEPRI_Boundary:00000000 OS_KA_BASEPRI_Boundary
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:124    .text.OSStatTaskHook:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:130    .text.OSStatTaskHook:00000000 OSStatTaskHook
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:157    .text.OSStatTaskHook:0000000c $d
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:162    .text.OSTaskCreateHook:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:168    .text.OSTaskCreateHook:00000000 OSTaskCreateHook
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:197    .text.OSTaskCreateHook:0000000c $d
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:202    .text.OSTaskDelHook:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:208    .text.OSTaskDelHook:00000000 OSTaskDelHook
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:237    .text.OSTaskDelHook:0000000c $d
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:242    .text.OSTaskReturnHook:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:248    .text.OSTaskReturnHook:00000000 OSTaskReturnHook
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:277    .text.OSTaskReturnHook:0000000c $d
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:282    .text.OSTaskStkInit:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:288    .text.OSTaskStkInit:00000000 OSTaskStkInit
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:578    .text.OSTaskStkInit:00000194 $d
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:585    .text.OSTaskSwHook:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:591    .text.OSTaskSwHook:00000000 OSTaskSwHook
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:635    .text.OSTaskSwHook:00000020 $d
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:642    .text.OSTimeTickHook:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:648    .text.OSTimeTickHook:00000000 OSTimeTickHook
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:675    .text.OSTimeTickHook:0000000c $d
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:680    .text.OS_CPU_SysTickHandler:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:686    .text.OS_CPU_SysTickHandler:00000000 OS_CPU_SysTickHandler
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:733    .text.OS_CPU_SysTickInit:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:739    .text.OS_CPU_SysTickInit:00000000 OS_CPU_SysTickInit
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:790    .text.OS_CPU_SysTickInitFreq:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:796    .text.OS_CPU_SysTickInitFreq:00000000 OS_CPU_SysTickInitFreq
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:826    .text.OS_CPU_SysTickInitFreq:00000010 $d
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:832    .bss.OS_KA_BASEPRI_Boundary:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccunXLCP.s:839    .bss.OS_CPU_ExceptStkBase:00000000 $d
+
+UNDEFINED SYMBOLS
+OS_AppIdleTaskHookPtr
+OSCfg_ISRStkSize
+OSCfg_ISRStkBasePtr
+OS_AppStatTaskHookPtr
+OS_AppTaskCreateHookPtr
+OS_AppTaskDelHookPtr
+OS_AppTaskReturnHookPtr
+OS_TaskReturn
+OS_CPU_FP_Reg_Push
+OS_CPU_FP_Reg_Pop
+OSTCBCurPtr
+OS_AppTaskSwHookPtr
+OSTCBHighRdyPtr
+OS_AppTimeTickHookPtr
+CPU_SR_Save
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccunXLCP.s 			page 30
+
+
+OSIntEnter
+CPU_SR_Restore
+OSTimeTick
+OSIntExit
+OSCfg_TickRate_Hz

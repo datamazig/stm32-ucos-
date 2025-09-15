@@ -1,0 +1,1662 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"os_time.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c"
+  19              		.section	.text.OSTimeDly,"ax",%progbits
+  20              		.align	1
+  21              		.global	OSTimeDly
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	OSTimeDly:
+  27              	.LVL0:
+  28              	.LFB0:
+   1:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** /*
+   2:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** ***************************************************************************************************
+   3:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                                              uC/OS-III
+   4:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                                        The Real-Time Kernel
+   5:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+   6:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                    Copyright 2009-2020 Silicon Laboratories Inc. www.silabs.com
+   7:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+   8:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                                 SPDX-License-Identifier: APACHE-2.0
+   9:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+  10:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *               This software is subject to an open source license and is distributed by
+  11:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                Silicon Laboratories Inc. pursuant to the terms of the Apache License,
+  12:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                    Version 2.0 available at www.apache.org/licenses/LICENSE-2.0.
+  13:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+  14:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** ***************************************************************************************************
+  15:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** */
+  16:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+  17:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** /*
+  18:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** ***************************************************************************************************
+  19:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                                            TIME MANAGEMENT
+  20:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+  21:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * File    : os_time.c
+  22:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Version : V3.08.00
+  23:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** ***************************************************************************************************
+  24:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** */
+  25:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+  26:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #define  MICRIUM_SOURCE
+  27:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #include "os.h"
+  28:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+  29:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #ifdef VSC_INCLUDE_SOURCE_FILE_NAMES
+  30:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** const  CPU_CHAR  *os_time__c = "$Id: $";
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 2
+
+
+  31:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+  32:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+  33:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** /*
+  34:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** ***************************************************************************************************
+  35:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                                                  DELAY TASK 'n' TICKS
+  36:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+  37:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Description: This function is called to delay execution of the currently running task until the s
+  38:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *              system ticks expires.  This, of course, directly equates to delaying the current tas
+  39:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *              expire.  No delay will result if the specified delay is 0.  If the specified delay i
+  40:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *              then, a context switch will result.
+  41:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+  42:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Arguments  : dly       is a value in 'clock ticks' that the task will either delay for or, the ta
+  43:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                        of the tick counter (OSTickCtr).  Note that specifying 0 means the task is
+  44:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+  45:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                        depending on the option argument, the task will wake up when OSTickCtr rea
+  46:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+  47:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_OPT_TIME_DLY      : OSTickCtr + dly
+  48:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_OPT_TIME_TIMEOUT  : OSTickCtr + dly
+  49:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_OPT_TIME_MATCH    : dly
+  50:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_OPT_TIME_PERIODIC : OSTCBCurPtr->TickCtrPrev + dly
+  51:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+  52:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *              opt       specifies whether 'dly' represents absolute or relative time; default opti
+  53:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+  54:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                        *** OS_OPT_TIME_DLY        specifies a relative time from the current valu
+  55:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_OPT_TIME_TIMEOUT    same as OS_OPT_TIME_DLY.
+  56:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_OPT_TIME_MATCH      indicates that 'dly' specifies the absolute val
+  57:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                                                   must reach before the task will be resumed.
+  58:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_OPT_TIME_PERIODIC   indicates that 'dly' specifies the periodic val
+  59:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                                                   must reach before the task will be resumed.
+  60:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+  61:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *              p_err     is a pointer to a variable that will contain an error code from this call.
+  62:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+  63:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_ERR_NONE              The call was successful and the delay occurre
+  64:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_ERR_OPT_INVALID       If you specified an invalid option for this f
+  65:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_ERR_OS_NOT_RUNNING    If uC/OS-III is not running yet
+  66:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_ERR_SCHED_LOCKED      Can't delay when the scheduler is locked
+  67:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_ERR_TIME_DLY_ISR      If you called this function from an ISR
+  68:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_ERR_TIME_ZERO_DLY     If the effective delay is zero
+  69:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_ERR_TICK_DISABLED     If kernel ticks are disabled
+  70:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+  71:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Returns    : none
+  72:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+  73:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Note(s)    : none
+  74:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** ***************************************************************************************************
+  75:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** */
+  76:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+  77:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** void  OSTimeDly (OS_TICK   dly,
+  78:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****                  OS_OPT    opt,
+  79:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****                  OS_ERR   *p_err)
+  80:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** {
+  29              		.loc 1 80 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		.loc 1 80 1 is_stmt 0 view .LVU1
+  34 0000 F8B5     		push	{r3, r4, r5, r6, r7, lr}
+  35              	.LCFI0:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 3
+
+
+  36              		.cfi_def_cfa_offset 24
+  37              		.cfi_offset 3, -24
+  38              		.cfi_offset 4, -20
+  39              		.cfi_offset 5, -16
+  40              		.cfi_offset 6, -12
+  41              		.cfi_offset 7, -8
+  42              		.cfi_offset 14, -4
+  43 0002 1446     		mov	r4, r2
+  81:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_TICK_EN > 0u)
+  82:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     CPU_SR_ALLOC();
+  44              		.loc 1 82 5 is_stmt 1 view .LVU2
+  45              	.LVL1:
+  83:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+  84:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+  85:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+  86:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #ifdef OS_SAFETY_CRITICAL
+  87:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     if (p_err == (OS_ERR *)0) {
+  88:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         OS_SAFETY_CRITICAL_EXCEPTION();
+  89:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+  90:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+  91:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+  92:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+  93:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_TICK_EN == 0u)
+  94:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     *p_err = OS_ERR_TICK_DISABLED;
+  95:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     return;
+  96:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #else
+  97:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+  98:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_CALLED_FROM_ISR_CHK_EN > 0u)
+  99:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     if (OSIntNestingCtr > 0u) {                                 /* Not allowed to call from an ISR 
+  46              		.loc 1 99 5 view .LVU3
+  47              		.loc 1 99 25 is_stmt 0 view .LVU4
+  48 0004 1B4B     		ldr	r3, .L12
+  49 0006 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  50              		.loc 1 99 8 view .LVU5
+  51 0008 83B9     		cbnz	r3, .L9
+  52 000a 0646     		mov	r6, r0
+  53 000c 0D46     		mov	r5, r1
+ 100:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****        *p_err = OS_ERR_TIME_DLY_ISR;
+ 101:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 102:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 103:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 104:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 105:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_INVALID_OS_CALLS_CHK_EN > 0u)
+ 106:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     if (OSRunning != OS_STATE_OS_RUNNING) {                     /* Is the kernel running?          
+ 107:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****        *p_err = OS_ERR_OS_NOT_RUNNING;
+ 108:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 109:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 110:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 111:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 112:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     if (OSSchedLockNestingCtr > 0u) {                           /* Can't delay when the scheduler i
+  54              		.loc 1 112 5 is_stmt 1 view .LVU6
+  55              		.loc 1 112 31 is_stmt 0 view .LVU7
+  56 000e 1A4B     		ldr	r3, .L12+4
+  57 0010 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  58              		.loc 1 112 8 view .LVU8
+  59 0012 7BB9     		cbnz	r3, .L10
+ 113:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****        *p_err = OS_ERR_SCHED_LOCKED;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 4
+
+
+ 114:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 115:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 116:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 117:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     switch (opt) {
+  60              		.loc 1 117 5 is_stmt 1 view .LVU9
+  61 0014 0829     		cmp	r1, #8
+  62 0016 05D8     		bhi	.L5
+  63 0018 40F21513 		movw	r3, #277
+  64 001c CB40     		lsrs	r3, r3, r1
+  65 001e 13F0010F 		tst	r3, #1
+  66 0022 0BD1     		bne	.L6
+  67              	.L5:
+ 118:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         case OS_OPT_TIME_DLY:
+ 119:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         case OS_OPT_TIME_TIMEOUT:
+ 120:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         case OS_OPT_TIME_PERIODIC:
+ 121:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         case OS_OPT_TIME_MATCH:
+ 122:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              break;
+ 123:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 124:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         default:
+ 125:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_OPT_INVALID;
+  68              		.loc 1 125 13 view .LVU10
+  69              		.loc 1 125 20 is_stmt 0 view .LVU11
+  70 0024 45F62563 		movw	r3, #24101
+  71 0028 2380     		strh	r3, [r4]	@ movhi
+ 126:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+  72              		.loc 1 126 14 is_stmt 1 view .LVU12
+  73 002a 02E0     		b	.L1
+  74              	.L9:
+ 100:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+  75              		.loc 1 100 8 view .LVU13
+ 100:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+  76              		.loc 1 100 15 is_stmt 0 view .LVU14
+  77 002c 47F27523 		movw	r3, #29301
+  78 0030 1380     		strh	r3, [r2]	@ movhi
+ 101:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+  79              		.loc 1 101 9 is_stmt 1 view .LVU15
+  80              	.LVL2:
+  81              	.L1:
+ 127:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 128:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 129:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_TICK_EN > 0u)
+ 130:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     CPU_CRITICAL_ENTER();
+ 131:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_TickListInsertDly(OSTCBCurPtr,
+ 132:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****                          dly,
+ 133:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****                          opt,
+ 134:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****                          p_err);
+ 135:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     if (*p_err != OS_ERR_NONE) {
+ 136:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          CPU_CRITICAL_EXIT();
+ 137:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          return;
+ 138:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 139:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 140:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_RdyListRemove(OSTCBCurPtr);                              /* Remove current task from ready l
+ 141:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     CPU_CRITICAL_EXIT();
+ 142:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OSSched();                                                  /* Find next task to run!          
+ 143:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 144:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 145:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 5
+
+
+  82              		.loc 1 145 1 is_stmt 0 view .LVU16
+  83 0032 F8BD     		pop	{r3, r4, r5, r6, r7, pc}
+  84              	.LVL3:
+  85              	.L10:
+ 113:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+  86              		.loc 1 113 8 is_stmt 1 view .LVU17
+ 113:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+  87              		.loc 1 113 15 is_stmt 0 view .LVU18
+  88 0034 46F66353 		movw	r3, #28003
+  89 0038 1380     		strh	r3, [r2]	@ movhi
+ 114:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+  90              		.loc 1 114 9 is_stmt 1 view .LVU19
+  91 003a FAE7     		b	.L1
+  92              	.L6:
+ 122:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+  93              		.loc 1 122 14 view .LVU20
+ 130:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_TickListInsertDly(OSTCBCurPtr,
+  94              		.loc 1 130 5 view .LVU21
+ 130:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_TickListInsertDly(OSTCBCurPtr,
+  95              		.loc 1 130 5 view .LVU22
+ 130:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_TickListInsertDly(OSTCBCurPtr,
+  96              		.loc 1 130 5 view .LVU23
+  97 003c 4020     		movs	r0, #64
+  98              	.LVL4:
+ 130:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_TickListInsertDly(OSTCBCurPtr,
+  99              		.loc 1 130 5 is_stmt 0 view .LVU24
+ 100 003e FFF7FEFF 		bl	CPU_SR_Save
+ 101              	.LVL5:
+ 130:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_TickListInsertDly(OSTCBCurPtr,
+ 102              		.loc 1 130 5 view .LVU25
+ 103 0042 0746     		mov	r7, r0
+ 104              	.LVL6:
+ 130:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_TickListInsertDly(OSTCBCurPtr,
+ 105              		.loc 1 130 5 is_stmt 1 discriminator 1 view .LVU26
+ 130:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_TickListInsertDly(OSTCBCurPtr,
+ 106              		.loc 1 130 5 discriminator 1 view .LVU27
+ 131:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****                          dly,
+ 107              		.loc 1 131 5 view .LVU28
+ 108 0044 2346     		mov	r3, r4
+ 109 0046 2A46     		mov	r2, r5
+ 110 0048 3146     		mov	r1, r6
+ 111 004a 0C48     		ldr	r0, .L12+8
+ 112              	.LVL7:
+ 131:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****                          dly,
+ 113              		.loc 1 131 5 is_stmt 0 view .LVU29
+ 114 004c 0068     		ldr	r0, [r0]
+ 115 004e FFF7FEFF 		bl	OS_TickListInsertDly
+ 116              	.LVL8:
+ 135:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          CPU_CRITICAL_EXIT();
+ 117              		.loc 1 135 5 is_stmt 1 view .LVU30
+ 135:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          CPU_CRITICAL_EXIT();
+ 118              		.loc 1 135 9 is_stmt 0 view .LVU31
+ 119 0052 2388     		ldrh	r3, [r4]
+ 135:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          CPU_CRITICAL_EXIT();
+ 120              		.loc 1 135 8 view .LVU32
+ 121 0054 4BB9     		cbnz	r3, .L11
+ 140:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     CPU_CRITICAL_EXIT();
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 6
+
+
+ 122              		.loc 1 140 5 is_stmt 1 view .LVU33
+ 123 0056 094B     		ldr	r3, .L12+8
+ 124 0058 1868     		ldr	r0, [r3]
+ 125 005a FFF7FEFF 		bl	OS_RdyListRemove
+ 126              	.LVL9:
+ 141:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OSSched();                                                  /* Find next task to run!          
+ 127              		.loc 1 141 5 view .LVU34
+ 141:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OSSched();                                                  /* Find next task to run!          
+ 128              		.loc 1 141 5 view .LVU35
+ 141:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OSSched();                                                  /* Find next task to run!          
+ 129              		.loc 1 141 5 view .LVU36
+ 130 005e 3846     		mov	r0, r7
+ 131 0060 FFF7FEFF 		bl	CPU_SR_Restore
+ 132              	.LVL10:
+ 141:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OSSched();                                                  /* Find next task to run!          
+ 133              		.loc 1 141 5 discriminator 1 view .LVU37
+ 141:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OSSched();                                                  /* Find next task to run!          
+ 134              		.loc 1 141 5 discriminator 1 view .LVU38
+ 142:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 135              		.loc 1 142 5 view .LVU39
+ 136 0064 FFF7FEFF 		bl	OSSched
+ 137              	.LVL11:
+ 138 0068 E3E7     		b	.L1
+ 139              	.L11:
+ 136:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          return;
+ 140              		.loc 1 136 10 view .LVU40
+ 136:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          return;
+ 141              		.loc 1 136 10 view .LVU41
+ 136:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          return;
+ 142              		.loc 1 136 10 view .LVU42
+ 143 006a 3846     		mov	r0, r7
+ 144 006c FFF7FEFF 		bl	CPU_SR_Restore
+ 145              	.LVL12:
+ 136:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          return;
+ 146              		.loc 1 136 10 discriminator 1 view .LVU43
+ 136:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          return;
+ 147              		.loc 1 136 10 discriminator 1 view .LVU44
+ 137:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 148              		.loc 1 137 10 view .LVU45
+ 149 0070 DFE7     		b	.L1
+ 150              	.L13:
+ 151 0072 00BF     		.align	2
+ 152              	.L12:
+ 153 0074 00000000 		.word	OSIntNestingCtr
+ 154 0078 00000000 		.word	OSSchedLockNestingCtr
+ 155 007c 00000000 		.word	OSTCBCurPtr
+ 156              		.cfi_endproc
+ 157              	.LFE0:
+ 159              		.section	.text.OSTimeDlyHMSM,"ax",%progbits
+ 160              		.align	1
+ 161              		.global	OSTimeDlyHMSM
+ 162              		.syntax unified
+ 163              		.thumb
+ 164              		.thumb_func
+ 166              	OSTimeDlyHMSM:
+ 167              	.LVL13:
+ 168              	.LFB1:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 7
+
+
+ 146:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 147:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 148:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** /*
+ 149:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** ***************************************************************************************************
+ 150:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                                             DELAY TASK FOR SPECIFIED TIME
+ 151:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 152:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Description: This function is called to delay execution of the currently running task until some 
+ 153:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *              call allows you to specify the delay time in HOURS, MINUTES, SECONDS and MILLISECOND
+ 154:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 155:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Arguments  : hours     specifies the number of hours that the task will be delayed (max. is 999 i
+ 156:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                        1000 Hz or less otherwise, a higher value would overflow a 32-bit unsigned
+ 157:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 158:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *              minutes   specifies the number of minutes (max. 59 if 'opt' is OS_OPT_TIME_HMSM_STRI
+ 159:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 160:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *              seconds   specifies the number of seconds (max. 59 if 'opt' is OS_OPT_TIME_HMSM_STRI
+ 161:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 162:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *              milli     specifies the number of milliseconds (max. 999 if 'opt' is OS_OPT_TIME_HMS
+ 163:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 164:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *              opt       specifies time delay bit-field options logically OR'd; default options mar
+ 165:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 166:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                        *** OS_OPT_TIME_DLY        specifies a relative time from the current valu
+ 167:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_OPT_TIME_TIMEOUT    same as OS_OPT_TIME_DLY.
+ 168:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_OPT_TIME_MATCH      indicates that the delay specifies the absolute
+ 169:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                                                   must reach before the task will be resumed.
+ 170:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_OPT_TIME_PERIODIC   indicates that the delay specifies the periodic
+ 171:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                                                   must reach before the task will be resumed.
+ 172:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 173:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                        *** OS_OPT_TIME_HMSM_STRICT            strictly allow only hours        (0
+ 174:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                                                                                   minutes      (0
+ 175:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                                                                                   seconds      (0
+ 176:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                                                                                   milliseconds (0
+ 177:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_OPT_TIME_HMSM_NON_STRICT        allow any value of  hours        (0
+ 178:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                                                                                   minutes      (0
+ 179:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                                                                                   seconds      (0
+ 180:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                                                                                   milliseconds (0
+ 181:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 182:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *              p_err     is a pointer to a variable that will receive an error code from this call.
+ 183:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 184:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_ERR_NONE                        If the function returns from the de
+ 185:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_ERR_OPT_INVALID                 If you specified an invalid option 
+ 186:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_ERR_OS_NOT_RUNNING              If uC/OS-III is not running yet
+ 187:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_ERR_SCHED_LOCKED                Can't delay when the scheduler is l
+ 188:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_ERR_TIME_DLY_ISR                If called from an ISR
+ 189:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_ERR_TIME_INVALID_HOURS          If you didn't specify a valid value
+ 190:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_ERR_TIME_INVALID_MINUTES        If you didn't specify a valid value
+ 191:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_ERR_TIME_INVALID_SECONDS        If you didn't specify a valid value
+ 192:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_ERR_TIME_INVALID_MILLISECONDS   If you didn't specify a valid value
+ 193:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_ERR_TIME_ZERO_DLY               If the effective delay is zero
+ 194:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                            OS_ERR_TICK_DISABLED               If kernel ticks are disabled
+ 195:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 196:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Returns    : none
+ 197:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 198:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Note(s)    : 1) The resolution on the milliseconds depends on the tick rate.  For example, you ca
+ 199:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                 if the ticker interrupts every 100 mS.  In this case, the delay would be set to 0
+ 200:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                 is rounded to the nearest tick.
+ 201:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 202:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *              2) Although this function allows you to delay a task for many, many hours, it's not 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 8
+
+
+ 203:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                 a task to sleep for that long.
+ 204:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** ***************************************************************************************************
+ 205:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** */
+ 206:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 207:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_TIME_DLY_HMSM_EN > 0u)
+ 208:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** void  OSTimeDlyHMSM (CPU_INT16U   hours,
+ 209:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****                      CPU_INT16U   minutes,
+ 210:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****                      CPU_INT16U   seconds,
+ 211:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****                      CPU_INT32U   milli,
+ 212:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****                      OS_OPT       opt,
+ 213:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****                      OS_ERR      *p_err)
+ 214:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** {
+ 169              		.loc 1 214 1 view -0
+ 170              		.cfi_startproc
+ 171              		@ args = 8, pretend = 0, frame = 0
+ 172              		@ frame_needed = 0, uses_anonymous_args = 0
+ 173              		.loc 1 214 1 is_stmt 0 view .LVU47
+ 174 0000 F8B5     		push	{r3, r4, r5, r6, r7, lr}
+ 175              	.LCFI1:
+ 176              		.cfi_def_cfa_offset 24
+ 177              		.cfi_offset 3, -24
+ 178              		.cfi_offset 4, -20
+ 179              		.cfi_offset 5, -16
+ 180              		.cfi_offset 6, -12
+ 181              		.cfi_offset 7, -8
+ 182              		.cfi_offset 14, -4
+ 183 0002 BDF818C0 		ldrh	ip, [sp, #24]
+ 184 0006 079D     		ldr	r5, [sp, #28]
+ 215:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_TICK_EN > 0u)
+ 216:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_ARG_CHK_EN > 0u)
+ 217:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     CPU_BOOLEAN  opt_invalid;
+ 185              		.loc 1 217 5 is_stmt 1 view .LVU48
+ 218:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     CPU_BOOLEAN  opt_non_strict;
+ 186              		.loc 1 218 5 view .LVU49
+ 219:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 220:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_OPT       opt_time;
+ 187              		.loc 1 220 5 view .LVU50
+ 221:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_RATE_HZ   tick_rate;
+ 188              		.loc 1 221 5 view .LVU51
+ 222:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_TICK      ticks;
+ 189              		.loc 1 222 5 view .LVU52
+ 223:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     CPU_SR_ALLOC();
+ 190              		.loc 1 223 5 view .LVU53
+ 191              	.LVL14:
+ 224:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 225:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 226:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 227:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 228:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #ifdef OS_SAFETY_CRITICAL
+ 229:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     if (p_err == (OS_ERR *)0) {
+ 230:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         OS_SAFETY_CRITICAL_EXCEPTION();
+ 231:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 232:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 233:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 234:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 235:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_TICK_EN == 0u)
+ 236:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     *p_err = OS_ERR_TICK_DISABLED;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 9
+
+
+ 237:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     return;
+ 238:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #else
+ 239:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_CALLED_FROM_ISR_CHK_EN > 0u)
+ 240:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     if (OSIntNestingCtr > 0u) {                                 /* Not allowed to call from an ISR 
+ 192              		.loc 1 240 5 view .LVU54
+ 193              		.loc 1 240 25 is_stmt 0 view .LVU55
+ 194 0008 404C     		ldr	r4, .L38
+ 195 000a 2478     		ldrb	r4, [r4]	@ zero_extendqisi2
+ 196              		.loc 1 240 8 view .LVU56
+ 197 000c 04BB     		cbnz	r4, .L29
+ 241:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****        *p_err = OS_ERR_TIME_DLY_ISR;
+ 242:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 243:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 244:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 245:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 246:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_INVALID_OS_CALLS_CHK_EN > 0u)
+ 247:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     if (OSRunning != OS_STATE_OS_RUNNING) {                     /* Is the kernel running?          
+ 248:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****        *p_err = OS_ERR_OS_NOT_RUNNING;
+ 249:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 250:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 251:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 252:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 253:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     if (OSSchedLockNestingCtr > 0u) {                           /* Can't delay when the scheduler i
+ 198              		.loc 1 253 5 is_stmt 1 view .LVU57
+ 199              		.loc 1 253 31 is_stmt 0 view .LVU58
+ 200 000e 404C     		ldr	r4, .L38+4
+ 201 0010 2478     		ldrb	r4, [r4]	@ zero_extendqisi2
+ 202              		.loc 1 253 8 view .LVU59
+ 203 0012 0CBB     		cbnz	r4, .L30
+ 254:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****        *p_err = OS_ERR_SCHED_LOCKED;
+ 255:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 256:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 257:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 258:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     opt_time = opt & OS_OPT_TIME_MASK;                          /* Retrieve time options only.     
+ 204              		.loc 1 258 5 is_stmt 1 view .LVU60
+ 205              		.loc 1 258 14 is_stmt 0 view .LVU61
+ 206 0014 0CF00E04 		and	r4, ip, #14
+ 207              	.LVL15:
+ 259:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     switch (opt_time) {
+ 208              		.loc 1 259 5 is_stmt 1 view .LVU62
+ 209 0018 082C     		cmp	r4, #8
+ 210 001a 21D8     		bhi	.L18
+ 211 001c 40F2151E 		movw	lr, #277
+ 212 0020 2EFA04FE 		lsr	lr, lr, r4
+ 213 0024 1EF0010F 		tst	lr, #1
+ 214 0028 1AD0     		beq	.L18
+ 260:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         case OS_OPT_TIME_DLY:
+ 261:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         case OS_OPT_TIME_TIMEOUT:
+ 262:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         case OS_OPT_TIME_PERIODIC:
+ 263:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         case OS_OPT_TIME_MATCH:
+ 264:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              break;
+ 215              		.loc 1 264 14 view .LVU63
+ 265:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 266:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         default:
+ 267:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_OPT_INVALID;
+ 268:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 269:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 10
+
+
+ 270:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 271:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_ARG_CHK_EN > 0u)                                    /* Validate arguments to be within 
+ 272:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     opt_invalid = ((((opt) & (~OS_OPT_TIME_OPTS_MASK)) == 0u) ? (OS_FALSE) : (OS_TRUE));
+ 216              		.loc 1 272 5 view .LVU64
+ 217              	.LVL16:
+ 273:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     if (opt_invalid == OS_TRUE) {
+ 218              		.loc 1 273 5 view .LVU65
+ 219              		.loc 1 273 8 is_stmt 0 view .LVU66
+ 220 002a 3CF01E06 		bics	r6, ip, #30
+ 221 002e 1BD1     		bne	.L31
+ 274:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****        *p_err = OS_ERR_OPT_INVALID;
+ 275:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 276:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 277:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 278:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     opt_non_strict = ((((opt) & (OS_OPT_TIME_HMSM_NON_STRICT)) == 0u) ? (OS_FALSE) : (OS_TRUE));
+ 222              		.loc 1 278 5 is_stmt 1 view .LVU67
+ 223              	.LVL17:
+ 279:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 280:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     if (opt_non_strict != OS_TRUE) {
+ 224              		.loc 1 280 5 view .LVU68
+ 225              		.loc 1 280 8 is_stmt 0 view .LVU69
+ 226 0030 1CF0100F 		tst	ip, #16
+ 227 0034 28D1     		bne	.L21
+ 281:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          if (milli   > 999u) {
+ 228              		.loc 1 281 10 is_stmt 1 view .LVU70
+ 229              		.loc 1 281 13 is_stmt 0 view .LVU71
+ 230 0036 B3F57A7F 		cmp	r3, #1000
+ 231 003a 19D2     		bcs	.L32
+ 282:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_TIME_INVALID_MILLISECONDS;
+ 283:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 284:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          }
+ 285:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          if (seconds > 59u) {
+ 232              		.loc 1 285 10 is_stmt 1 view .LVU72
+ 233              		.loc 1 285 13 is_stmt 0 view .LVU73
+ 234 003c 3B2A     		cmp	r2, #59
+ 235 003e 1BD8     		bhi	.L33
+ 286:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_TIME_INVALID_SECONDS;
+ 287:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 288:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          }
+ 289:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          if (minutes > 59u) {
+ 236              		.loc 1 289 10 is_stmt 1 view .LVU74
+ 237              		.loc 1 289 13 is_stmt 0 view .LVU75
+ 238 0040 3B29     		cmp	r1, #59
+ 239 0042 1DD8     		bhi	.L34
+ 290:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_TIME_INVALID_MINUTES;
+ 291:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 292:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          }
+ 293:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          if (hours   > 99u) {
+ 240              		.loc 1 293 10 is_stmt 1 view .LVU76
+ 241              		.loc 1 293 13 is_stmt 0 view .LVU77
+ 242 0044 6328     		cmp	r0, #99
+ 243 0046 26D9     		bls	.L25
+ 294:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_TIME_INVALID_HOURS;
+ 244              		.loc 1 294 13 is_stmt 1 view .LVU78
+ 245              		.loc 1 294 20 is_stmt 0 view .LVU79
+ 246 0048 47F27823 		movw	r3, #29304
+ 247              	.LVL18:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 11
+
+
+ 248              		.loc 1 294 20 view .LVU80
+ 249 004c 2B80     		strh	r3, [r5]	@ movhi
+ 295:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 250              		.loc 1 295 14 is_stmt 1 view .LVU81
+ 251 004e 02E0     		b	.L14
+ 252              	.LVL19:
+ 253              	.L29:
+ 241:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 254              		.loc 1 241 8 view .LVU82
+ 241:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 255              		.loc 1 241 15 is_stmt 0 view .LVU83
+ 256 0050 47F27523 		movw	r3, #29301
+ 257              	.LVL20:
+ 241:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 258              		.loc 1 241 15 view .LVU84
+ 259 0054 2B80     		strh	r3, [r5]	@ movhi
+ 242:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 260              		.loc 1 242 9 is_stmt 1 view .LVU85
+ 261              	.LVL21:
+ 262              	.L14:
+ 296:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          }
+ 297:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     } else {
+ 298:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          if (minutes > 9999u) {
+ 299:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_TIME_INVALID_MINUTES;
+ 300:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 301:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          }
+ 302:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          if (hours   > 999u) {
+ 303:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_TIME_INVALID_HOURS;
+ 304:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 305:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          }
+ 306:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 307:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 308:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 309:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****                                                                 /* Compute the total number of cloc
+ 310:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****                                                                 /* .. (rounded to the nearest tick)
+ 311:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     tick_rate = OSCfg_TickRate_Hz;
+ 312:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     ticks     = ((((OS_TICK)hours * (OS_TICK)3600u) + ((OS_TICK)minutes * (OS_TICK)60u) + (OS_TICK)
+ 313:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****               + ((tick_rate * ((OS_TICK)milli + ((OS_TICK)500u / tick_rate))) / (OS_TICK)1000u);
+ 314:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 315:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 316:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     CPU_CRITICAL_ENTER();
+ 317:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_TickListInsertDly(OSTCBCurPtr,
+ 318:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****                          ticks,
+ 319:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****                          opt_time,
+ 320:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****                          p_err);
+ 321:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     if (*p_err != OS_ERR_NONE) {
+ 322:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          CPU_CRITICAL_EXIT();
+ 323:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          return;
+ 324:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 325:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 326:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_RdyListRemove(OSTCBCurPtr);                              /* Remove current task from ready l
+ 327:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     CPU_CRITICAL_EXIT();
+ 328:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OSSched();                                                  /* Find next task to run!          
+ 329:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 330:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** }
+ 263              		.loc 1 330 1 is_stmt 0 view .LVU86
+ 264 0056 F8BD     		pop	{r3, r4, r5, r6, r7, pc}
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 12
+
+
+ 265              	.LVL22:
+ 266              	.L30:
+ 254:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 267              		.loc 1 254 8 is_stmt 1 view .LVU87
+ 254:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 268              		.loc 1 254 15 is_stmt 0 view .LVU88
+ 269 0058 46F66353 		movw	r3, #28003
+ 270              	.LVL23:
+ 254:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 271              		.loc 1 254 15 view .LVU89
+ 272 005c 2B80     		strh	r3, [r5]	@ movhi
+ 255:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 273              		.loc 1 255 9 is_stmt 1 view .LVU90
+ 274 005e FAE7     		b	.L14
+ 275              	.LVL24:
+ 276              	.L18:
+ 267:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 277              		.loc 1 267 13 view .LVU91
+ 267:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 278              		.loc 1 267 20 is_stmt 0 view .LVU92
+ 279 0060 45F62563 		movw	r3, #24101
+ 280              	.LVL25:
+ 267:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 281              		.loc 1 267 20 view .LVU93
+ 282 0064 2B80     		strh	r3, [r5]	@ movhi
+ 268:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 283              		.loc 1 268 14 is_stmt 1 view .LVU94
+ 284 0066 F6E7     		b	.L14
+ 285              	.LVL26:
+ 286              	.L31:
+ 274:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 287              		.loc 1 274 8 view .LVU95
+ 274:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 288              		.loc 1 274 15 is_stmt 0 view .LVU96
+ 289 0068 45F62563 		movw	r3, #24101
+ 290              	.LVL27:
+ 274:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 291              		.loc 1 274 15 view .LVU97
+ 292 006c 2B80     		strh	r3, [r5]	@ movhi
+ 275:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 293              		.loc 1 275 9 is_stmt 1 view .LVU98
+ 294 006e F2E7     		b	.L14
+ 295              	.LVL28:
+ 296              	.L32:
+ 282:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 297              		.loc 1 282 13 view .LVU99
+ 282:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 298              		.loc 1 282 20 is_stmt 0 view .LVU100
+ 299 0070 47F27B23 		movw	r3, #29307
+ 300              	.LVL29:
+ 282:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 301              		.loc 1 282 20 view .LVU101
+ 302 0074 2B80     		strh	r3, [r5]	@ movhi
+ 283:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          }
+ 303              		.loc 1 283 14 is_stmt 1 view .LVU102
+ 304 0076 EEE7     		b	.L14
+ 305              	.LVL30:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 13
+
+
+ 306              	.L33:
+ 286:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 307              		.loc 1 286 13 view .LVU103
+ 286:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 308              		.loc 1 286 20 is_stmt 0 view .LVU104
+ 309 0078 47F27A23 		movw	r3, #29306
+ 310              	.LVL31:
+ 286:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 311              		.loc 1 286 20 view .LVU105
+ 312 007c 2B80     		strh	r3, [r5]	@ movhi
+ 287:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          }
+ 313              		.loc 1 287 14 is_stmt 1 view .LVU106
+ 314 007e EAE7     		b	.L14
+ 315              	.LVL32:
+ 316              	.L34:
+ 290:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 317              		.loc 1 290 13 view .LVU107
+ 290:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 318              		.loc 1 290 20 is_stmt 0 view .LVU108
+ 319 0080 47F27923 		movw	r3, #29305
+ 320              	.LVL33:
+ 290:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 321              		.loc 1 290 20 view .LVU109
+ 322 0084 2B80     		strh	r3, [r5]	@ movhi
+ 291:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          }
+ 323              		.loc 1 291 14 is_stmt 1 view .LVU110
+ 324 0086 E6E7     		b	.L14
+ 325              	.LVL34:
+ 326              	.L21:
+ 298:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_TIME_INVALID_MINUTES;
+ 327              		.loc 1 298 10 view .LVU111
+ 298:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_TIME_INVALID_MINUTES;
+ 328              		.loc 1 298 13 is_stmt 0 view .LVU112
+ 329 0088 42F20F76 		movw	r6, #9999
+ 330 008c B142     		cmp	r1, r6
+ 331 008e 30D8     		bhi	.L35
+ 302:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_TIME_INVALID_HOURS;
+ 332              		.loc 1 302 10 is_stmt 1 view .LVU113
+ 302:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_TIME_INVALID_HOURS;
+ 333              		.loc 1 302 13 is_stmt 0 view .LVU114
+ 334 0090 B0F57A7F 		cmp	r0, #1000
+ 335 0094 31D2     		bcs	.L36
+ 336              	.L25:
+ 311:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     ticks     = ((((OS_TICK)hours * (OS_TICK)3600u) + ((OS_TICK)minutes * (OS_TICK)60u) + (OS_TICK)
+ 337              		.loc 1 311 5 is_stmt 1 view .LVU115
+ 311:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     ticks     = ((((OS_TICK)hours * (OS_TICK)3600u) + ((OS_TICK)minutes * (OS_TICK)60u) + (OS_TICK)
+ 338              		.loc 1 311 15 is_stmt 0 view .LVU116
+ 339 0096 1F4E     		ldr	r6, .L38+8
+ 340 0098 3768     		ldr	r7, [r6]
+ 341              	.LVL35:
+ 312:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****               + ((tick_rate * ((OS_TICK)milli + ((OS_TICK)500u / tick_rate))) / (OS_TICK)1000u);
+ 342              		.loc 1 312 5 is_stmt 1 view .LVU117
+ 312:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****               + ((tick_rate * ((OS_TICK)milli + ((OS_TICK)500u / tick_rate))) / (OS_TICK)1000u);
+ 343              		.loc 1 312 73 is_stmt 0 view .LVU118
+ 344 009a C1EB0111 		rsb	r1, r1, r1, lsl #4
+ 345              	.LVL36:
+ 312:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****               + ((tick_rate * ((OS_TICK)milli + ((OS_TICK)500u / tick_rate))) / (OS_TICK)1000u);
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 14
+
+
+ 346              		.loc 1 312 73 view .LVU119
+ 347 009e 8900     		lsls	r1, r1, #2
+ 312:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****               + ((tick_rate * ((OS_TICK)milli + ((OS_TICK)500u / tick_rate))) / (OS_TICK)1000u);
+ 348              		.loc 1 312 53 view .LVU120
+ 349 00a0 4FF46166 		mov	r6, #3600
+ 350 00a4 06FB0010 		mla	r0, r6, r0, r1
+ 351              	.LVL37:
+ 312:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****               + ((tick_rate * ((OS_TICK)milli + ((OS_TICK)500u / tick_rate))) / (OS_TICK)1000u);
+ 352              		.loc 1 312 89 view .LVU121
+ 353 00a8 0244     		add	r2, r2, r0
+ 354              	.LVL38:
+ 313:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 355              		.loc 1 313 64 view .LVU122
+ 356 00aa 4FF4FA76 		mov	r6, #500
+ 357 00ae B6FBF7F6 		udiv	r6, r6, r7
+ 313:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 358              		.loc 1 313 47 view .LVU123
+ 359 00b2 1E44     		add	r6, r6, r3
+ 313:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 360              		.loc 1 313 29 view .LVU124
+ 361 00b4 07FB06F6 		mul	r6, r7, r6
+ 313:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 362              		.loc 1 313 79 view .LVU125
+ 363 00b8 174B     		ldr	r3, .L38+12
+ 364              	.LVL39:
+ 313:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 365              		.loc 1 313 79 view .LVU126
+ 366 00ba A3FB0636 		umull	r3, r6, r3, r6
+ 367 00be B609     		lsrs	r6, r6, #6
+ 312:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****               + ((tick_rate * ((OS_TICK)milli + ((OS_TICK)500u / tick_rate))) / (OS_TICK)1000u);
+ 368              		.loc 1 312 15 view .LVU127
+ 369 00c0 07FB0266 		mla	r6, r7, r2, r6
+ 370              	.LVL40:
+ 316:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_TickListInsertDly(OSTCBCurPtr,
+ 371              		.loc 1 316 5 is_stmt 1 view .LVU128
+ 316:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_TickListInsertDly(OSTCBCurPtr,
+ 372              		.loc 1 316 5 view .LVU129
+ 316:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_TickListInsertDly(OSTCBCurPtr,
+ 373              		.loc 1 316 5 view .LVU130
+ 374 00c4 4020     		movs	r0, #64
+ 375 00c6 FFF7FEFF 		bl	CPU_SR_Save
+ 376              	.LVL41:
+ 316:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_TickListInsertDly(OSTCBCurPtr,
+ 377              		.loc 1 316 5 is_stmt 0 view .LVU131
+ 378 00ca 0746     		mov	r7, r0
+ 379              	.LVL42:
+ 316:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_TickListInsertDly(OSTCBCurPtr,
+ 380              		.loc 1 316 5 is_stmt 1 discriminator 1 view .LVU132
+ 316:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_TickListInsertDly(OSTCBCurPtr,
+ 381              		.loc 1 316 5 discriminator 1 view .LVU133
+ 317:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****                          ticks,
+ 382              		.loc 1 317 5 view .LVU134
+ 383 00cc 2B46     		mov	r3, r5
+ 384 00ce 2246     		mov	r2, r4
+ 385 00d0 3146     		mov	r1, r6
+ 386 00d2 1248     		ldr	r0, .L38+16
+ 387              	.LVL43:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 15
+
+
+ 317:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****                          ticks,
+ 388              		.loc 1 317 5 is_stmt 0 view .LVU135
+ 389 00d4 0068     		ldr	r0, [r0]
+ 390 00d6 FFF7FEFF 		bl	OS_TickListInsertDly
+ 391              	.LVL44:
+ 321:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          CPU_CRITICAL_EXIT();
+ 392              		.loc 1 321 5 is_stmt 1 view .LVU136
+ 321:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          CPU_CRITICAL_EXIT();
+ 393              		.loc 1 321 9 is_stmt 0 view .LVU137
+ 394 00da 2B88     		ldrh	r3, [r5]
+ 321:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          CPU_CRITICAL_EXIT();
+ 395              		.loc 1 321 8 view .LVU138
+ 396 00dc 8BB9     		cbnz	r3, .L37
+ 326:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     CPU_CRITICAL_EXIT();
+ 397              		.loc 1 326 5 is_stmt 1 view .LVU139
+ 398 00de 0F4B     		ldr	r3, .L38+16
+ 399 00e0 1868     		ldr	r0, [r3]
+ 400 00e2 FFF7FEFF 		bl	OS_RdyListRemove
+ 401              	.LVL45:
+ 327:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OSSched();                                                  /* Find next task to run!          
+ 402              		.loc 1 327 5 view .LVU140
+ 327:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OSSched();                                                  /* Find next task to run!          
+ 403              		.loc 1 327 5 view .LVU141
+ 327:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OSSched();                                                  /* Find next task to run!          
+ 404              		.loc 1 327 5 view .LVU142
+ 405 00e6 3846     		mov	r0, r7
+ 406 00e8 FFF7FEFF 		bl	CPU_SR_Restore
+ 407              	.LVL46:
+ 327:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OSSched();                                                  /* Find next task to run!          
+ 408              		.loc 1 327 5 discriminator 1 view .LVU143
+ 327:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OSSched();                                                  /* Find next task to run!          
+ 409              		.loc 1 327 5 discriminator 1 view .LVU144
+ 328:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 410              		.loc 1 328 5 view .LVU145
+ 411 00ec FFF7FEFF 		bl	OSSched
+ 412              	.LVL47:
+ 413 00f0 B1E7     		b	.L14
+ 414              	.LVL48:
+ 415              	.L35:
+ 299:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 416              		.loc 1 299 13 view .LVU146
+ 299:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 417              		.loc 1 299 20 is_stmt 0 view .LVU147
+ 418 00f2 47F27923 		movw	r3, #29305
+ 419              	.LVL49:
+ 299:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 420              		.loc 1 299 20 view .LVU148
+ 421 00f6 2B80     		strh	r3, [r5]	@ movhi
+ 300:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          }
+ 422              		.loc 1 300 14 is_stmt 1 view .LVU149
+ 423 00f8 ADE7     		b	.L14
+ 424              	.LVL50:
+ 425              	.L36:
+ 303:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 426              		.loc 1 303 13 view .LVU150
+ 303:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 427              		.loc 1 303 20 is_stmt 0 view .LVU151
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 16
+
+
+ 428 00fa 47F27823 		movw	r3, #29304
+ 429              	.LVL51:
+ 303:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              return;
+ 430              		.loc 1 303 20 view .LVU152
+ 431 00fe 2B80     		strh	r3, [r5]	@ movhi
+ 304:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          }
+ 432              		.loc 1 304 14 is_stmt 1 view .LVU153
+ 433 0100 A9E7     		b	.L14
+ 434              	.LVL52:
+ 435              	.L37:
+ 322:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          return;
+ 436              		.loc 1 322 10 view .LVU154
+ 322:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          return;
+ 437              		.loc 1 322 10 view .LVU155
+ 322:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          return;
+ 438              		.loc 1 322 10 view .LVU156
+ 439 0102 3846     		mov	r0, r7
+ 440 0104 FFF7FEFF 		bl	CPU_SR_Restore
+ 441              	.LVL53:
+ 322:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          return;
+ 442              		.loc 1 322 10 discriminator 1 view .LVU157
+ 322:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****          return;
+ 443              		.loc 1 322 10 discriminator 1 view .LVU158
+ 323:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 444              		.loc 1 323 10 view .LVU159
+ 445 0108 A5E7     		b	.L14
+ 446              	.L39:
+ 447 010a 00BF     		.align	2
+ 448              	.L38:
+ 449 010c 00000000 		.word	OSIntNestingCtr
+ 450 0110 00000000 		.word	OSSchedLockNestingCtr
+ 451 0114 00000000 		.word	OSCfg_TickRate_Hz
+ 452 0118 D34D6210 		.word	274877907
+ 453 011c 00000000 		.word	OSTCBCurPtr
+ 454              		.cfi_endproc
+ 455              	.LFE1:
+ 457              		.section	.text.OSTimeDlyResume,"ax",%progbits
+ 458              		.align	1
+ 459              		.global	OSTimeDlyResume
+ 460              		.syntax unified
+ 461              		.thumb
+ 462              		.thumb_func
+ 464              	OSTimeDlyResume:
+ 465              	.LVL54:
+ 466              	.LFB2:
+ 331:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 332:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 333:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** /*
+ 334:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** ***************************************************************************************************
+ 335:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                                                RESUME A DELAYED TASK
+ 336:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 337:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Description: This function is used resume a task that has been delayed through a call to either O
+ 338:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *              OSTimeDlyHMSM().  Note that you cannot call this function to resume a task that is w
+ 339:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *              with timeout.
+ 340:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 341:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Arguments  : p_tcb    is a pointer to the TCB of the task to resume.
+ 342:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 17
+
+
+ 343:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *              p_err    is a pointer to a variable that will receive an error code
+ 344:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 345:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                           OS_ERR_NONE                  Task has been resumed
+ 346:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                           OS_ERR_OS_NOT_RUNNING        If uC/OS-III is not running yet
+ 347:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                           OS_ERR_STATE_INVALID         Task is in an invalid state
+ 348:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                           OS_ERR_TASK_NOT_DLY          Task is not waiting for time to expire
+ 349:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                           OS_ERR_TASK_SUSPENDED        Task cannot be resumed, it was suspended b
+ 350:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                           OS_ERR_TCB_INVALID           If 'p_tcb' is a NULL pointer
+ 351:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                           OS_ERR_TIME_DLY_RESUME_ISR   If called from an ISR
+ 352:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 353:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Returns    : none
+ 354:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 355:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Note(s)    : none
+ 356:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** ***************************************************************************************************
+ 357:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** */
+ 358:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 359:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_TIME_DLY_RESUME_EN > 0u)
+ 360:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** void  OSTimeDlyResume (OS_TCB  *p_tcb,
+ 361:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****                        OS_ERR  *p_err)
+ 362:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** {
+ 467              		.loc 1 362 1 view -0
+ 468              		.cfi_startproc
+ 469              		@ args = 0, pretend = 0, frame = 0
+ 470              		@ frame_needed = 0, uses_anonymous_args = 0
+ 471              		.loc 1 362 1 is_stmt 0 view .LVU161
+ 472 0000 F8B5     		push	{r3, r4, r5, r6, r7, lr}
+ 473              	.LCFI2:
+ 474              		.cfi_def_cfa_offset 24
+ 475              		.cfi_offset 3, -24
+ 476              		.cfi_offset 4, -20
+ 477              		.cfi_offset 5, -16
+ 478              		.cfi_offset 6, -12
+ 479              		.cfi_offset 7, -8
+ 480              		.cfi_offset 14, -4
+ 481 0002 0D46     		mov	r5, r1
+ 363:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     CPU_SR_ALLOC();
+ 482              		.loc 1 363 5 is_stmt 1 view .LVU162
+ 483              	.LVL55:
+ 364:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 365:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 366:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 367:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #ifdef OS_SAFETY_CRITICAL
+ 368:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     if (p_err == (OS_ERR *)0) {
+ 369:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         OS_SAFETY_CRITICAL_EXCEPTION();
+ 370:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 371:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 372:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 373:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 374:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_CALLED_FROM_ISR_CHK_EN > 0u)
+ 375:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     if (OSIntNestingCtr > 0u) {                                 /* Not allowed to call from an ISR 
+ 484              		.loc 1 375 5 view .LVU163
+ 485              		.loc 1 375 25 is_stmt 0 view .LVU164
+ 486 0004 214B     		ldr	r3, .L53
+ 487 0006 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 488              		.loc 1 375 8 view .LVU165
+ 489 0008 7BB9     		cbnz	r3, .L51
+ 490 000a 0446     		mov	r4, r0
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 18
+
+
+ 376:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****        *p_err = OS_ERR_TIME_DLY_RESUME_ISR;
+ 377:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 378:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 379:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 380:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 381:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_ARG_CHK_EN > 0u)                                    /* ---------------- VALIDATE ARGUME
+ 382:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     if (p_tcb == (OS_TCB *)0) {                                 /* User must supply a valid OS_TCB 
+ 491              		.loc 1 382 5 is_stmt 1 view .LVU166
+ 492              		.loc 1 382 8 is_stmt 0 view .LVU167
+ 493 000c 88B1     		cbz	r0, .L52
+ 383:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****        *p_err = OS_ERR_TCB_INVALID;
+ 384:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 385:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 386:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 387:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 388:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_INVALID_OS_CALLS_CHK_EN > 0u)
+ 389:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     if (OSRunning != OS_STATE_OS_RUNNING) {                     /* Is the kernel running?          
+ 390:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****        *p_err = OS_ERR_OS_NOT_RUNNING;
+ 391:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 392:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 393:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 394:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 395:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     CPU_CRITICAL_ENTER();
+ 494              		.loc 1 395 5 is_stmt 1 view .LVU168
+ 495              		.loc 1 395 5 view .LVU169
+ 496              		.loc 1 395 5 view .LVU170
+ 497 000e 4020     		movs	r0, #64
+ 498              	.LVL56:
+ 499              		.loc 1 395 5 is_stmt 0 view .LVU171
+ 500 0010 FFF7FEFF 		bl	CPU_SR_Save
+ 501              	.LVL57:
+ 502              		.loc 1 395 5 view .LVU172
+ 503 0014 0646     		mov	r6, r0
+ 504              	.LVL58:
+ 505              		.loc 1 395 5 is_stmt 1 discriminator 1 view .LVU173
+ 506              		.loc 1 395 5 discriminator 1 view .LVU174
+ 396:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     switch (p_tcb->TaskState) {
+ 507              		.loc 1 396 5 view .LVU175
+ 508              		.loc 1 396 18 is_stmt 0 view .LVU176
+ 509 0016 94F82A30 		ldrb	r3, [r4, #42]	@ zero_extendqisi2
+ 510              		.loc 1 396 5 view .LVU177
+ 511 001a 072B     		cmp	r3, #7
+ 512 001c 30D8     		bhi	.L44
+ 513 001e DFE803F0 		tbb	[pc, r3]
+ 514              	.L46:
+ 515 0022 0C       		.byte	(.L45-.L46)/2
+ 516 0023 14       		.byte	(.L48-.L46)/2
+ 517 0024 0C       		.byte	(.L45-.L46)/2
+ 518 0025 0C       		.byte	(.L45-.L46)/2
+ 519 0026 0C       		.byte	(.L45-.L46)/2
+ 520 0027 22       		.byte	(.L47-.L46)/2
+ 521 0028 0C       		.byte	(.L45-.L46)/2
+ 522 0029 0C       		.byte	(.L45-.L46)/2
+ 523              	.LVL59:
+ 524              		.p2align 1
+ 525              	.L51:
+ 376:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****        *p_err = OS_ERR_TIME_DLY_RESUME_ISR;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 19
+
+
+ 526              		.loc 1 376 8 is_stmt 1 view .LVU178
+ 376:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****        *p_err = OS_ERR_TIME_DLY_RESUME_ISR;
+ 527              		.loc 1 376 15 is_stmt 0 view .LVU179
+ 528 002a 47F27623 		movw	r3, #29302
+ 529 002e 0B80     		strh	r3, [r1]	@ movhi
+ 377:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 530              		.loc 1 377 9 is_stmt 1 view .LVU180
+ 531 0030 0AE0     		b	.L40
+ 532              	.L52:
+ 383:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****        *p_err = OS_ERR_TCB_INVALID;
+ 533              		.loc 1 383 8 view .LVU181
+ 383:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****        *p_err = OS_ERR_TCB_INVALID;
+ 534              		.loc 1 383 15 is_stmt 0 view .LVU182
+ 535 0032 47F2AD13 		movw	r3, #29101
+ 536 0036 0B80     		strh	r3, [r1]	@ movhi
+ 384:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 537              		.loc 1 384 9 is_stmt 1 view .LVU183
+ 538 0038 06E0     		b	.L40
+ 539              	.LVL60:
+ 540              	.L45:
+ 397:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         case OS_TASK_STATE_RDY:                                 /* Cannot Abort delay if task is re
+ 398:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         case OS_TASK_STATE_PEND:
+ 399:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         case OS_TASK_STATE_PEND_TIMEOUT:
+ 400:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         case OS_TASK_STATE_SUSPENDED:
+ 401:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         case OS_TASK_STATE_PEND_SUSPENDED:
+ 402:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         case OS_TASK_STATE_PEND_TIMEOUT_SUSPENDED:
+ 403:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              CPU_CRITICAL_EXIT();
+ 541              		.loc 1 403 14 view .LVU184
+ 542              		.loc 1 403 14 view .LVU185
+ 543              		.loc 1 403 14 view .LVU186
+ 544 003a FFF7FEFF 		bl	CPU_SR_Restore
+ 545              	.LVL61:
+ 546              		.loc 1 403 14 discriminator 1 view .LVU187
+ 547              		.loc 1 403 14 discriminator 1 view .LVU188
+ 404:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_TASK_NOT_DLY;
+ 548              		.loc 1 404 13 view .LVU189
+ 549              		.loc 1 404 20 is_stmt 0 view .LVU190
+ 550 003e 47F25113 		movw	r3, #29009
+ 551 0042 2B80     		strh	r3, [r5]	@ movhi
+ 405:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              break;
+ 552              		.loc 1 405 14 is_stmt 1 view .LVU191
+ 553              	.L49:
+ 406:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 407:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         case OS_TASK_STATE_DLY:
+ 408:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              p_tcb->TaskState = OS_TASK_STATE_RDY;
+ 409:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_TICK_EN > 0u)
+ 410:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              OS_TickListRemove(p_tcb);                          /* Remove task from tick list      
+ 411:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              OS_RdyListInsert(p_tcb);                           /* Add to ready list               
+ 412:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 413:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              CPU_CRITICAL_EXIT();
+ 414:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_NONE;
+ 415:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              break;
+ 416:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 417:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         case OS_TASK_STATE_DLY_SUSPENDED:
+ 418:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              p_tcb->TaskState = OS_TASK_STATE_SUSPENDED;
+ 419:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_TICK_EN > 0u)
+ 420:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              OS_TickListRemove(p_tcb);                          /* Remove task from tick list      
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 20
+
+
+ 421:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 422:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              CPU_CRITICAL_EXIT();
+ 423:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err            = OS_ERR_TASK_SUSPENDED;
+ 424:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              break;
+ 425:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 426:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         default:
+ 427:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              CPU_CRITICAL_EXIT();
+ 428:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_STATE_INVALID;
+ 429:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              break;
+ 430:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 431:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 432:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OSSched();
+ 554              		.loc 1 432 5 view .LVU192
+ 555 0044 FFF7FEFF 		bl	OSSched
+ 556              	.LVL62:
+ 557              	.L40:
+ 433:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** }
+ 558              		.loc 1 433 1 is_stmt 0 view .LVU193
+ 559 0048 F8BD     		pop	{r3, r4, r5, r6, r7, pc}
+ 560              	.LVL63:
+ 561              	.L48:
+ 408:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_TICK_EN > 0u)
+ 562              		.loc 1 408 14 is_stmt 1 view .LVU194
+ 408:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_TICK_EN > 0u)
+ 563              		.loc 1 408 31 is_stmt 0 view .LVU195
+ 564 004a 0027     		movs	r7, #0
+ 565 004c 84F82A70 		strb	r7, [r4, #42]
+ 410:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              OS_RdyListInsert(p_tcb);                           /* Add to ready list               
+ 566              		.loc 1 410 14 is_stmt 1 view .LVU196
+ 567 0050 2046     		mov	r0, r4
+ 568              	.LVL64:
+ 410:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              OS_RdyListInsert(p_tcb);                           /* Add to ready list               
+ 569              		.loc 1 410 14 is_stmt 0 view .LVU197
+ 570 0052 FFF7FEFF 		bl	OS_TickListRemove
+ 571              	.LVL65:
+ 411:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 572              		.loc 1 411 14 is_stmt 1 view .LVU198
+ 573 0056 2046     		mov	r0, r4
+ 574 0058 FFF7FEFF 		bl	OS_RdyListInsert
+ 575              	.LVL66:
+ 413:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_NONE;
+ 576              		.loc 1 413 14 view .LVU199
+ 413:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_NONE;
+ 577              		.loc 1 413 14 view .LVU200
+ 413:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_NONE;
+ 578              		.loc 1 413 14 view .LVU201
+ 579 005c 3046     		mov	r0, r6
+ 580 005e FFF7FEFF 		bl	CPU_SR_Restore
+ 581              	.LVL67:
+ 413:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_NONE;
+ 582              		.loc 1 413 14 discriminator 1 view .LVU202
+ 413:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_NONE;
+ 583              		.loc 1 413 14 discriminator 1 view .LVU203
+ 414:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              break;
+ 584              		.loc 1 414 13 view .LVU204
+ 414:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              break;
+ 585              		.loc 1 414 20 is_stmt 0 view .LVU205
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 21
+
+
+ 586 0062 2F80     		strh	r7, [r5]	@ movhi
+ 415:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 587              		.loc 1 415 14 is_stmt 1 view .LVU206
+ 588 0064 EEE7     		b	.L49
+ 589              	.LVL68:
+ 590              	.L47:
+ 418:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_TICK_EN > 0u)
+ 591              		.loc 1 418 14 view .LVU207
+ 418:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_TICK_EN > 0u)
+ 592              		.loc 1 418 31 is_stmt 0 view .LVU208
+ 593 0066 0423     		movs	r3, #4
+ 594 0068 84F82A30 		strb	r3, [r4, #42]
+ 420:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 595              		.loc 1 420 14 is_stmt 1 view .LVU209
+ 596 006c 2046     		mov	r0, r4
+ 597              	.LVL69:
+ 420:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 598              		.loc 1 420 14 is_stmt 0 view .LVU210
+ 599 006e FFF7FEFF 		bl	OS_TickListRemove
+ 600              	.LVL70:
+ 422:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err            = OS_ERR_TASK_SUSPENDED;
+ 601              		.loc 1 422 14 is_stmt 1 view .LVU211
+ 422:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err            = OS_ERR_TASK_SUSPENDED;
+ 602              		.loc 1 422 14 view .LVU212
+ 422:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err            = OS_ERR_TASK_SUSPENDED;
+ 603              		.loc 1 422 14 view .LVU213
+ 604 0072 3046     		mov	r0, r6
+ 605 0074 FFF7FEFF 		bl	CPU_SR_Restore
+ 606              	.LVL71:
+ 422:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err            = OS_ERR_TASK_SUSPENDED;
+ 607              		.loc 1 422 14 discriminator 1 view .LVU214
+ 422:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err            = OS_ERR_TASK_SUSPENDED;
+ 608              		.loc 1 422 14 discriminator 1 view .LVU215
+ 423:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              break;
+ 609              		.loc 1 423 13 view .LVU216
+ 423:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              break;
+ 610              		.loc 1 423 31 is_stmt 0 view .LVU217
+ 611 0078 47F25A13 		movw	r3, #29018
+ 612 007c 2B80     		strh	r3, [r5]	@ movhi
+ 424:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 613              		.loc 1 424 14 is_stmt 1 view .LVU218
+ 614 007e E1E7     		b	.L49
+ 615              	.LVL72:
+ 616              	.L44:
+ 427:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_STATE_INVALID;
+ 617              		.loc 1 427 14 view .LVU219
+ 427:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_STATE_INVALID;
+ 618              		.loc 1 427 14 view .LVU220
+ 427:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_STATE_INVALID;
+ 619              		.loc 1 427 14 view .LVU221
+ 620 0080 FFF7FEFF 		bl	CPU_SR_Restore
+ 621              	.LVL73:
+ 427:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_STATE_INVALID;
+ 622              		.loc 1 427 14 discriminator 1 view .LVU222
+ 427:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****             *p_err = OS_ERR_STATE_INVALID;
+ 623              		.loc 1 427 14 discriminator 1 view .LVU223
+ 428:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              break;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 22
+
+
+ 624              		.loc 1 428 13 view .LVU224
+ 428:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****              break;
+ 625              		.loc 1 428 20 is_stmt 0 view .LVU225
+ 626 0084 46F62D63 		movw	r3, #28205
+ 627 0088 2B80     		strh	r3, [r5]	@ movhi
+ 429:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 628              		.loc 1 429 14 is_stmt 1 view .LVU226
+ 629 008a DBE7     		b	.L49
+ 630              	.L54:
+ 631              		.align	2
+ 632              	.L53:
+ 633 008c 00000000 		.word	OSIntNestingCtr
+ 634              		.cfi_endproc
+ 635              	.LFE2:
+ 637              		.section	.text.OSTimeGet,"ax",%progbits
+ 638              		.align	1
+ 639              		.global	OSTimeGet
+ 640              		.syntax unified
+ 641              		.thumb
+ 642              		.thumb_func
+ 644              	OSTimeGet:
+ 645              	.LVL74:
+ 646              	.LFB3:
+ 434:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 435:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 436:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** /*
+ 437:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** ***************************************************************************************************
+ 438:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                                               GET CURRENT SYSTEM TIME
+ 439:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 440:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Description: This function is used by your application to obtain the current value of the counter
+ 441:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *              the number of clock ticks.
+ 442:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 443:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Arguments  : p_err    is a pointer to a variable that will receive an error code
+ 444:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 445:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                           OS_ERR_NONE              If the call was successful
+ 446:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                           OS_ERR_TICK_DISABLED     If kernel ticks are disabled
+ 447:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 448:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Returns    : The current value of OSTickCtr
+ 449:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 450:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Note(s)    : none
+ 451:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** ***************************************************************************************************
+ 452:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** */
+ 453:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 454:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** OS_TICK  OSTimeGet (OS_ERR  *p_err)
+ 455:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** {
+ 647              		.loc 1 455 1 view -0
+ 648              		.cfi_startproc
+ 649              		@ args = 0, pretend = 0, frame = 0
+ 650              		@ frame_needed = 0, uses_anonymous_args = 0
+ 651              		.loc 1 455 1 is_stmt 0 view .LVU228
+ 652 0000 38B5     		push	{r3, r4, r5, lr}
+ 653              	.LCFI3:
+ 654              		.cfi_def_cfa_offset 16
+ 655              		.cfi_offset 3, -16
+ 656              		.cfi_offset 4, -12
+ 657              		.cfi_offset 5, -8
+ 658              		.cfi_offset 14, -4
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 23
+
+
+ 659 0002 0446     		mov	r4, r0
+ 456:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_TICK  ticks;
+ 660              		.loc 1 456 5 is_stmt 1 view .LVU229
+ 457:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_TICK_EN > 0u)
+ 458:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     CPU_SR_ALLOC();
+ 661              		.loc 1 458 5 view .LVU230
+ 662              	.LVL75:
+ 459:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 460:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 461:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 462:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #ifdef OS_SAFETY_CRITICAL
+ 463:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     if (p_err == (OS_ERR *)0) {
+ 464:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         OS_SAFETY_CRITICAL_EXCEPTION();
+ 465:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return (0u);
+ 466:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 467:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 468:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 469:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 470:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_TICK_EN > 0u)
+ 471:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     CPU_CRITICAL_ENTER();
+ 663              		.loc 1 471 5 view .LVU231
+ 664              		.loc 1 471 5 view .LVU232
+ 665              		.loc 1 471 5 view .LVU233
+ 666 0004 4020     		movs	r0, #64
+ 667              	.LVL76:
+ 668              		.loc 1 471 5 is_stmt 0 view .LVU234
+ 669 0006 FFF7FEFF 		bl	CPU_SR_Save
+ 670              	.LVL77:
+ 671              		.loc 1 471 5 is_stmt 1 discriminator 1 view .LVU235
+ 672              		.loc 1 471 5 discriminator 1 view .LVU236
+ 472:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_DYN_TICK_EN > 0u)
+ 473:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     if (OSRunning == OS_STATE_OS_RUNNING) {
+ 474:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         ticks = OSTickCtr + OS_DynTickGet();
+ 475:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     } else {
+ 476:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         ticks = OSTickCtr;
+ 477:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 478:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #else
+ 479:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     ticks = OSTickCtr;
+ 673              		.loc 1 479 5 view .LVU237
+ 674              		.loc 1 479 11 is_stmt 0 view .LVU238
+ 675 000a 044B     		ldr	r3, .L57
+ 676 000c 1D68     		ldr	r5, [r3]
+ 677              	.LVL78:
+ 480:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 481:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     CPU_CRITICAL_EXIT();
+ 678              		.loc 1 481 5 is_stmt 1 view .LVU239
+ 679              		.loc 1 481 5 view .LVU240
+ 680              		.loc 1 481 5 view .LVU241
+ 681 000e FFF7FEFF 		bl	CPU_SR_Restore
+ 682              	.LVL79:
+ 683              		.loc 1 481 5 discriminator 1 view .LVU242
+ 684              		.loc 1 481 5 discriminator 1 view .LVU243
+ 482:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****    *p_err = OS_ERR_NONE;
+ 685              		.loc 1 482 4 view .LVU244
+ 686              		.loc 1 482 11 is_stmt 0 view .LVU245
+ 687 0012 0023     		movs	r3, #0
+ 688 0014 2380     		strh	r3, [r4]	@ movhi
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 24
+
+
+ 483:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #else
+ 484:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     ticks = 0u;
+ 485:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****    *p_err = OS_ERR_TICK_DISABLED;
+ 486:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 487:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 488:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     return (ticks);
+ 689              		.loc 1 488 5 is_stmt 1 view .LVU246
+ 489:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** }
+ 690              		.loc 1 489 1 is_stmt 0 view .LVU247
+ 691 0016 2846     		mov	r0, r5
+ 692 0018 38BD     		pop	{r3, r4, r5, pc}
+ 693              	.LVL80:
+ 694              	.L58:
+ 695              		.loc 1 489 1 view .LVU248
+ 696 001a 00BF     		.align	2
+ 697              	.L57:
+ 698 001c 00000000 		.word	OSTickCtr
+ 699              		.cfi_endproc
+ 700              	.LFE3:
+ 702              		.section	.text.OSTimeSet,"ax",%progbits
+ 703              		.align	1
+ 704              		.global	OSTimeSet
+ 705              		.syntax unified
+ 706              		.thumb
+ 707              		.thumb_func
+ 709              	OSTimeSet:
+ 710              	.LVL81:
+ 711              	.LFB4:
+ 490:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 491:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** /*
+ 492:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** ***************************************************************************************************
+ 493:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                                                   SET SYSTEM CLOCK
+ 494:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 495:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Description: This function sets the counter which keeps track of the number of clock ticks.
+ 496:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 497:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Arguments  : ticks    is the desired tick value
+ 498:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 499:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *              p_err    is a pointer to a variable that will receive an error code
+ 500:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 501:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                           OS_ERR_NONE              If the call was successful
+ 502:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                           OS_ERR_TICK_DISABLED     If kernel ticks are disabled
+ 503:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 504:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Returns    : none
+ 505:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 506:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Note(s)    : none
+ 507:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** ***************************************************************************************************
+ 508:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** */
+ 509:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 510:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** void  OSTimeSet (OS_TICK   ticks,
+ 511:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****                  OS_ERR   *p_err)
+ 512:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** {
+ 712              		.loc 1 512 1 is_stmt 1 view -0
+ 713              		.cfi_startproc
+ 714              		@ args = 0, pretend = 0, frame = 0
+ 715              		@ frame_needed = 0, uses_anonymous_args = 0
+ 716              		.loc 1 512 1 is_stmt 0 view .LVU250
+ 717 0000 38B5     		push	{r3, r4, r5, lr}
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 25
+
+
+ 718              	.LCFI4:
+ 719              		.cfi_def_cfa_offset 16
+ 720              		.cfi_offset 3, -16
+ 721              		.cfi_offset 4, -12
+ 722              		.cfi_offset 5, -8
+ 723              		.cfi_offset 14, -4
+ 724 0002 0546     		mov	r5, r0
+ 725 0004 0C46     		mov	r4, r1
+ 513:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_TICK_EN > 0u)
+ 514:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     CPU_SR_ALLOC();
+ 726              		.loc 1 514 5 is_stmt 1 view .LVU251
+ 727              	.LVL82:
+ 515:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 516:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #else
+ 517:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     (void)ticks;
+ 518:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 519:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 520:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 521:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #ifdef OS_SAFETY_CRITICAL
+ 522:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     if (p_err == (OS_ERR *)0) {
+ 523:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         OS_SAFETY_CRITICAL_EXCEPTION();
+ 524:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 525:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 526:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 527:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 528:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_TICK_EN > 0u)
+ 529:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     CPU_CRITICAL_ENTER();
+ 728              		.loc 1 529 5 view .LVU252
+ 729              		.loc 1 529 5 view .LVU253
+ 730              		.loc 1 529 5 view .LVU254
+ 731 0006 4020     		movs	r0, #64
+ 732              	.LVL83:
+ 733              		.loc 1 529 5 is_stmt 0 view .LVU255
+ 734 0008 FFF7FEFF 		bl	CPU_SR_Save
+ 735              	.LVL84:
+ 736              		.loc 1 529 5 is_stmt 1 discriminator 1 view .LVU256
+ 737              		.loc 1 529 5 discriminator 1 view .LVU257
+ 530:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OSTickCtr = ticks;
+ 738              		.loc 1 530 5 view .LVU258
+ 739              		.loc 1 530 15 is_stmt 0 view .LVU259
+ 740 000c 034B     		ldr	r3, .L61
+ 741 000e 1D60     		str	r5, [r3]
+ 531:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_TRACE_TICK_INCREMENT(OSTickCtr);
+ 742              		.loc 1 531 39 is_stmt 1 view .LVU260
+ 532:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     CPU_CRITICAL_EXIT();
+ 743              		.loc 1 532 5 view .LVU261
+ 744              		.loc 1 532 5 view .LVU262
+ 745              		.loc 1 532 5 view .LVU263
+ 746 0010 FFF7FEFF 		bl	CPU_SR_Restore
+ 747              	.LVL85:
+ 748              		.loc 1 532 5 discriminator 1 view .LVU264
+ 749              		.loc 1 532 5 discriminator 1 view .LVU265
+ 533:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****    *p_err = OS_ERR_NONE;
+ 750              		.loc 1 533 4 view .LVU266
+ 751              		.loc 1 533 11 is_stmt 0 view .LVU267
+ 752 0014 0023     		movs	r3, #0
+ 753 0016 2380     		strh	r3, [r4]	@ movhi
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 26
+
+
+ 534:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #else
+ 535:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****    *p_err = OS_ERR_TICK_DISABLED;
+ 536:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 537:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 538:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** }
+ 754              		.loc 1 538 1 view .LVU268
+ 755 0018 38BD     		pop	{r3, r4, r5, pc}
+ 756              	.LVL86:
+ 757              	.L62:
+ 758              		.loc 1 538 1 view .LVU269
+ 759 001a 00BF     		.align	2
+ 760              	.L61:
+ 761 001c 00000000 		.word	OSTickCtr
+ 762              		.cfi_endproc
+ 763              	.LFE4:
+ 765              		.section	.text.OSTimeTick,"ax",%progbits
+ 766              		.align	1
+ 767              		.global	OSTimeTick
+ 768              		.syntax unified
+ 769              		.thumb
+ 770              		.thumb_func
+ 772              	OSTimeTick:
+ 773              	.LFB5:
+ 539:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 540:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 541:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** /*
+ 542:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** ***************************************************************************************************
+ 543:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *                                                 PROCESS SYSTEM TICK
+ 544:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 545:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Description: This function is used to signal to uC/OS-III the occurrence of a 'system tick' (also
+ 546:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *              'clock tick').  This function should be called by the tick ISR.
+ 547:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 548:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Arguments  : none
+ 549:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 550:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Returns    : none
+ 551:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** *
+ 552:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** * Note(s)    : none
+ 553:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** ***************************************************************************************************
+ 554:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** */
+ 555:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 556:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** void  OSTimeTick (void)
+ 557:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** {
+ 774              		.loc 1 557 1 is_stmt 1 view -0
+ 775              		.cfi_startproc
+ 776              		@ args = 0, pretend = 0, frame = 0
+ 777              		@ frame_needed = 0, uses_anonymous_args = 0
+ 778 0000 08B5     		push	{r3, lr}
+ 779              	.LCFI5:
+ 780              		.cfi_def_cfa_offset 8
+ 781              		.cfi_offset 3, -8
+ 782              		.cfi_offset 14, -4
+ 558:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     if (OSRunning != OS_STATE_OS_RUNNING) {
+ 783              		.loc 1 558 5 view .LVU271
+ 784              		.loc 1 558 19 is_stmt 0 view .LVU272
+ 785 0002 094B     		ldr	r3, .L67
+ 786 0004 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 787              		.loc 1 558 8 view .LVU273
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 27
+
+
+ 788 0006 012B     		cmp	r3, #1
+ 789 0008 00D0     		beq	.L66
+ 790              	.L63:
+ 559:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****         return;
+ 560:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     }
+ 561:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 562:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OSTimeTickHook();                                           /* Call user definable hook        
+ 563:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 564:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_SCHED_ROUND_ROBIN_EN > 0u)
+ 565:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_SchedRoundRobin(&OSRdyList[OSPrioCur]);                  /* Update quanta ctr for the task w
+ 566:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 567:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 568:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #if (OS_CFG_TICK_EN > 0u)
+ 569:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c ****     OS_TickUpdate(1u);                                          /* Update from the ISR             
+ 570:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 571:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** }
+ 791              		.loc 1 571 1 view .LVU274
+ 792 000a 08BD     		pop	{r3, pc}
+ 793              	.L66:
+ 562:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** 
+ 794              		.loc 1 562 5 is_stmt 1 view .LVU275
+ 795 000c FFF7FEFF 		bl	OSTimeTickHook
+ 796              	.LVL87:
+ 565:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 797              		.loc 1 565 5 view .LVU276
+ 565:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 798              		.loc 1 565 34 is_stmt 0 view .LVU277
+ 799 0010 064B     		ldr	r3, .L67+4
+ 800 0012 1878     		ldrb	r0, [r3]	@ zero_extendqisi2
+ 565:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 801              		.loc 1 565 5 view .LVU278
+ 802 0014 064B     		ldr	r3, .L67+8
+ 803 0016 03EBC000 		add	r0, r3, r0, lsl #3
+ 804 001a FFF7FEFF 		bl	OS_SchedRoundRobin
+ 805              	.LVL88:
+ 569:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_time.c **** #endif
+ 806              		.loc 1 569 5 is_stmt 1 view .LVU279
+ 807 001e 0120     		movs	r0, #1
+ 808 0020 FFF7FEFF 		bl	OS_TickUpdate
+ 809              	.LVL89:
+ 810 0024 F1E7     		b	.L63
+ 811              	.L68:
+ 812 0026 00BF     		.align	2
+ 813              	.L67:
+ 814 0028 00000000 		.word	OSRunning
+ 815 002c 00000000 		.word	OSPrioCur
+ 816 0030 00000000 		.word	OSRdyList
+ 817              		.cfi_endproc
+ 818              	.LFE5:
+ 820              		.text
+ 821              	.Letext0:
+ 822              		.file 2 "./UserSrc/uCOS_v3.08/uC-CPU/ARM-Cortex-M/ARMv7-M/GNU/cpu.h"
+ 823              		.file 3 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os_type.h"
+ 824              		.file 4 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s 			page 28
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 os_time.c
+C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s:20     .text.OSTimeDly:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s:26     .text.OSTimeDly:00000000 OSTimeDly
+C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s:153    .text.OSTimeDly:00000074 $d
+C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s:160    .text.OSTimeDlyHMSM:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s:166    .text.OSTimeDlyHMSM:00000000 OSTimeDlyHMSM
+C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s:449    .text.OSTimeDlyHMSM:0000010c $d
+C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s:458    .text.OSTimeDlyResume:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s:464    .text.OSTimeDlyResume:00000000 OSTimeDlyResume
+C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s:515    .text.OSTimeDlyResume:00000022 $d
+C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s:524    .text.OSTimeDlyResume:0000002a $t
+C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s:633    .text.OSTimeDlyResume:0000008c $d
+C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s:638    .text.OSTimeGet:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s:644    .text.OSTimeGet:00000000 OSTimeGet
+C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s:698    .text.OSTimeGet:0000001c $d
+C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s:703    .text.OSTimeSet:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s:709    .text.OSTimeSet:00000000 OSTimeSet
+C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s:761    .text.OSTimeSet:0000001c $d
+C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s:766    .text.OSTimeTick:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s:772    .text.OSTimeTick:00000000 OSTimeTick
+C:\Users\HP\AppData\Local\Temp\ccV1vSNQ.s:814    .text.OSTimeTick:00000028 $d
+
+UNDEFINED SYMBOLS
+CPU_SR_Save
+OS_TickListInsertDly
+OS_RdyListRemove
+CPU_SR_Restore
+OSSched
+OSIntNestingCtr
+OSSchedLockNestingCtr
+OSTCBCurPtr
+OSCfg_TickRate_Hz
+OS_TickListRemove
+OS_RdyListInsert
+OSTickCtr
+OSTimeTickHook
+OS_SchedRoundRobin
+OS_TickUpdate
+OSRunning
+OSPrioCur
+OSRdyList

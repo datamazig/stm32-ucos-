@@ -1,0 +1,567 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccDUn41f.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"os_cfg_app.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c"
+  19              		.section	.text.OSCfg_Init,"ax",%progbits
+  20              		.align	1
+  21              		.global	OSCfg_Init
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	OSCfg_Init:
+  27              	.LFB0:
+   1:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** /*
+   2:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** ***************************************************************************************************
+   3:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *                                              uC/OS-III
+   4:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *                                        The Real-Time Kernel
+   5:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *
+   6:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *                    Copyright 2009-2020 Silicon Laboratories Inc. www.silabs.com
+   7:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *
+   8:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *                                 SPDX-License-Identifier: APACHE-2.0
+   9:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *
+  10:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *               This software is subject to an open source license and is distributed by
+  11:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *                Silicon Laboratories Inc. pursuant to the terms of the Apache License,
+  12:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *                    Version 2.0 available at www.apache.org/licenses/LICENSE-2.0.
+  13:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *
+  14:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** ***************************************************************************************************
+  15:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** */
+  16:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+  17:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** /*
+  18:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** ***************************************************************************************************
+  19:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *                               OS CONFIGURATION (APPLICATION SPECIFICS)
+  20:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *
+  21:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** * File    : os_cfg_app.c
+  22:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** * Version : V3.08.00
+  23:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** ***************************************************************************************************
+  24:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** * Note(s) : DO NOT CHANGE THIS FILE!
+  25:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** ***************************************************************************************************
+  26:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** */
+  27:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+  28:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #define  MICRIUM_SOURCE
+  29:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #include <os_cfg_app.h>
+  30:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #include "os.h"
+  31:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccDUn41f.s 			page 2
+
+
+  32:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #ifdef VSC_INCLUDE_SOURCE_FILE_NAMES
+  33:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** const  CPU_CHAR  *os_cfg_app__c = "$Id: $";
+  34:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+  35:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+  36:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_CFG_TASK_IDLE_EN > 0u)
+  37:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #define  OS_CFG_IDLE_TASK_STK_LIMIT      ((OS_CFG_IDLE_TASK_STK_SIZE  * OS_CFG_TASK_STK_LIMIT_PCT_E
+  38:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+  39:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+  40:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_CFG_STAT_TASK_EN > 0u)
+  41:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #define  OS_CFG_STAT_TASK_STK_LIMIT      ((OS_CFG_STAT_TASK_STK_SIZE  * OS_CFG_TASK_STK_LIMIT_PCT_E
+  42:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+  43:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+  44:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_CFG_TMR_EN > 0u)
+  45:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #define  OS_CFG_TMR_TASK_STK_LIMIT       ((OS_CFG_TMR_TASK_STK_SIZE   * OS_CFG_TASK_STK_LIMIT_PCT_E
+  46:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+  47:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+  48:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** /*
+  49:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** ***************************************************************************************************
+  50:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *                                                    DATA STORAGE
+  51:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** ***************************************************************************************************
+  52:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** */
+  53:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+  54:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_CFG_TASK_IDLE_EN > 0u)
+  55:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK        OSCfg_IdleTaskStk   [OS_CFG_IDLE_TASK_STK_SIZE];
+  56:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+  57:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+  58:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_CFG_ISR_STK_SIZE > 0u)
+  59:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK        OSCfg_ISRStk        [OS_CFG_ISR_STK_SIZE];
+  60:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+  61:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+  62:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_MSG_EN > 0u)
+  63:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** OS_MSG         OSCfg_MsgPool       [OS_CFG_MSG_POOL_SIZE];
+  64:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+  65:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+  66:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_CFG_STAT_TASK_EN > 0u)
+  67:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK        OSCfg_StatTaskStk   [OS_CFG_STAT_TASK_STK_SIZE];
+  68:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+  69:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+  70:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_CFG_TMR_EN > 0u)
+  71:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK        OSCfg_TmrTaskStk    [OS_CFG_TMR_TASK_STK_SIZE];
+  72:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+  73:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+  74:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** /*
+  75:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** ***************************************************************************************************
+  76:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *                                                      CONSTANTS
+  77:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** ***************************************************************************************************
+  78:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** */
+  79:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+  80:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_CFG_TASK_IDLE_EN > 0u)
+  81:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK      * const  OSCfg_IdleTaskStkBasePtr   = &OSCfg_IdleTaskStk[0];
+  82:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK_SIZE   const  OSCfg_IdleTaskStkLimit     =  OS_CFG_IDLE_TASK_STK_LIMIT;
+  83:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK_SIZE   const  OSCfg_IdleTaskStkSize      =  OS_CFG_IDLE_TASK_STK_SIZE;
+  84:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_INT32U     const  OSCfg_IdleTaskStkSizeRAM   =  sizeof(OSCfg_IdleTaskStk);
+  85:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #else
+  86:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK      * const  OSCfg_IdleTaskStkBasePtr   = (CPU_STK *)0;
+  87:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK_SIZE   const  OSCfg_IdleTaskStkLimit     =            0u;
+  88:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK_SIZE   const  OSCfg_IdleTaskStkSize      =            0u;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccDUn41f.s 			page 3
+
+
+  89:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_INT32U     const  OSCfg_IdleTaskStkSizeRAM   =            0u;
+  90:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+  91:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+  92:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_CFG_ISR_STK_SIZE > 0u)
+  93:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK      * const  OSCfg_ISRStkBasePtr        = &OSCfg_ISRStk[0];
+  94:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK_SIZE   const  OSCfg_ISRStkSize           =  OS_CFG_ISR_STK_SIZE;
+  95:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_INT32U     const  OSCfg_ISRStkSizeRAM        =  sizeof(OSCfg_ISRStk);
+  96:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #else
+  97:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK      * const  OSCfg_ISRStkBasePtr        =  (CPU_STK *)0;
+  98:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK_SIZE   const  OSCfg_ISRStkSize           =             0u;
+  99:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_INT32U     const  OSCfg_ISRStkSizeRAM        =             0u;
+ 100:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+ 101:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 102:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 103:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_MSG_EN > 0u)
+ 104:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** OS_MSG_SIZE    const  OSCfg_MsgPoolSize          =  OS_CFG_MSG_POOL_SIZE;
+ 105:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_INT32U     const  OSCfg_MsgPoolSizeRAM       =  sizeof(OSCfg_MsgPool);
+ 106:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** OS_MSG       * const  OSCfg_MsgPoolBasePtr       = &OSCfg_MsgPool[0];
+ 107:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #else
+ 108:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** OS_MSG_SIZE    const  OSCfg_MsgPoolSize          =           0u;
+ 109:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_INT32U     const  OSCfg_MsgPoolSizeRAM       =           0u;
+ 110:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** OS_MSG       * const  OSCfg_MsgPoolBasePtr       = (OS_MSG *)0;
+ 111:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+ 112:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 113:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 114:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_CFG_STAT_TASK_EN > 0u)
+ 115:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** OS_PRIO        const  OSCfg_StatTaskPrio         =  OS_CFG_STAT_TASK_PRIO;
+ 116:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** OS_RATE_HZ     const  OSCfg_StatTaskRate_Hz      =  OS_CFG_STAT_TASK_RATE_HZ;
+ 117:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK      * const  OSCfg_StatTaskStkBasePtr   = &OSCfg_StatTaskStk[0];
+ 118:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK_SIZE   const  OSCfg_StatTaskStkLimit     =  OS_CFG_STAT_TASK_STK_LIMIT;
+ 119:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK_SIZE   const  OSCfg_StatTaskStkSize      =  OS_CFG_STAT_TASK_STK_SIZE;
+ 120:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_INT32U     const  OSCfg_StatTaskStkSizeRAM   =  sizeof(OSCfg_StatTaskStk);
+ 121:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #else
+ 122:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** OS_PRIO        const  OSCfg_StatTaskPrio         =            0u;
+ 123:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** OS_RATE_HZ     const  OSCfg_StatTaskRate_Hz      =            0u;
+ 124:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK      * const  OSCfg_StatTaskStkBasePtr   = (CPU_STK *)0;
+ 125:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK_SIZE   const  OSCfg_StatTaskStkLimit     =            0u;
+ 126:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK_SIZE   const  OSCfg_StatTaskStkSize      =            0u;
+ 127:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_INT32U     const  OSCfg_StatTaskStkSizeRAM   =            0u;
+ 128:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+ 129:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 130:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 131:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK_SIZE   const  OSCfg_StkSizeMin           =  OS_CFG_STK_SIZE_MIN;
+ 132:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 133:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 134:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_CFG_TICK_EN > 0u)
+ 135:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** OS_RATE_HZ     const  OSCfg_TickRate_Hz          =  OS_CFG_TICK_RATE_HZ;
+ 136:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #else
+ 137:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** OS_RATE_HZ     const  OSCfg_TickRate_Hz          =  0u;
+ 138:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+ 139:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 140:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 141:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_CFG_TMR_EN > 0u)
+ 142:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** OS_PRIO        const  OSCfg_TmrTaskPrio          =  OS_CFG_TMR_TASK_PRIO;
+ 143:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** OS_RATE_HZ     const  OSCfg_TmrTaskRate_Hz       =  OS_CFG_TMR_TASK_RATE_HZ;
+ 144:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK      * const  OSCfg_TmrTaskStkBasePtr    = &OSCfg_TmrTaskStk[0];
+ 145:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK_SIZE   const  OSCfg_TmrTaskStkLimit      =  OS_CFG_TMR_TASK_STK_LIMIT;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccDUn41f.s 			page 4
+
+
+ 146:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK_SIZE   const  OSCfg_TmrTaskStkSize       =  OS_CFG_TMR_TASK_STK_SIZE;
+ 147:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_INT32U     const  OSCfg_TmrTaskStkSizeRAM    =  sizeof(OSCfg_TmrTaskStk);
+ 148:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #else
+ 149:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** OS_PRIO        const  OSCfg_TmrTaskPrio          =             0u;
+ 150:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** OS_RATE_HZ     const  OSCfg_TmrTaskRate_Hz       =             0u;
+ 151:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK      * const  OSCfg_TmrTaskStkBasePtr    =  (CPU_STK *)0;
+ 152:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK_SIZE   const  OSCfg_TmrTaskStkLimit      =             0u;
+ 153:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_STK_SIZE   const  OSCfg_TmrTaskStkSize       =             0u;
+ 154:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_INT32U     const  OSCfg_TmrTaskStkSizeRAM    =             0u;
+ 155:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+ 156:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 157:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 158:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** /*
+ 159:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** ***************************************************************************************************
+ 160:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *                                         TOTAL SIZE OF APPLICATION CONFIGURATION
+ 161:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** ***************************************************************************************************
+ 162:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** */
+ 163:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 164:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** CPU_INT32U     const  OSCfg_DataSizeRAM          = 0u
+ 165:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 166:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_CFG_TASK_IDLE_EN > 0u)
+ 167:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****                                                  + sizeof(OSCfg_IdleTaskStk)
+ 168:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+ 169:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 170:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_MSG_EN > 0u)
+ 171:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****                                                  + sizeof(OSCfg_MsgPool)
+ 172:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+ 173:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 174:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_CFG_STAT_TASK_EN > 0u)
+ 175:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****                                                  + sizeof(OSCfg_StatTaskStk)
+ 176:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+ 177:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 178:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_CFG_TMR_EN > 0u)
+ 179:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****                                                  + sizeof(OSCfg_TmrTaskStk)
+ 180:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+ 181:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 182:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_CFG_ISR_STK_SIZE > 0u)
+ 183:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****                                                  + sizeof(OSCfg_ISRStk)
+ 184:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+ 185:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 186:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****                                                  + 0u;
+ 187:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 188:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 189:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 190:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** /*
+ 191:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** ***************************************************************************************************
+ 192:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *                                             OS CONFIGURATION INITIALIZATION
+ 193:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *
+ 194:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** * Description: This function is used to make sure that debug variables that are unused in the appli
+ 195:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *              optimized away.  This function might not be necessary for all compilers.  In this ca
+ 196:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *              DELETE the code in this function while still leaving the declaration of the function
+ 197:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *
+ 198:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** * Arguments  : none
+ 199:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *
+ 200:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** * Returns    : none
+ 201:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *
+ 202:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** * Note(s)    : (1) This code doesn't do anything, it simply prevents the compiler from optimizing o
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccDUn41f.s 			page 5
+
+
+ 203:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *                  variables which are declared in this file.
+ 204:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *              (2) You may decide to 'compile out' the code (by using #if 0/#endif) INSIDE the func
+ 205:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** *                  DOES NOT optimize out the 'const' variables above.
+ 206:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** ***************************************************************************************************
+ 207:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** */
+ 208:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 209:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** void  OSCfg_Init (void)
+ 210:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** {
+  28              		.loc 1 210 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32              		@ link register save eliminated.
+ 211:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_DataSizeRAM;
+  33              		.loc 1 211 5 view .LVU1
+ 212:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 213:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_CFG_TASK_IDLE_EN > 0u)
+ 214:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_IdleTaskStkBasePtr;
+  34              		.loc 1 214 5 view .LVU2
+ 215:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_IdleTaskStkLimit;
+  35              		.loc 1 215 5 view .LVU3
+ 216:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_IdleTaskStkSize;
+  36              		.loc 1 216 5 view .LVU4
+ 217:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_IdleTaskStkSizeRAM;
+  37              		.loc 1 217 5 view .LVU5
+ 218:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+ 219:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 220:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_ISRStkBasePtr;
+  38              		.loc 1 220 5 view .LVU6
+ 221:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_ISRStkSize;
+  39              		.loc 1 221 5 view .LVU7
+ 222:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_ISRStkSizeRAM;
+  40              		.loc 1 222 5 view .LVU8
+ 223:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 224:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_MSG_EN > 0u)
+ 225:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_MsgPoolSize;
+  41              		.loc 1 225 5 view .LVU9
+ 226:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_MsgPoolSizeRAM;
+  42              		.loc 1 226 5 view .LVU10
+ 227:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_MsgPoolBasePtr;
+  43              		.loc 1 227 5 view .LVU11
+ 228:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+ 229:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 230:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_CFG_STAT_TASK_EN > 0u)
+ 231:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_StatTaskPrio;
+ 232:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_StatTaskRate_Hz;
+ 233:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_StatTaskStkBasePtr;
+ 234:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_StatTaskStkLimit;
+ 235:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_StatTaskStkSize;
+ 236:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_StatTaskStkSizeRAM;
+ 237:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+ 238:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 239:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_StkSizeMin;
+  44              		.loc 1 239 5 view .LVU12
+ 240:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 241:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_CFG_TICK_EN > 0u)
+ 242:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_TickRate_Hz;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccDUn41f.s 			page 6
+
+
+  45              		.loc 1 242 5 view .LVU13
+ 243:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+ 244:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** 
+ 245:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #if (OS_CFG_TMR_EN > 0u)
+ 246:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_TmrTaskPrio;
+  46              		.loc 1 246 5 view .LVU14
+ 247:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_TmrTaskRate_Hz;
+  47              		.loc 1 247 5 view .LVU15
+ 248:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_TmrTaskStkBasePtr;
+  48              		.loc 1 248 5 view .LVU16
+ 249:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_TmrTaskStkLimit;
+  49              		.loc 1 249 5 view .LVU17
+ 250:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_TmrTaskStkSize;
+  50              		.loc 1 250 5 view .LVU18
+ 251:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c ****     (void)OSCfg_TmrTaskStkSizeRAM;
+  51              		.loc 1 251 5 view .LVU19
+ 252:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** #endif
+ 253:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_cfg_app.c **** }
+  52              		.loc 1 253 1 is_stmt 0 view .LVU20
+  53 0000 7047     		bx	lr
+  54              		.cfi_endproc
+  55              	.LFE0:
+  57              		.global	OSCfg_DataSizeRAM
+  58              		.section	.rodata.OSCfg_DataSizeRAM,"a"
+  59              		.align	2
+  62              	OSCfg_DataSizeRAM:
+  63 0000 80090000 		.word	2432
+  64              		.global	OSCfg_TmrTaskStkSizeRAM
+  65              		.section	.rodata.OSCfg_TmrTaskStkSizeRAM,"a"
+  66              		.align	2
+  69              	OSCfg_TmrTaskStkSizeRAM:
+  70 0000 00020000 		.word	512
+  71              		.global	OSCfg_TmrTaskStkSize
+  72              		.section	.rodata.OSCfg_TmrTaskStkSize,"a"
+  73              		.align	2
+  76              	OSCfg_TmrTaskStkSize:
+  77 0000 80000000 		.word	128
+  78              		.global	OSCfg_TmrTaskStkLimit
+  79              		.section	.rodata.OSCfg_TmrTaskStkLimit,"a"
+  80              		.align	2
+  83              	OSCfg_TmrTaskStkLimit:
+  84 0000 0C000000 		.word	12
+  85              		.global	OSCfg_TmrTaskStkBasePtr
+  86              		.section	.rodata.OSCfg_TmrTaskStkBasePtr,"a"
+  87              		.align	2
+  90              	OSCfg_TmrTaskStkBasePtr:
+  91 0000 00000000 		.word	OSCfg_TmrTaskStk
+  92              		.global	OSCfg_TmrTaskRate_Hz
+  93              		.section	.rodata.OSCfg_TmrTaskRate_Hz,"a"
+  94              		.align	2
+  97              	OSCfg_TmrTaskRate_Hz:
+  98 0000 E8030000 		.word	1000
+  99              		.global	OSCfg_TmrTaskPrio
+ 100              		.section	.rodata.OSCfg_TmrTaskPrio,"a"
+ 103              	OSCfg_TmrTaskPrio:
+ 104 0000 02       		.byte	2
+ 105              		.global	OSCfg_TickRate_Hz
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccDUn41f.s 			page 7
+
+
+ 106              		.section	.rodata.OSCfg_TickRate_Hz,"a"
+ 107              		.align	2
+ 110              	OSCfg_TickRate_Hz:
+ 111 0000 E8030000 		.word	1000
+ 112              		.global	OSCfg_StkSizeMin
+ 113              		.section	.rodata.OSCfg_StkSizeMin,"a"
+ 114              		.align	2
+ 117              	OSCfg_StkSizeMin:
+ 118 0000 40000000 		.word	64
+ 119              		.global	OSCfg_StatTaskStkSizeRAM
+ 120              		.section	.rodata.OSCfg_StatTaskStkSizeRAM,"a"
+ 121              		.align	2
+ 124              	OSCfg_StatTaskStkSizeRAM:
+ 125 0000 00000000 		.space	4
+ 126              		.global	OSCfg_StatTaskStkSize
+ 127              		.section	.rodata.OSCfg_StatTaskStkSize,"a"
+ 128              		.align	2
+ 131              	OSCfg_StatTaskStkSize:
+ 132 0000 00000000 		.space	4
+ 133              		.global	OSCfg_StatTaskStkLimit
+ 134              		.section	.rodata.OSCfg_StatTaskStkLimit,"a"
+ 135              		.align	2
+ 138              	OSCfg_StatTaskStkLimit:
+ 139 0000 00000000 		.space	4
+ 140              		.global	OSCfg_StatTaskStkBasePtr
+ 141              		.section	.rodata.OSCfg_StatTaskStkBasePtr,"a"
+ 142              		.align	2
+ 145              	OSCfg_StatTaskStkBasePtr:
+ 146 0000 00000000 		.space	4
+ 147              		.global	OSCfg_StatTaskRate_Hz
+ 148              		.section	.rodata.OSCfg_StatTaskRate_Hz,"a"
+ 149              		.align	2
+ 152              	OSCfg_StatTaskRate_Hz:
+ 153 0000 00000000 		.space	4
+ 154              		.global	OSCfg_StatTaskPrio
+ 155              		.section	.rodata.OSCfg_StatTaskPrio,"a"
+ 158              	OSCfg_StatTaskPrio:
+ 159 0000 00       		.space	1
+ 160              		.global	OSCfg_MsgPoolBasePtr
+ 161              		.section	.rodata.OSCfg_MsgPoolBasePtr,"a"
+ 162              		.align	2
+ 165              	OSCfg_MsgPoolBasePtr:
+ 166 0000 00000000 		.word	OSCfg_MsgPool
+ 167              		.global	OSCfg_MsgPoolSizeRAM
+ 168              		.section	.rodata.OSCfg_MsgPoolSizeRAM,"a"
+ 169              		.align	2
+ 172              	OSCfg_MsgPoolSizeRAM:
+ 173 0000 80010000 		.word	384
+ 174              		.global	OSCfg_MsgPoolSize
+ 175              		.section	.rodata.OSCfg_MsgPoolSize,"a"
+ 176              		.align	1
+ 179              	OSCfg_MsgPoolSize:
+ 180 0000 2000     		.short	32
+ 181              		.global	OSCfg_ISRStkSizeRAM
+ 182              		.section	.rodata.OSCfg_ISRStkSizeRAM,"a"
+ 183              		.align	2
+ 186              	OSCfg_ISRStkSizeRAM:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccDUn41f.s 			page 8
+
+
+ 187 0000 00040000 		.word	1024
+ 188              		.global	OSCfg_ISRStkSize
+ 189              		.section	.rodata.OSCfg_ISRStkSize,"a"
+ 190              		.align	2
+ 193              	OSCfg_ISRStkSize:
+ 194 0000 00010000 		.word	256
+ 195              		.global	OSCfg_ISRStkBasePtr
+ 196              		.section	.rodata.OSCfg_ISRStkBasePtr,"a"
+ 197              		.align	2
+ 200              	OSCfg_ISRStkBasePtr:
+ 201 0000 00000000 		.word	OSCfg_ISRStk
+ 202              		.global	OSCfg_IdleTaskStkSizeRAM
+ 203              		.section	.rodata.OSCfg_IdleTaskStkSizeRAM,"a"
+ 204              		.align	2
+ 207              	OSCfg_IdleTaskStkSizeRAM:
+ 208 0000 00020000 		.word	512
+ 209              		.global	OSCfg_IdleTaskStkSize
+ 210              		.section	.rodata.OSCfg_IdleTaskStkSize,"a"
+ 211              		.align	2
+ 214              	OSCfg_IdleTaskStkSize:
+ 215 0000 80000000 		.word	128
+ 216              		.global	OSCfg_IdleTaskStkLimit
+ 217              		.section	.rodata.OSCfg_IdleTaskStkLimit,"a"
+ 218              		.align	2
+ 221              	OSCfg_IdleTaskStkLimit:
+ 222 0000 0C000000 		.word	12
+ 223              		.global	OSCfg_IdleTaskStkBasePtr
+ 224              		.section	.rodata.OSCfg_IdleTaskStkBasePtr,"a"
+ 225              		.align	2
+ 228              	OSCfg_IdleTaskStkBasePtr:
+ 229 0000 00000000 		.word	OSCfg_IdleTaskStk
+ 230              		.global	OSCfg_TmrTaskStk
+ 231              		.section	.bss.OSCfg_TmrTaskStk,"aw",%nobits
+ 232              		.align	2
+ 235              	OSCfg_TmrTaskStk:
+ 236 0000 00000000 		.space	512
+ 236      00000000 
+ 236      00000000 
+ 236      00000000 
+ 236      00000000 
+ 237              		.global	OSCfg_MsgPool
+ 238              		.section	.bss.OSCfg_MsgPool,"aw",%nobits
+ 239              		.align	2
+ 242              	OSCfg_MsgPool:
+ 243 0000 00000000 		.space	384
+ 243      00000000 
+ 243      00000000 
+ 243      00000000 
+ 243      00000000 
+ 244              		.global	OSCfg_ISRStk
+ 245              		.section	.bss.OSCfg_ISRStk,"aw",%nobits
+ 246              		.align	2
+ 249              	OSCfg_ISRStk:
+ 250 0000 00000000 		.space	1024
+ 250      00000000 
+ 250      00000000 
+ 250      00000000 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccDUn41f.s 			page 9
+
+
+ 250      00000000 
+ 251              		.global	OSCfg_IdleTaskStk
+ 252              		.section	.bss.OSCfg_IdleTaskStk,"aw",%nobits
+ 253              		.align	2
+ 256              	OSCfg_IdleTaskStk:
+ 257 0000 00000000 		.space	512
+ 257      00000000 
+ 257      00000000 
+ 257      00000000 
+ 257      00000000 
+ 258              		.text
+ 259              	.Letext0:
+ 260              		.file 2 "./UserSrc/uCOS_v3.08/uC-CPU/ARM-Cortex-M/ARMv7-M/GNU/cpu.h"
+ 261              		.file 3 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os_type.h"
+ 262              		.file 4 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccDUn41f.s 			page 10
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 os_cfg_app.c
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:20     .text.OSCfg_Init:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:26     .text.OSCfg_Init:00000000 OSCfg_Init
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:62     .rodata.OSCfg_DataSizeRAM:00000000 OSCfg_DataSizeRAM
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:59     .rodata.OSCfg_DataSizeRAM:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:69     .rodata.OSCfg_TmrTaskStkSizeRAM:00000000 OSCfg_TmrTaskStkSizeRAM
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:66     .rodata.OSCfg_TmrTaskStkSizeRAM:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:76     .rodata.OSCfg_TmrTaskStkSize:00000000 OSCfg_TmrTaskStkSize
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:73     .rodata.OSCfg_TmrTaskStkSize:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:83     .rodata.OSCfg_TmrTaskStkLimit:00000000 OSCfg_TmrTaskStkLimit
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:80     .rodata.OSCfg_TmrTaskStkLimit:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:90     .rodata.OSCfg_TmrTaskStkBasePtr:00000000 OSCfg_TmrTaskStkBasePtr
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:87     .rodata.OSCfg_TmrTaskStkBasePtr:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:235    .bss.OSCfg_TmrTaskStk:00000000 OSCfg_TmrTaskStk
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:97     .rodata.OSCfg_TmrTaskRate_Hz:00000000 OSCfg_TmrTaskRate_Hz
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:94     .rodata.OSCfg_TmrTaskRate_Hz:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:103    .rodata.OSCfg_TmrTaskPrio:00000000 OSCfg_TmrTaskPrio
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:110    .rodata.OSCfg_TickRate_Hz:00000000 OSCfg_TickRate_Hz
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:107    .rodata.OSCfg_TickRate_Hz:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:117    .rodata.OSCfg_StkSizeMin:00000000 OSCfg_StkSizeMin
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:114    .rodata.OSCfg_StkSizeMin:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:124    .rodata.OSCfg_StatTaskStkSizeRAM:00000000 OSCfg_StatTaskStkSizeRAM
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:121    .rodata.OSCfg_StatTaskStkSizeRAM:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:131    .rodata.OSCfg_StatTaskStkSize:00000000 OSCfg_StatTaskStkSize
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:128    .rodata.OSCfg_StatTaskStkSize:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:138    .rodata.OSCfg_StatTaskStkLimit:00000000 OSCfg_StatTaskStkLimit
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:135    .rodata.OSCfg_StatTaskStkLimit:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:145    .rodata.OSCfg_StatTaskStkBasePtr:00000000 OSCfg_StatTaskStkBasePtr
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:142    .rodata.OSCfg_StatTaskStkBasePtr:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:152    .rodata.OSCfg_StatTaskRate_Hz:00000000 OSCfg_StatTaskRate_Hz
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:149    .rodata.OSCfg_StatTaskRate_Hz:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:158    .rodata.OSCfg_StatTaskPrio:00000000 OSCfg_StatTaskPrio
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:159    .rodata.OSCfg_StatTaskPrio:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:165    .rodata.OSCfg_MsgPoolBasePtr:00000000 OSCfg_MsgPoolBasePtr
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:162    .rodata.OSCfg_MsgPoolBasePtr:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:242    .bss.OSCfg_MsgPool:00000000 OSCfg_MsgPool
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:172    .rodata.OSCfg_MsgPoolSizeRAM:00000000 OSCfg_MsgPoolSizeRAM
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:169    .rodata.OSCfg_MsgPoolSizeRAM:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:179    .rodata.OSCfg_MsgPoolSize:00000000 OSCfg_MsgPoolSize
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:176    .rodata.OSCfg_MsgPoolSize:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:186    .rodata.OSCfg_ISRStkSizeRAM:00000000 OSCfg_ISRStkSizeRAM
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:183    .rodata.OSCfg_ISRStkSizeRAM:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:193    .rodata.OSCfg_ISRStkSize:00000000 OSCfg_ISRStkSize
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:190    .rodata.OSCfg_ISRStkSize:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:200    .rodata.OSCfg_ISRStkBasePtr:00000000 OSCfg_ISRStkBasePtr
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:197    .rodata.OSCfg_ISRStkBasePtr:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:249    .bss.OSCfg_ISRStk:00000000 OSCfg_ISRStk
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:207    .rodata.OSCfg_IdleTaskStkSizeRAM:00000000 OSCfg_IdleTaskStkSizeRAM
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:204    .rodata.OSCfg_IdleTaskStkSizeRAM:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:214    .rodata.OSCfg_IdleTaskStkSize:00000000 OSCfg_IdleTaskStkSize
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:211    .rodata.OSCfg_IdleTaskStkSize:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:221    .rodata.OSCfg_IdleTaskStkLimit:00000000 OSCfg_IdleTaskStkLimit
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:218    .rodata.OSCfg_IdleTaskStkLimit:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:228    .rodata.OSCfg_IdleTaskStkBasePtr:00000000 OSCfg_IdleTaskStkBasePtr
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:225    .rodata.OSCfg_IdleTaskStkBasePtr:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:256    .bss.OSCfg_IdleTaskStk:00000000 OSCfg_IdleTaskStk
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccDUn41f.s 			page 11
+
+
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:232    .bss.OSCfg_TmrTaskStk:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:239    .bss.OSCfg_MsgPool:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:246    .bss.OSCfg_ISRStk:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccDUn41f.s:253    .bss.OSCfg_IdleTaskStk:00000000 $d
+
+NO UNDEFINED SYMBOLS

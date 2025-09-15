@@ -1,0 +1,491 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"ThreadConsole.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/Apps/ThreadConsole.c"
+  19              		.section	.text.Console_GetChar,"ax",%progbits
+  20              		.align	1
+  21              		.syntax unified
+  22              		.thumb
+  23              		.thumb_func
+  25              	Console_GetChar:
+  26              	.LFB149:
+   1:./UserSrc/Apps/ThreadConsole.c **** #include <stdint.h>
+   2:./UserSrc/Apps/ThreadConsole.c **** #include "OS_System.h"
+   3:./UserSrc/Apps/ThreadConsole.c **** #include "bsp.h"
+   4:./UserSrc/Apps/ThreadConsole.c **** #include "ush.h"
+   5:./UserSrc/Apps/ThreadConsole.c **** #include "debug.h"
+   6:./UserSrc/Apps/ThreadConsole.c **** #include "ThreadConsole.h"
+   7:./UserSrc/Apps/ThreadConsole.c **** 
+   8:./UserSrc/Apps/ThreadConsole.c **** CREATE_THREAD_RESOURCE(ThreadConsole, THREAD_PRIO_GRP_UTILS, 512);
+   9:./UserSrc/Apps/ThreadConsole.c **** OS_SEM semConsole;
+  10:./UserSrc/Apps/ThreadConsole.c **** /*****************************************************************************
+  11:./UserSrc/Apps/ThreadConsole.c ****  * PRIVATE DECLARATION
+  12:./UserSrc/Apps/ThreadConsole.c ****  * ***************************************************************************/
+  13:./UserSrc/Apps/ThreadConsole.c **** static void Console_Write(uint8_t* data, uint32_t size);
+  14:./UserSrc/Apps/ThreadConsole.c **** static int Console_GetChar(void);
+  15:./UserSrc/Apps/ThreadConsole.c **** static void Console_Rcv_Indicate(void* params);
+  16:./UserSrc/Apps/ThreadConsole.c **** 
+  17:./UserSrc/Apps/ThreadConsole.c **** /*****************************************************************************
+  18:./UserSrc/Apps/ThreadConsole.c ****  * PRIVATE FUNCTION
+  19:./UserSrc/Apps/ThreadConsole.c ****  * ***************************************************************************/
+  20:./UserSrc/Apps/ThreadConsole.c **** static void Console_Write(uint8_t* data, uint32_t size)
+  21:./UserSrc/Apps/ThreadConsole.c **** {
+  22:./UserSrc/Apps/ThreadConsole.c **** 	BSP_Debug_Write(data, size);
+  23:./UserSrc/Apps/ThreadConsole.c **** }
+  24:./UserSrc/Apps/ThreadConsole.c **** 
+  25:./UserSrc/Apps/ThreadConsole.c **** static int Console_GetChar()
+  26:./UserSrc/Apps/ThreadConsole.c **** {
+  27              		.loc 1 26 1 view -0
+  28              		.cfi_startproc
+  29              		@ args = 0, pretend = 0, frame = 8
+  30              		@ frame_needed = 0, uses_anonymous_args = 0
+  31 0000 00B5     		push	{lr}
+  32              	.LCFI0:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s 			page 2
+
+
+  33              		.cfi_def_cfa_offset 4
+  34              		.cfi_offset 14, -4
+  35 0002 85B0     		sub	sp, sp, #20
+  36              	.LCFI1:
+  37              		.cfi_def_cfa_offset 24
+  27:./UserSrc/Apps/ThreadConsole.c ****     OS_ERR err;
+  38              		.loc 1 27 5 view .LVU1
+  28:./UserSrc/Apps/ThreadConsole.c **** 	uint8_t ch = 0;
+  39              		.loc 1 28 2 view .LVU2
+  40              		.loc 1 28 10 is_stmt 0 view .LVU3
+  41 0004 0023     		movs	r3, #0
+  42 0006 8DF80D30 		strb	r3, [sp, #13]
+  29:./UserSrc/Apps/ThreadConsole.c **** 	
+  30:./UserSrc/Apps/ThreadConsole.c **** 	while(BSP_Debug_Read(&ch, 1) != 1)
+  43              		.loc 1 30 2 is_stmt 1 view .LVU4
+  44              		.loc 1 30 7 is_stmt 0 view .LVU5
+  45 000a 08E0     		b	.L2
+  46              	.L3:
+  31:./UserSrc/Apps/ThreadConsole.c **** 	{
+  32:./UserSrc/Apps/ThreadConsole.c **** 		OSSemPend(&semConsole, 0, OS_OPT_PEND_BLOCKING, 0, &err);
+  47              		.loc 1 32 3 is_stmt 1 view .LVU6
+  48 000c 0DF10E03 		add	r3, sp, #14
+  49 0010 0093     		str	r3, [sp]
+  50 0012 0023     		movs	r3, #0
+  51 0014 1A46     		mov	r2, r3
+  52 0016 1946     		mov	r1, r3
+  53 0018 0748     		ldr	r0, .L5
+  54 001a FFF7FEFF 		bl	OSSemPend
+  55              	.LVL0:
+  56              	.L2:
+  30:./UserSrc/Apps/ThreadConsole.c **** 	{
+  57              		.loc 1 30 31 view .LVU7
+  30:./UserSrc/Apps/ThreadConsole.c **** 	{
+  58              		.loc 1 30 8 is_stmt 0 view .LVU8
+  59 001e 0121     		movs	r1, #1
+  60 0020 0DF10D00 		add	r0, sp, #13
+  61 0024 FFF7FEFF 		bl	BSP_Debug_Read
+  62              	.LVL1:
+  30:./UserSrc/Apps/ThreadConsole.c **** 	{
+  63              		.loc 1 30 31 discriminator 1 view .LVU9
+  64 0028 0128     		cmp	r0, #1
+  65 002a EFD1     		bne	.L3
+  33:./UserSrc/Apps/ThreadConsole.c **** 	}
+  34:./UserSrc/Apps/ThreadConsole.c **** 
+  35:./UserSrc/Apps/ThreadConsole.c **** 	return ch;
+  66              		.loc 1 35 2 is_stmt 1 view .LVU10
+  36:./UserSrc/Apps/ThreadConsole.c **** }
+  67              		.loc 1 36 1 is_stmt 0 view .LVU11
+  68 002c 9DF80D00 		ldrb	r0, [sp, #13]	@ zero_extendqisi2
+  69 0030 05B0     		add	sp, sp, #20
+  70              	.LCFI2:
+  71              		.cfi_def_cfa_offset 4
+  72              		@ sp needed
+  73 0032 5DF804FB 		ldr	pc, [sp], #4
+  74              	.L6:
+  75 0036 00BF     		.align	2
+  76              	.L5:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s 			page 3
+
+
+  77 0038 00000000 		.word	semConsole
+  78              		.cfi_endproc
+  79              	.LFE149:
+  81              		.section	.text.Console_Write,"ax",%progbits
+  82              		.align	1
+  83              		.syntax unified
+  84              		.thumb
+  85              		.thumb_func
+  87              	Console_Write:
+  88              	.LVL2:
+  89              	.LFB148:
+  21:./UserSrc/Apps/ThreadConsole.c **** 	BSP_Debug_Write(data, size);
+  90              		.loc 1 21 1 is_stmt 1 view -0
+  91              		.cfi_startproc
+  92              		@ args = 0, pretend = 0, frame = 0
+  93              		@ frame_needed = 0, uses_anonymous_args = 0
+  21:./UserSrc/Apps/ThreadConsole.c **** 	BSP_Debug_Write(data, size);
+  94              		.loc 1 21 1 is_stmt 0 view .LVU13
+  95 0000 08B5     		push	{r3, lr}
+  96              	.LCFI3:
+  97              		.cfi_def_cfa_offset 8
+  98              		.cfi_offset 3, -8
+  99              		.cfi_offset 14, -4
+  22:./UserSrc/Apps/ThreadConsole.c **** }
+ 100              		.loc 1 22 2 is_stmt 1 view .LVU14
+ 101 0002 FFF7FEFF 		bl	BSP_Debug_Write
+ 102              	.LVL3:
+  23:./UserSrc/Apps/ThreadConsole.c **** 
+ 103              		.loc 1 23 1 is_stmt 0 view .LVU15
+ 104 0006 08BD     		pop	{r3, pc}
+ 105              		.cfi_endproc
+ 106              	.LFE148:
+ 108              		.section	.text.Console_Rcv_Indicate,"ax",%progbits
+ 109              		.align	1
+ 110              		.syntax unified
+ 111              		.thumb
+ 112              		.thumb_func
+ 114              	Console_Rcv_Indicate:
+ 115              	.LVL4:
+ 116              	.LFB150:
+  37:./UserSrc/Apps/ThreadConsole.c **** 
+  38:./UserSrc/Apps/ThreadConsole.c **** static void Console_Rcv_Indicate(void* params)
+  39:./UserSrc/Apps/ThreadConsole.c **** {
+ 117              		.loc 1 39 1 is_stmt 1 view -0
+ 118              		.cfi_startproc
+ 119              		@ args = 0, pretend = 0, frame = 8
+ 120              		@ frame_needed = 0, uses_anonymous_args = 0
+ 121              		.loc 1 39 1 is_stmt 0 view .LVU17
+ 122 0000 00B5     		push	{lr}
+ 123              	.LCFI4:
+ 124              		.cfi_def_cfa_offset 4
+ 125              		.cfi_offset 14, -4
+ 126 0002 83B0     		sub	sp, sp, #12
+ 127              	.LCFI5:
+ 128              		.cfi_def_cfa_offset 16
+  40:./UserSrc/Apps/ThreadConsole.c ****     OS_ERR err;
+ 129              		.loc 1 40 5 is_stmt 1 view .LVU18
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s 			page 4
+
+
+  41:./UserSrc/Apps/ThreadConsole.c **** 	OSSemPost(&semConsole, OS_OPT_POST_1, &err);
+ 130              		.loc 1 41 2 view .LVU19
+ 131 0004 0DF10602 		add	r2, sp, #6
+ 132 0008 0021     		movs	r1, #0
+ 133 000a 0348     		ldr	r0, .L11
+ 134              	.LVL5:
+ 135              		.loc 1 41 2 is_stmt 0 view .LVU20
+ 136 000c FFF7FEFF 		bl	OSSemPost
+ 137              	.LVL6:
+  42:./UserSrc/Apps/ThreadConsole.c **** }
+ 138              		.loc 1 42 1 view .LVU21
+ 139 0010 03B0     		add	sp, sp, #12
+ 140              	.LCFI6:
+ 141              		.cfi_def_cfa_offset 4
+ 142              		@ sp needed
+ 143 0012 5DF804FB 		ldr	pc, [sp], #4
+ 144              	.L12:
+ 145 0016 00BF     		.align	2
+ 146              	.L11:
+ 147 0018 00000000 		.word	semConsole
+ 148              		.cfi_endproc
+ 149              	.LFE150:
+ 151              		.section	.rodata.ThreadConsole_ctor.str1.4,"aMS",%progbits,1
+ 152              		.align	2
+ 153              	.LC0:
+ 154 0000 53656D5F 		.ascii	"Sem_Console\000"
+ 154      436F6E73 
+ 154      6F6C6500 
+ 155              		.align	2
+ 156              	.LC1:
+ 157 000c 54687265 		.ascii	"ThreadConsole\000"
+ 157      6164436F 
+ 157      6E736F6C 
+ 157      6500
+ 158 001a 0000     		.align	2
+ 159              	.LC2:
+ 160 001c 0D0A4372 		.ascii	"\015\012Create ThreadConsole failed.\000"
+ 160      65617465 
+ 160      20546872 
+ 160      65616443 
+ 160      6F6E736F 
+ 161              		.section	.text.ThreadConsole_ctor,"ax",%progbits
+ 162              		.align	1
+ 163              		.global	ThreadConsole_ctor
+ 164              		.syntax unified
+ 165              		.thumb
+ 166              		.thumb_func
+ 168              	ThreadConsole_ctor:
+ 169              	.LFB151:
+  43:./UserSrc/Apps/ThreadConsole.c **** 
+  44:./UserSrc/Apps/ThreadConsole.c **** /*****************************************************************************
+  45:./UserSrc/Apps/ThreadConsole.c ****  * PUBLIC API
+  46:./UserSrc/Apps/ThreadConsole.c ****  * ***************************************************************************/
+  47:./UserSrc/Apps/ThreadConsole.c **** void ThreadConsole_ctor()
+  48:./UserSrc/Apps/ThreadConsole.c **** {
+ 170              		.loc 1 48 1 is_stmt 1 view -0
+ 171              		.cfi_startproc
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s 			page 5
+
+
+ 172              		@ args = 0, pretend = 0, frame = 8
+ 173              		@ frame_needed = 0, uses_anonymous_args = 0
+ 174 0000 30B5     		push	{r4, r5, lr}
+ 175              	.LCFI7:
+ 176              		.cfi_def_cfa_offset 12
+ 177              		.cfi_offset 4, -12
+ 178              		.cfi_offset 5, -8
+ 179              		.cfi_offset 14, -4
+ 180 0002 8DB0     		sub	sp, sp, #52
+ 181              	.LCFI8:
+ 182              		.cfi_def_cfa_offset 64
+  49:./UserSrc/Apps/ThreadConsole.c ****     OS_ERR err;
+ 183              		.loc 1 49 5 view .LVU23
+  50:./UserSrc/Apps/ThreadConsole.c **** 	CPU_SR_ALLOC();
+ 184              		.loc 1 50 2 view .LVU24
+ 185              	.LVL7:
+  51:./UserSrc/Apps/ThreadConsole.c **** 
+  52:./UserSrc/Apps/ThreadConsole.c **** 	BSP_Debug_Reg_RX_Indicate(Console_Rcv_Indicate);
+ 186              		.loc 1 52 2 view .LVU25
+ 187 0004 1B48     		ldr	r0, .L17
+ 188 0006 FFF7FEFF 		bl	BSP_Debug_Reg_RX_Indicate
+ 189              	.LVL8:
+  53:./UserSrc/Apps/ThreadConsole.c **** 	USH_RegisterIO_Printf(Console_Write);
+ 190              		.loc 1 53 2 view .LVU26
+ 191 000a 1B48     		ldr	r0, .L17+4
+ 192 000c FFF7FEFF 		bl	USH_RegisterIO_Printf
+ 193              	.LVL9:
+  54:./UserSrc/Apps/ThreadConsole.c **** 	USH_RegisterIO_Getchar(Console_GetChar);
+ 194              		.loc 1 54 2 view .LVU27
+ 195 0010 1A48     		ldr	r0, .L17+8
+ 196 0012 FFF7FEFF 		bl	USH_RegisterIO_Getchar
+ 197              	.LVL10:
+  55:./UserSrc/Apps/ThreadConsole.c **** 	
+  56:./UserSrc/Apps/ThreadConsole.c ****     CPU_CRITICAL_ENTER();
+ 198              		.loc 1 56 5 view .LVU28
+ 199              		.loc 1 56 5 view .LVU29
+ 200              		.loc 1 56 5 view .LVU30
+ 201 0016 4020     		movs	r0, #64
+ 202 0018 FFF7FEFF 		bl	CPU_SR_Save
+ 203              	.LVL11:
+ 204 001c 0446     		mov	r4, r0
+ 205              	.LVL12:
+ 206              		.loc 1 56 5 discriminator 1 view .LVU31
+ 207              		.loc 1 56 5 discriminator 1 view .LVU32
+  57:./UserSrc/Apps/ThreadConsole.c ****     OSSemCreate(&semConsole, "Sem_Console", 0, &err);
+ 208              		.loc 1 57 5 view .LVU33
+ 209 001e 0DF12E05 		add	r5, sp, #46
+ 210 0022 2B46     		mov	r3, r5
+ 211 0024 0022     		movs	r2, #0
+ 212 0026 1649     		ldr	r1, .L17+12
+ 213 0028 1648     		ldr	r0, .L17+16
+ 214              	.LVL13:
+ 215              		.loc 1 57 5 is_stmt 0 view .LVU34
+ 216 002a FFF7FEFF 		bl	OSSemCreate
+ 217              	.LVL14:
+  58:./UserSrc/Apps/ThreadConsole.c ****     
+  59:./UserSrc/Apps/ThreadConsole.c ****     OSTaskCreate((OS_TCB 	* )&THREAD_TCB(ThreadConsole),
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s 			page 6
+
+
+ 218              		.loc 1 59 5 is_stmt 1 view .LVU35
+ 219 002e 0895     		str	r5, [sp, #32]
+ 220 0030 0323     		movs	r3, #3
+ 221 0032 0793     		str	r3, [sp, #28]
+ 222 0034 0023     		movs	r3, #0
+ 223 0036 0693     		str	r3, [sp, #24]
+ 224 0038 0593     		str	r3, [sp, #20]
+ 225 003a 0493     		str	r3, [sp, #16]
+ 226 003c 4FF40072 		mov	r2, #512
+ 227 0040 0392     		str	r2, [sp, #12]
+ 228 0042 3322     		movs	r2, #51
+ 229 0044 0292     		str	r2, [sp, #8]
+ 230 0046 104A     		ldr	r2, .L17+20
+ 231 0048 0192     		str	r2, [sp, #4]
+ 232 004a 1022     		movs	r2, #16
+ 233 004c 0092     		str	r2, [sp]
+ 234 004e 0F4A     		ldr	r2, .L17+24
+ 235 0050 0F49     		ldr	r1, .L17+28
+ 236 0052 1048     		ldr	r0, .L17+32
+ 237 0054 FFF7FEFF 		bl	OSTaskCreate
+ 238              	.LVL15:
+  60:./UserSrc/Apps/ThreadConsole.c ****             (CPU_CHAR   *)THREAD_NAME(ThreadConsole),
+  61:./UserSrc/Apps/ThreadConsole.c ****             (OS_TASK_PTR )USH_Thread_Entry,
+  62:./UserSrc/Apps/ThreadConsole.c ****             (void       *)0,
+  63:./UserSrc/Apps/ThreadConsole.c ****             (OS_PRIO     )THREAD_PRIO(ThreadConsole),
+  64:./UserSrc/Apps/ThreadConsole.c ****             (CPU_STK    *)&THREAD_STK(ThreadConsole)[0],
+  65:./UserSrc/Apps/ThreadConsole.c ****             (CPU_STK_SIZE)THREAD_STK_SIZE(ThreadConsole)/10,
+  66:./UserSrc/Apps/ThreadConsole.c ****             (CPU_STK_SIZE)THREAD_STK_SIZE(ThreadConsole),
+  67:./UserSrc/Apps/ThreadConsole.c ****             (OS_MSG_QTY  )0,
+  68:./UserSrc/Apps/ThreadConsole.c ****             (OS_TICK     )0,
+  69:./UserSrc/Apps/ThreadConsole.c ****             (void       *)0,
+  70:./UserSrc/Apps/ThreadConsole.c ****             (OS_OPT      )OS_OPT_TASK_STK_CHK | OS_OPT_TASK_STK_CLR,
+  71:./UserSrc/Apps/ThreadConsole.c ****             (OS_ERR     *)&err);
+  72:./UserSrc/Apps/ThreadConsole.c ****     CPU_CRITICAL_EXIT();
+ 239              		.loc 1 72 5 view .LVU36
+ 240              		.loc 1 72 5 view .LVU37
+ 241              		.loc 1 72 5 view .LVU38
+ 242 0058 2046     		mov	r0, r4
+ 243 005a FFF7FEFF 		bl	CPU_SR_Restore
+ 244              	.LVL16:
+ 245              		.loc 1 72 5 discriminator 1 view .LVU39
+ 246              		.loc 1 72 5 discriminator 1 view .LVU40
+  73:./UserSrc/Apps/ThreadConsole.c **** 
+  74:./UserSrc/Apps/ThreadConsole.c ****     if(err != OS_ERR_NONE)
+ 247              		.loc 1 74 5 view .LVU41
+ 248              		.loc 1 74 12 is_stmt 0 view .LVU42
+ 249 005e BDF82E30 		ldrh	r3, [sp, #46]
+ 250              		.loc 1 74 7 view .LVU43
+ 251 0062 0BB9     		cbnz	r3, .L16
+ 252              	.L13:
+  75:./UserSrc/Apps/ThreadConsole.c ****     {
+  76:./UserSrc/Apps/ThreadConsole.c ****         DEBUG("\r\nCreate ThreadConsole failed.");
+  77:./UserSrc/Apps/ThreadConsole.c ****     }
+  78:./UserSrc/Apps/ThreadConsole.c **** }
+ 253              		.loc 1 78 1 view .LVU44
+ 254 0064 0DB0     		add	sp, sp, #52
+ 255              	.LCFI9:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s 			page 7
+
+
+ 256              		.cfi_remember_state
+ 257              		.cfi_def_cfa_offset 12
+ 258              		@ sp needed
+ 259 0066 30BD     		pop	{r4, r5, pc}
+ 260              	.LVL17:
+ 261              	.L16:
+ 262              	.LCFI10:
+ 263              		.cfi_restore_state
+  76:./UserSrc/Apps/ThreadConsole.c ****     }
+ 264              		.loc 1 76 9 is_stmt 1 view .LVU45
+  76:./UserSrc/Apps/ThreadConsole.c ****     }
+ 265              		.loc 1 76 9 view .LVU46
+  76:./UserSrc/Apps/ThreadConsole.c ****     }
+ 266              		.loc 1 76 9 discriminator 1 view .LVU47
+ 267 0068 0B49     		ldr	r1, .L17+36
+ 268 006a 0720     		movs	r0, #7
+ 269 006c FFF7FEFF 		bl	log_message
+ 270              	.LVL18:
+  76:./UserSrc/Apps/ThreadConsole.c ****     }
+ 271              		.loc 1 76 9 discriminator 4 view .LVU48
+ 272              		.loc 1 78 1 is_stmt 0 view .LVU49
+ 273 0070 F8E7     		b	.L13
+ 274              	.L18:
+ 275 0072 00BF     		.align	2
+ 276              	.L17:
+ 277 0074 00000000 		.word	Console_Rcv_Indicate
+ 278 0078 00000000 		.word	Console_Write
+ 279 007c 00000000 		.word	Console_GetChar
+ 280 0080 00000000 		.word	.LC0
+ 281 0084 00000000 		.word	semConsole
+ 282 0088 00000000 		.word	ThrStk_ThreadConsole
+ 283 008c 00000000 		.word	USH_Thread_Entry
+ 284 0090 0C000000 		.word	.LC1
+ 285 0094 00000000 		.word	ThrTCB_ThreadConsole
+ 286 0098 1C000000 		.word	.LC2
+ 287              		.cfi_endproc
+ 288              	.LFE151:
+ 290              		.global	semConsole
+ 291              		.section	.bss.semConsole,"aw",%nobits
+ 292              		.align	2
+ 295              	semConsole:
+ 296 0000 00000000 		.space	16
+ 296      00000000 
+ 296      00000000 
+ 296      00000000 
+ 297              		.global	ThrStk_ThreadConsole
+ 298              		.section	.bss.ThrStk_ThreadConsole,"aw",%nobits
+ 299              		.align	2
+ 302              	ThrStk_ThreadConsole:
+ 303 0000 00000000 		.space	2048
+ 303      00000000 
+ 303      00000000 
+ 303      00000000 
+ 303      00000000 
+ 304              		.global	ThrTCB_ThreadConsole
+ 305              		.section	.bss.ThrTCB_ThreadConsole,"aw",%nobits
+ 306              		.align	2
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s 			page 8
+
+
+ 309              	ThrTCB_ThreadConsole:
+ 310 0000 00000000 		.space	112
+ 310      00000000 
+ 310      00000000 
+ 310      00000000 
+ 310      00000000 
+ 311              		.global	ThrPrio_ThreadConsole
+ 312              		.section	.rodata.ThrPrio_ThreadConsole,"a"
+ 315              	ThrPrio_ThreadConsole:
+ 316 0000 10       		.byte	16
+ 317              		.global	ThrStkSize_ThreadConsole
+ 318              		.section	.rodata.ThrStkSize_ThreadConsole,"a"
+ 319              		.align	2
+ 322              	ThrStkSize_ThreadConsole:
+ 323 0000 00020000 		.word	512
+ 324              		.text
+ 325              	.Letext0:
+ 326              		.file 2 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/ma
+ 327              		.file 3 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/sy
+ 328              		.file 4 "./UserSrc/uCOS_v3.08/uC-CPU/ARM-Cortex-M/ARMv7-M/GNU/cpu.h"
+ 329              		.file 5 "./UserSrc/uCOS_v3.08/uC-CPU/cpu_core.h"
+ 330              		.file 6 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os_type.h"
+ 331              		.file 7 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os.h"
+ 332              		.file 8 "./UserSrc/uCOS_v3.08/OS_System.h"
+ 333              		.file 9 "./UserSrc/BSP/bsp.h"
+ 334              		.file 10 "./UserSrc/Libs/uShell/ush.h"
+ 335              		.file 11 "./UserSrc/Libs/Logger/debug.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s 			page 9
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 ThreadConsole.c
+C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s:20     .text.Console_GetChar:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s:25     .text.Console_GetChar:00000000 Console_GetChar
+C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s:77     .text.Console_GetChar:00000038 $d
+C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s:295    .bss.semConsole:00000000 semConsole
+C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s:82     .text.Console_Write:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s:87     .text.Console_Write:00000000 Console_Write
+C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s:109    .text.Console_Rcv_Indicate:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s:114    .text.Console_Rcv_Indicate:00000000 Console_Rcv_Indicate
+C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s:147    .text.Console_Rcv_Indicate:00000018 $d
+C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s:152    .rodata.ThreadConsole_ctor.str1.4:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s:162    .text.ThreadConsole_ctor:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s:168    .text.ThreadConsole_ctor:00000000 ThreadConsole_ctor
+C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s:277    .text.ThreadConsole_ctor:00000074 $d
+C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s:302    .bss.ThrStk_ThreadConsole:00000000 ThrStk_ThreadConsole
+C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s:309    .bss.ThrTCB_ThreadConsole:00000000 ThrTCB_ThreadConsole
+C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s:292    .bss.semConsole:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s:299    .bss.ThrStk_ThreadConsole:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s:306    .bss.ThrTCB_ThreadConsole:00000000 $d
+C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s:315    .rodata.ThrPrio_ThreadConsole:00000000 ThrPrio_ThreadConsole
+C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s:322    .rodata.ThrStkSize_ThreadConsole:00000000 ThrStkSize_ThreadConsole
+C:\Users\HP\AppData\Local\Temp\ccLzbGdw.s:319    .rodata.ThrStkSize_ThreadConsole:00000000 $d
+
+UNDEFINED SYMBOLS
+OSSemPend
+BSP_Debug_Read
+BSP_Debug_Write
+OSSemPost
+BSP_Debug_Reg_RX_Indicate
+USH_RegisterIO_Printf
+USH_RegisterIO_Getchar
+CPU_SR_Save
+OSSemCreate
+OSTaskCreate
+CPU_SR_Restore
+log_message
+USH_Thread_Entry

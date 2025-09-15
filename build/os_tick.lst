@@ -1,0 +1,1875 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"os_tick.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c"
+  19              		.section	.text.OS_TickListUpdate,"ax",%progbits
+  20              		.align	1
+  21              		.syntax unified
+  22              		.thumb
+  23              		.thumb_func
+  25              	OS_TickListUpdate:
+  26              	.LVL0:
+  27              	.LFB5:
+   1:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** /*
+   2:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** ***************************************************************************************************
+   3:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                                              uC/OS-III
+   4:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                                        The Real-Time Kernel
+   5:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+   6:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                    Copyright 2009-2020 Silicon Laboratories Inc. www.silabs.com
+   7:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+   8:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                                 SPDX-License-Identifier: APACHE-2.0
+   9:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+  10:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *               This software is subject to an open source license and is distributed by
+  11:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                Silicon Laboratories Inc. pursuant to the terms of the Apache License,
+  12:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                    Version 2.0 available at www.apache.org/licenses/LICENSE-2.0.
+  13:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+  14:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** ***************************************************************************************************
+  15:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** */
+  16:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+  17:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** /*
+  18:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** ***************************************************************************************************
+  19:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                                            TICK MANAGEMENT
+  20:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+  21:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * File    : os_tick.c
+  22:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Version : V3.08.00
+  23:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** ***************************************************************************************************
+  24:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** */
+  25:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+  26:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #define  MICRIUM_SOURCE
+  27:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #include "os.h"
+  28:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+  29:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #ifdef VSC_INCLUDE_SOURCE_FILE_NAMES
+  30:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** const  CPU_CHAR  *os_tick__c = "$Id: $";
+  31:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 2
+
+
+  32:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+  33:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_TICK_EN > 0u)
+  34:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** /*
+  35:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** ***************************************************************************************************
+  36:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                                                 FUNCTION PROTOTYPES
+  37:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** ***************************************************************************************************
+  38:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** */
+  39:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+  40:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** static  void  OS_TickListUpdate (OS_TICK  ticks);
+  41:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+  42:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+  43:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** /*
+  44:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** ***************************************************************************************************
+  45:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                                                      TICK INIT
+  46:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+  47:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Description: This function initializes the variables related to the tick handler.
+  48:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *              The function is internal to uC/OS-III.
+  49:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+  50:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Arguments  : p_err          is a pointer to a variable that will contain an error code returned b
+  51:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *              -----
+  52:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                                 OS_ERR_NONE           the tick variables were initialized success
+  53:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+  54:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Returns    : none
+  55:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+  56:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Note(s)    : This function is INTERNAL to uC/OS-III and your application should not call it.
+  57:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** ***************************************************************************************************
+  58:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** */
+  59:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+  60:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** void  OS_TickInit (OS_ERR  *p_err)
+  61:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** {
+  62:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     *p_err                = OS_ERR_NONE;
+  63:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+  64:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OSTickCtr             = 0u;                               /* Clear the tick counter            
+  65:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+  66:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DYN_TICK_EN > 0u)
+  67:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OSTickCtrStep         = 0u;
+  68:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+  69:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+  70:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OSTickList.TCB_Ptr    = (OS_TCB *)0;
+  71:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+  72:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+  73:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OSTickList.NbrEntries = 0u;
+  74:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OSTickList.NbrUpdated = 0u;
+  75:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+  76:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** }
+  77:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+  78:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** /*
+  79:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** ***************************************************************************************************
+  80:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                                                      TICK UPDATE
+  81:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+  82:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Description: This function updates the list of task either delayed pending with timeout.
+  83:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *              The function is internal to uC/OS-III.
+  84:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+  85:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Arguments  : ticks          the number of ticks which have elapsed
+  86:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *              -----
+  87:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+  88:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Returns    : none
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 3
+
+
+  89:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+  90:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Note(s)    : This function is INTERNAL to uC/OS-III and your application should not call it.
+  91:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** ***************************************************************************************************
+  92:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** */
+  93:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+  94:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** void  OS_TickUpdate (OS_TICK  ticks)
+  95:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** {
+  96:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_TS_EN > 0u)
+  97:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     CPU_TS  ts_start;
+  98:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+  99:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     CPU_SR_ALLOC();
+ 100:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 101:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 102:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     CPU_CRITICAL_ENTER();
+ 103:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 104:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OSTickCtr += ticks;                                         /* Keep track of the number of tick
+ 105:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 106:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TRACE_TICK_INCREMENT(OSTickCtr);
+ 107:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 108:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_TS_EN > 0u)
+ 109:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     ts_start   = OS_TS_GET();
+ 110:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TickListUpdate(ticks);
+ 111:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OSTickTime = OS_TS_GET() - ts_start;
+ 112:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     if (OSTickTimeMax < OSTickTime) {
+ 113:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         OSTickTimeMax = OSTickTime;
+ 114:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 115:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #else
+ 116:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TickListUpdate(ticks);
+ 117:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 118:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 119:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DYN_TICK_EN > 0u)
+ 120:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     if (OSTickList.TCB_Ptr != (OS_TCB *)0) {
+ 121:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         OSTickCtrStep = OSTickList.TCB_Ptr->TickRemain;
+ 122:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     } else {
+ 123:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         OSTickCtrStep = 0u;
+ 124:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 125:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 126:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_DynTickSet(OSTickCtrStep);
+ 127:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 128:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     CPU_CRITICAL_EXIT();
+ 129:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** }
+ 130:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 131:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** /*
+ 132:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** ***************************************************************************************************
+ 133:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                                                      INSERT
+ 134:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 135:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Description: This task is internal to uC/OS-III and allows the insertion of a task in a tick list
+ 136:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 137:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Arguments  : p_tcb       is a pointer to the TCB to insert in the list
+ 138:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 139:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *              elapsed     is the number of elapsed ticks since the last tick interrupt
+ 140:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 141:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *              tick_base   is value of OSTickCtr from which time is offset
+ 142:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 143:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *              time        is the amount of time remaining (in ticks) for the task to become ready
+ 144:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 145:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Returns    : OS_TRUE     if time is valid for the given tick base
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 4
+
+
+ 146:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 147:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *              OS_FALSE    if time is invalid (i.e. zero delay)
+ 148:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 149:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Note(s)    : 1) This function is INTERNAL to uC/OS-III and your application should not call it.
+ 150:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 151:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *              2) This function supports both Periodic Tick Mode (PTM) and Dynamic Tick Mode (DTM).
+ 152:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 153:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *              3) PTM should always call this function with elapsed == 0u.
+ 154:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** ***************************************************************************************************
+ 155:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** */
+ 156:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 157:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** CPU_BOOLEAN  OS_TickListInsert (OS_TCB   *p_tcb,
+ 158:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                                 OS_TICK   elapsed,
+ 159:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                                 OS_TICK   tick_base,
+ 160:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                                 OS_TICK   time)
+ 161:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** {
+ 162:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TCB        *p_tcb1;
+ 163:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TCB        *p_tcb2;
+ 164:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TICK_LIST  *p_list;
+ 165:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TICK        delta;
+ 166:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TICK        remain;
+ 167:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 168:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 169:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     delta = (time + tick_base) - (OSTickCtr + elapsed);         /* How many ticks until our delay e
+ 170:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 171:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     if (delta == 0u) {
+ 172:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickRemain = 0u;
+ 173:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         return (OS_FALSE);
+ 174:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 175:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 176:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TRACE_TASK_DLY(delta);
+ 177:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 178:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     p_list = &OSTickList;
+ 179:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     if (p_list->TCB_Ptr == (OS_TCB *)0) {                       /* Is the list empty?              
+ 180:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickRemain   = delta;                            /* Yes, Store time in TCB          
+ 181:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickNextPtr  = (OS_TCB *)0;
+ 182:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickPrevPtr  = (OS_TCB *)0;
+ 183:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_list->TCB_Ptr     = p_tcb;                            /* Point to TCB of task to place in
+ 184:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DYN_TICK_EN > 0u)
+ 185:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         if (elapsed != 0u) {
+ 186:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             OSTickCtr      += elapsed;                          /* Update OSTickCtr before we set a
+ 187:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             OS_TRACE_TICK_INCREMENT(OSTickCtr);
+ 188:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         }
+ 189:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 190:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         OSTickCtrStep       = delta;
+ 191:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         OS_DynTickSet(OSTickCtrStep);
+ 192:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 193:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+ 194:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_list->NbrEntries  = 1u;                               /* List contains 1 entry           
+ 195:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 196:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         return (OS_TRUE);
+ 197:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 198:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 199:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 200:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+ 201:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     p_list->NbrEntries++;                                       /* Update debug counter to reflect 
+ 202:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 5
+
+
+ 203:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 204:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     p_tcb2 = p_list->TCB_Ptr;
+ 205:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     remain = p_tcb2->TickRemain - elapsed;                      /* How many ticks until the head's 
+ 206:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 207:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     if ((delta               <   remain) &&                     /* If our entry is the new head of 
+ 208:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         (p_tcb2->TickPrevPtr == (OS_TCB *)0)) {
+ 209:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickRemain    =  delta;                          /* ... the delta is equivalent to t
+ 210:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb2->TickRemain   =  remain - delta;                 /* ... the previous head's delta is
+ 211:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 212:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickPrevPtr   = (OS_TCB *)0;
+ 213:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickNextPtr   =  p_tcb2;
+ 214:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb2->TickPrevPtr  =  p_tcb;
+ 215:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_list->TCB_Ptr      =  p_tcb;
+ 216:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DYN_TICK_EN > 0u)
+ 217:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         if (elapsed != 0u) {
+ 218:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             OSTickCtr       +=  elapsed;                        /* Update OSTickCtr before we set a
+ 219:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             OS_TRACE_TICK_INCREMENT(OSTickCtr);
+ 220:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         }
+ 221:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                                                                 /* In DTM, a new list head must upd
+ 222:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         OSTickCtrStep        =  delta;                          /* ... timer to interrupt at the ne
+ 223:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         OS_DynTickSet(OSTickCtrStep);
+ 224:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 225:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 226:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         return (OS_TRUE);
+ 227:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 228:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 229:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                                                                 /* Our entry comes after the curren
+ 230:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     delta  -= remain;                                           /* Make delta relative to the head.
+ 231:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     p_tcb1  = p_tcb2;
+ 232:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     p_tcb2  = p_tcb1->TickNextPtr;
+ 233:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 234:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     while ((p_tcb2 !=        (OS_TCB *)0) &&                    /* Find the appropriate position in
+ 235:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****            (delta  >= p_tcb2->TickRemain)) {
+ 236:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         delta  -= p_tcb2->TickRemain;
+ 237:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb1  = p_tcb2;
+ 238:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb2  = p_tcb2->TickNextPtr;
+ 239:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 240:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 241:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     if (p_tcb2 != (OS_TCB *)0) {                                /* Our entry is not the last elemen
+ 242:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb1               = p_tcb2->TickPrevPtr;
+ 243:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickRemain    = delta;                           /* Store remaining time            
+ 244:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickPrevPtr   = p_tcb1;
+ 245:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickNextPtr   = p_tcb2;
+ 246:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb2->TickRemain  -= delta;                           /* Reduce time of next entry in the
+ 247:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb2->TickPrevPtr  = p_tcb;
+ 248:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb1->TickNextPtr  = p_tcb;
+ 249:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 250:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     } else {                                                    /* Our entry belongs at the end of 
+ 251:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickRemain    = delta;
+ 252:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickPrevPtr   = p_tcb1;
+ 253:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickNextPtr   = (OS_TCB *)0;
+ 254:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb1->TickNextPtr  = p_tcb;
+ 255:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 256:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 257:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     return (OS_TRUE);
+ 258:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** }
+ 259:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 6
+
+
+ 260:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** /*
+ 261:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** ***************************************************************************************************
+ 262:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                                            ADD DELAYED TASK TO TICK LIST
+ 263:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 264:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Description: This function is called to place a task in a list of task waiting for time to expire
+ 265:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 266:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Arguments  : p_tcb          is a pointer to the OS_TCB of the task to add to the tick list
+ 267:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *              -----
+ 268:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 269:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *              time           represents either the 'match' value of OSTickCtr or a relative time f
+ 270:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                             system time as specified by the 'opt' argument..
+ 271:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 272:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                             relative when 'opt' is set to OS_OPT_TIME_DLY
+ 273:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                             relative when 'opt' is set to OS_OPT_TIME_TIMEOUT
+ 274:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                             match    when 'opt' is set to OS_OPT_TIME_MATCH
+ 275:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                             periodic when 'opt' is set to OS_OPT_TIME_PERIODIC
+ 276:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 277:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *              opt            is an option specifying how to calculate time.  The valid values are:
+ 278:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *              ---
+ 279:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                                 OS_OPT_TIME_DLY
+ 280:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                                 OS_OPT_TIME_TIMEOUT
+ 281:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                                 OS_OPT_TIME_PERIODIC
+ 282:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                                 OS_OPT_TIME_MATCH
+ 283:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 284:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *              p_err          is a pointer to a variable that will contain an error code returned b
+ 285:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *              -----
+ 286:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                                 OS_ERR_NONE           the call was successful and the time delay 
+ 287:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                                 OS_ERR_TIME_ZERO_DLY  if the effective delay is zero
+ 288:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 289:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Returns    : None
+ 290:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 291:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Note(s)    : 1) This function is INTERNAL to uC/OS-III and your application MUST NOT call it.
+ 292:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 293:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *              2) This function is assumed to be called with interrupts disabled.
+ 294:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** ***************************************************************************************************
+ 295:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** */
+ 296:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 297:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** void  OS_TickListInsertDly (OS_TCB   *p_tcb,
+ 298:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                             OS_TICK   time,
+ 299:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                             OS_OPT    opt,
+ 300:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                             OS_ERR   *p_err)
+ 301:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** {
+ 302:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TICK      elapsed;
+ 303:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TICK      tick_base;
+ 304:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TICK      base_offset;
+ 305:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     CPU_BOOLEAN  valid_dly;
+ 306:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 307:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 308:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DYN_TICK_EN > 0u)
+ 309:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     elapsed  = OS_DynTickGet();
+ 310:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #else
+ 311:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     elapsed  = 0u;
+ 312:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 313:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 314:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     if (opt == OS_OPT_TIME_MATCH) {                             /* MATCH to absolute tick ctr value
+ 315:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         tick_base = 0u;                                         /* tick_base + time == time        
+ 316:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 7
+
+
+ 317:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     } else if (opt == OS_OPT_TIME_PERIODIC) {                   /* PERIODIC mode.                  
+ 318:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         if (time == 0u) {
+ 319:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****            *p_err = OS_ERR_TIME_ZERO_DLY;                       /* Infinite frequency is invalid.  
+ 320:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             return;
+ 321:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         }
+ 322:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 323:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         tick_base = p_tcb->TickCtrPrev;
+ 324:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 325:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DYN_TICK_EN > 0u)                                   /* How far is our tick-base from th
+ 326:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         base_offset = OSTickCtr + elapsed - tick_base;
+ 327:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #else
+ 328:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         base_offset = OSTickCtr - tick_base;
+ 329:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 330:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 331:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         if (base_offset >= time) {                              /* If our task missed the last peri
+ 332:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             tick_base += time * (base_offset / time);           /* ... tick_base up to the next one
+ 333:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             if ((base_offset % time) != 0u) {
+ 334:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                 tick_base += time;                              /* Account for rounding errors with
+ 335:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             }
+ 336:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 337:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_tcb->TickCtrPrev = tick_base;                     /* Adjust the periodic tick base   
+ 338:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         }
+ 339:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 340:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickCtrPrev += time;                             /* Update for the next time we perf
+ 341:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 342:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     } else {                                                    /* RELATIVE time delay mode        
+ 343:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DYN_TICK_EN > 0u)                                   /* Our base is always the current s
+ 344:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         tick_base = OSTickCtr + elapsed;
+ 345:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #else
+ 346:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         tick_base = OSTickCtr;
+ 347:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 348:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 349:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 350:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     valid_dly = OS_TickListInsert(p_tcb, elapsed, tick_base, time);
+ 351:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 352:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     if (valid_dly == OS_TRUE) {
+ 353:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TaskState = OS_TASK_STATE_DLY;
+ 354:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****        *p_err            = OS_ERR_NONE;
+ 355:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     } else {
+ 356:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****        *p_err = OS_ERR_TIME_ZERO_DLY;
+ 357:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 358:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** }
+ 359:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 360:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** /*
+ 361:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** ***************************************************************************************************
+ 362:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                                         REMOVE A TASK FROM THE TICK LIST
+ 363:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 364:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Description: This function is called to remove a task from the tick list
+ 365:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 366:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Arguments  : p_tcb          Is a pointer to the OS_TCB to remove.
+ 367:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *              -----
+ 368:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 369:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Returns    : none
+ 370:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 371:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Note(s)    : 1) This function is INTERNAL to uC/OS-III and your application MUST NOT call it.
+ 372:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 373:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *              2) This function is assumed to be called with interrupts disabled.
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 8
+
+
+ 374:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** ***************************************************************************************************
+ 375:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** */
+ 376:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 377:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** void  OS_TickListRemove (OS_TCB  *p_tcb)
+ 378:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** {
+ 379:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TCB        *p_tcb1;
+ 380:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TCB        *p_tcb2;
+ 381:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TICK_LIST  *p_list;
+ 382:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DYN_TICK_EN > 0u)
+ 383:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TICK        elapsed;
+ 384:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 385:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 386:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DYN_TICK_EN > 0u)
+ 387:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     elapsed = OS_DynTickGet();
+ 388:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 389:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 390:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     p_tcb1 = p_tcb->TickPrevPtr;
+ 391:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     p_tcb2 = p_tcb->TickNextPtr;
+ 392:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     p_list = &OSTickList;
+ 393:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     if (p_tcb1 == (OS_TCB *)0) {
+ 394:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         if (p_tcb2 == (OS_TCB *)0) {                            /* Remove the ONLY entry in the lis
+ 395:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_list->TCB_Ptr      = (OS_TCB *)0;
+ 396:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+ 397:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_list->NbrEntries   =           0u;
+ 398:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 399:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_tcb->TickRemain    =           0u;
+ 400:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DYN_TICK_EN > 0u)
+ 401:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             if (elapsed != 0u) {
+ 402:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                 OSTickCtr       += elapsed;                     /* Keep track of time.             
+ 403:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                 OS_TRACE_TICK_INCREMENT(OSTickCtr);
+ 404:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             }
+ 405:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             OSTickCtrStep        =           0u;
+ 406:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             OS_DynTickSet(OSTickCtrStep);
+ 407:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 408:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         } else {
+ 409:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_tcb2->TickPrevPtr  = (OS_TCB *)0;
+ 410:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_tcb2->TickRemain  += p_tcb->TickRemain;           /* Add back the ticks to the delta 
+ 411:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_list->TCB_Ptr      = p_tcb2;
+ 412:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+ 413:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_list->NbrEntries--;
+ 414:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 415:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 416:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DYN_TICK_EN > 0u)
+ 417:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             if (p_tcb2->TickRemain != p_tcb->TickRemain) {      /* Only set a new tick if tcb2 had 
+ 418:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                 if (elapsed != 0u) {
+ 419:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                     OSTickCtr          += elapsed;              /* Keep track of time.             
+ 420:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                     OS_TRACE_TICK_INCREMENT(OSTickCtr);
+ 421:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                     p_tcb2->TickRemain -= elapsed;              /* We must account for any time whi
+ 422:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                 }
+ 423:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                 OSTickCtrStep           = p_tcb2->TickRemain;
+ 424:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                 OS_DynTickSet(OSTickCtrStep);
+ 425:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             }
+ 426:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 427:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_tcb->TickNextPtr          = (OS_TCB *)0;
+ 428:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_tcb->TickRemain           =           0u;
+ 429:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         }
+ 430:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     } else {
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 9
+
+
+ 431:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb1->TickNextPtr = p_tcb2;
+ 432:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         if (p_tcb2 != (OS_TCB *)0) {
+ 433:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_tcb2->TickPrevPtr  = p_tcb1;
+ 434:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_tcb2->TickRemain  += p_tcb->TickRemain;            /* Add back the ticks to the delta
+ 435:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         }
+ 436:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickPrevPtr       = (OS_TCB *)0;
+ 437:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+ 438:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_list->NbrEntries--;
+ 439:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 440:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickNextPtr       = (OS_TCB *)0;
+ 441:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickRemain        =           0u;
+ 442:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 443:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** }
+ 444:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 445:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** /*
+ 446:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** ***************************************************************************************************
+ 447:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *                                 UPDATE THE LIST OF TASKS DELAYED OR PENDING WITH TIMEOUT
+ 448:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 449:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Description: This function updates the delta list which contains tasks that are delayed or pendin
+ 450:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 451:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Arguments  : ticks          the number of ticks which have elapsed.
+ 452:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 453:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Returns    : none
+ 454:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** *
+ 455:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** * Note(s)    : 1) This function is INTERNAL to uC/OS-III and your application MUST NOT call it.
+ 456:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** ***************************************************************************************************
+ 457:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** */
+ 458:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 459:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** static  void  OS_TickListUpdate (OS_TICK  ticks)
+ 460:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** {
+  28              		.loc 1 460 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32              		.loc 1 460 1 is_stmt 0 view .LVU1
+  33 0000 70B5     		push	{r4, r5, r6, lr}
+  34              	.LCFI0:
+  35              		.cfi_def_cfa_offset 16
+  36              		.cfi_offset 4, -16
+  37              		.cfi_offset 5, -12
+  38              		.cfi_offset 6, -8
+  39              		.cfi_offset 14, -4
+ 461:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TCB        *p_tcb;
+  40              		.loc 1 461 5 is_stmt 1 view .LVU2
+ 462:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TICK_LIST  *p_list;
+  41              		.loc 1 462 5 view .LVU3
+ 463:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+ 464:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_OBJ_QTY     nbr_updated;
+ 465:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 466:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_MUTEX_EN > 0u)
+ 467:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TCB        *p_tcb_owner;
+  42              		.loc 1 467 5 view .LVU4
+ 468:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_PRIO        prio_new;
+  43              		.loc 1 468 5 view .LVU5
+ 469:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 470:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 471:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 10
+
+
+ 472:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 473:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+ 474:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     nbr_updated = 0u;
+ 475:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 476:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     p_list      = &OSTickList;
+  44              		.loc 1 476 5 view .LVU6
+  45              	.LVL1:
+ 477:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     p_tcb       = p_list->TCB_Ptr;
+  46              		.loc 1 477 5 view .LVU7
+  47              		.loc 1 477 17 is_stmt 0 view .LVU8
+  48 0002 3A4B     		ldr	r3, .L21
+  49 0004 1C68     		ldr	r4, [r3]
+  50              	.LVL2:
+ 478:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     if (p_tcb != (OS_TCB *)0) {
+  51              		.loc 1 478 5 is_stmt 1 view .LVU9
+  52              		.loc 1 478 8 is_stmt 0 view .LVU10
+  53 0006 002C     		cmp	r4, #0
+  54 0008 6FD0     		beq	.L1
+  55 000a 0546     		mov	r5, r0
+ 479:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         if (p_tcb->TickRemain <= ticks) {
+  56              		.loc 1 479 9 is_stmt 1 view .LVU11
+  57              		.loc 1 479 18 is_stmt 0 view .LVU12
+  58 000c E36B     		ldr	r3, [r4, #60]
+  59              		.loc 1 479 12 view .LVU13
+  60 000e 8342     		cmp	r3, r0
+  61 0010 03D8     		bhi	.L3
+ 480:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             ticks              = ticks - p_tcb->TickRemain;
+  62              		.loc 1 480 13 is_stmt 1 view .LVU14
+  63              		.loc 1 480 32 is_stmt 0 view .LVU15
+  64 0012 C51A     		subs	r5, r0, r3
+  65              	.LVL3:
+ 481:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_tcb->TickRemain  = 0u;
+  66              		.loc 1 481 13 is_stmt 1 view .LVU16
+  67              		.loc 1 481 32 is_stmt 0 view .LVU17
+  68 0014 0023     		movs	r3, #0
+  69 0016 E363     		str	r3, [r4, #60]
+  70 0018 15E0     		b	.L15
+  71              	.LVL4:
+  72              	.L3:
+ 482:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         } else {
+ 483:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_tcb->TickRemain -= ticks;
+  73              		.loc 1 483 13 is_stmt 1 view .LVU18
+  74              		.loc 1 483 31 is_stmt 0 view .LVU19
+  75 001a 1B1A     		subs	r3, r3, r0
+  76 001c E363     		str	r3, [r4, #60]
+  77 001e 12E0     		b	.L15
+  78              	.LVL5:
+  79              	.L5:
+ 484:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         }
+ 485:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 486:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         while (p_tcb->TickRemain == 0u) {
+ 487:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+ 488:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             nbr_updated++;
+ 489:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 490:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 491:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             switch (p_tcb->TaskState) {
+ 492:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                 case OS_TASK_STATE_DLY:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 11
+
+
+ 493:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      p_tcb->TaskState = OS_TASK_STATE_RDY;
+  80              		.loc 1 493 22 is_stmt 1 view .LVU20
+  81              		.loc 1 493 39 is_stmt 0 view .LVU21
+  82 0020 0023     		movs	r3, #0
+  83 0022 84F82A30 		strb	r3, [r4, #42]
+ 494:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      OS_RdyListInsert(p_tcb);                            /* Insert the task in the 
+  84              		.loc 1 494 22 is_stmt 1 view .LVU22
+  85 0026 2046     		mov	r0, r4
+  86 0028 FFF7FEFF 		bl	OS_RdyListInsert
+  87              	.LVL6:
+ 495:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      break;
+  88              		.loc 1 495 22 view .LVU23
+  89              	.L8:
+ 496:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 497:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                 case OS_TASK_STATE_DLY_SUSPENDED:
+ 498:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      p_tcb->TaskState = OS_TASK_STATE_SUSPENDED;
+ 499:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      break;
+ 500:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 501:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                 default:
+ 502:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_MUTEX_EN > 0u)
+ 503:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      p_tcb_owner = (OS_TCB *)0;
+ 504:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      if (p_tcb->PendOn == OS_TASK_PEND_ON_MUTEX) {
+ 505:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                          p_tcb_owner = (OS_TCB *)((OS_MUTEX *)((void *)p_tcb->PendObjPtr))->OwnerTC
+ 506:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      }
+ 507:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 508:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 509:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_MSG_EN > 0u)
+ 510:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      p_tcb->MsgPtr  = (void *)0;
+ 511:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      p_tcb->MsgSize = 0u;
+ 512:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 513:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_TS_EN > 0u)
+ 514:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      p_tcb->TS      = OS_TS_GET();
+ 515:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 516:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      OS_PendListRemove(p_tcb);                           /* Remove task from pend l
+ 517:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 518:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      switch (p_tcb->TaskState) {
+ 519:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                          case OS_TASK_STATE_PEND_TIMEOUT:
+ 520:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                               OS_RdyListInsert(p_tcb);                   /* Insert the task in the 
+ 521:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                               p_tcb->TaskState  = OS_TASK_STATE_RDY;
+ 522:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                               break;
+ 523:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 524:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                          case OS_TASK_STATE_PEND_TIMEOUT_SUSPENDED:
+ 525:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                               p_tcb->TaskState  = OS_TASK_STATE_SUSPENDED;
+ 526:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                               break;
+ 527:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 528:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                          default:
+ 529:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                               break;
+ 530:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      }
+ 531:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      p_tcb->PendStatus = OS_STATUS_PEND_TIMEOUT;         /* Indicate pend timed out
+ 532:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      p_tcb->PendOn     = OS_TASK_PEND_ON_NOTHING;        /* Indicate no longer pend
+ 533:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 534:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_MUTEX_EN > 0u)
+ 535:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      if (p_tcb_owner != (OS_TCB *)0) {
+ 536:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                          if ((p_tcb_owner->Prio != p_tcb_owner->BasePrio) &&
+ 537:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                              (p_tcb_owner->Prio == p_tcb->Prio)) {       /* Has the owner inherited
+ 538:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                              prio_new = OS_MutexGrpPrioFindHighest(p_tcb_owner);
+ 539:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                              prio_new = (prio_new > p_tcb_owner->BasePrio) ? p_tcb_owner->BasePrio 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 12
+
+
+ 540:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                              if (prio_new != p_tcb_owner->Prio) {
+ 541:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                                  OS_TaskChangePrio(p_tcb_owner, prio_new);
+ 542:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                                  OS_TRACE_MUTEX_TASK_PRIO_DISINHERIT(p_tcb_owner, p_tcb_owner->Prio
+ 543:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                              }
+ 544:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                          }
+ 545:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      }
+ 546:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 547:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      break;
+ 548:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             }
+ 549:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 550:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_list->TCB_Ptr = p_tcb->TickNextPtr;
+  90              		.loc 1 550 13 view .LVU24
+  91              		.loc 1 550 36 is_stmt 0 view .LVU25
+  92 002c 6469     		ldr	r4, [r4, #20]
+  93              	.LVL7:
+  94              		.loc 1 550 29 view .LVU26
+  95 002e 2F4B     		ldr	r3, .L21
+  96 0030 1C60     		str	r4, [r3]
+ 551:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_tcb           = p_list->TCB_Ptr;                           /* Get 'p_tcb' again for l
+  97              		.loc 1 551 13 is_stmt 1 view .LVU27
+  98              	.LVL8:
+ 552:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             if (p_tcb == (OS_TCB *)0) {
+  99              		.loc 1 552 13 view .LVU28
+ 100              		.loc 1 552 16 is_stmt 0 view .LVU29
+ 101 0032 002C     		cmp	r4, #0
+ 102 0034 59D0     		beq	.L1
+ 553:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+ 554:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                 p_list->NbrEntries = 0u;
+ 555:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 556:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                 break;
+ 557:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             } else {
+ 558:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+ 559:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                 p_list->NbrEntries--;
+ 560:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 561:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                 p_tcb->TickPrevPtr = (OS_TCB *)0;
+ 103              		.loc 1 561 17 is_stmt 1 view .LVU30
+ 104              		.loc 1 561 36 is_stmt 0 view .LVU31
+ 105 0036 0023     		movs	r3, #0
+ 106 0038 A361     		str	r3, [r4, #24]
+ 562:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                 if (p_tcb->TickRemain <= ticks) {
+ 107              		.loc 1 562 17 is_stmt 1 view .LVU32
+ 108              		.loc 1 562 26 is_stmt 0 view .LVU33
+ 109 003a E36B     		ldr	r3, [r4, #60]
+ 110              		.loc 1 562 20 view .LVU34
+ 111 003c AB42     		cmp	r3, r5
+ 112 003e 51D8     		bhi	.L13
+ 563:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                     ticks              = ticks - p_tcb->TickRemain;
+ 113              		.loc 1 563 21 is_stmt 1 view .LVU35
+ 114              		.loc 1 563 40 is_stmt 0 view .LVU36
+ 115 0040 ED1A     		subs	r5, r5, r3
+ 116              	.LVL9:
+ 564:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                     p_tcb->TickRemain  = 0u;
+ 117              		.loc 1 564 21 is_stmt 1 view .LVU37
+ 118              		.loc 1 564 40 is_stmt 0 view .LVU38
+ 119 0042 0023     		movs	r3, #0
+ 120 0044 E363     		str	r3, [r4, #60]
+ 121              	.L15:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 13
+
+
+ 486:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+ 122              		.loc 1 486 34 is_stmt 1 view .LVU39
+ 486:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+ 123              		.loc 1 486 21 is_stmt 0 view .LVU40
+ 124 0046 E36B     		ldr	r3, [r4, #60]
+ 486:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+ 125              		.loc 1 486 34 view .LVU41
+ 126 0048 002B     		cmp	r3, #0
+ 127 004a 4ED1     		bne	.L1
+ 491:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                 case OS_TASK_STATE_DLY:
+ 128              		.loc 1 491 13 is_stmt 1 view .LVU42
+ 491:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                 case OS_TASK_STATE_DLY:
+ 129              		.loc 1 491 26 is_stmt 0 view .LVU43
+ 130 004c 94F82A30 		ldrb	r3, [r4, #42]	@ zero_extendqisi2
+ 491:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                 case OS_TASK_STATE_DLY:
+ 131              		.loc 1 491 13 view .LVU44
+ 132 0050 012B     		cmp	r3, #1
+ 133 0052 E5D0     		beq	.L5
+ 134 0054 052B     		cmp	r3, #5
+ 135 0056 15D0     		beq	.L6
+ 503:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      if (p_tcb->PendOn == OS_TASK_PEND_ON_MUTEX) {
+ 136              		.loc 1 503 22 is_stmt 1 view .LVU45
+ 137              	.LVL10:
+ 504:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                          p_tcb_owner = (OS_TCB *)((OS_MUTEX *)((void *)p_tcb->PendObjPtr))->OwnerTC
+ 138              		.loc 1 504 22 view .LVU46
+ 504:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                          p_tcb_owner = (OS_TCB *)((OS_MUTEX *)((void *)p_tcb->PendObjPtr))->OwnerTC
+ 139              		.loc 1 504 31 is_stmt 0 view .LVU47
+ 140 0058 94F82830 		ldrb	r3, [r4, #40]	@ zero_extendqisi2
+ 504:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                          p_tcb_owner = (OS_TCB *)((OS_MUTEX *)((void *)p_tcb->PendObjPtr))->OwnerTC
+ 141              		.loc 1 504 25 view .LVU48
+ 142 005c 042B     		cmp	r3, #4
+ 143 005e 15D0     		beq	.L20
+ 503:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      if (p_tcb->PendOn == OS_TASK_PEND_ON_MUTEX) {
+ 144              		.loc 1 503 34 view .LVU49
+ 145 0060 0026     		movs	r6, #0
+ 146              	.LVL11:
+ 147              	.L9:
+ 510:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      p_tcb->MsgSize = 0u;
+ 148              		.loc 1 510 22 is_stmt 1 view .LVU50
+ 510:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      p_tcb->MsgSize = 0u;
+ 149              		.loc 1 510 37 is_stmt 0 view .LVU51
+ 150 0062 0023     		movs	r3, #0
+ 151 0064 E364     		str	r3, [r4, #76]
+ 511:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 152              		.loc 1 511 22 is_stmt 1 view .LVU52
+ 511:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 153              		.loc 1 511 37 is_stmt 0 view .LVU53
+ 154 0066 A4F85030 		strh	r3, [r4, #80]	@ movhi
+ 516:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 155              		.loc 1 516 22 is_stmt 1 view .LVU54
+ 156 006a 2046     		mov	r0, r4
+ 157 006c FFF7FEFF 		bl	OS_PendListRemove
+ 158              	.LVL12:
+ 518:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                          case OS_TASK_STATE_PEND_TIMEOUT:
+ 159              		.loc 1 518 22 view .LVU55
+ 518:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                          case OS_TASK_STATE_PEND_TIMEOUT:
+ 160              		.loc 1 518 35 is_stmt 0 view .LVU56
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 14
+
+
+ 161 0070 94F82A30 		ldrb	r3, [r4, #42]	@ zero_extendqisi2
+ 518:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                          case OS_TASK_STATE_PEND_TIMEOUT:
+ 162              		.loc 1 518 22 view .LVU57
+ 163 0074 032B     		cmp	r3, #3
+ 164 0076 0CD0     		beq	.L10
+ 165 0078 072B     		cmp	r3, #7
+ 166 007a 10D1     		bne	.L12
+ 525:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                               break;
+ 167              		.loc 1 525 31 is_stmt 1 view .LVU58
+ 525:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                               break;
+ 168              		.loc 1 525 49 is_stmt 0 view .LVU59
+ 169 007c 0423     		movs	r3, #4
+ 170 007e 84F82A30 		strb	r3, [r4, #42]
+ 526:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 171              		.loc 1 526 31 is_stmt 1 view .LVU60
+ 172 0082 0CE0     		b	.L12
+ 173              	.LVL13:
+ 174              	.L6:
+ 498:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      break;
+ 175              		.loc 1 498 22 view .LVU61
+ 498:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      break;
+ 176              		.loc 1 498 39 is_stmt 0 view .LVU62
+ 177 0084 0423     		movs	r3, #4
+ 178 0086 84F82A30 		strb	r3, [r4, #42]
+ 499:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 179              		.loc 1 499 22 is_stmt 1 view .LVU63
+ 180 008a CFE7     		b	.L8
+ 181              	.LVL14:
+ 182              	.L20:
+ 505:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      }
+ 183              		.loc 1 505 26 view .LVU64
+ 505:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      }
+ 184              		.loc 1 505 77 is_stmt 0 view .LVU65
+ 185 008c 636A     		ldr	r3, [r4, #36]
+ 505:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      }
+ 186              		.loc 1 505 38 view .LVU66
+ 187 008e 1E69     		ldr	r6, [r3, #16]
+ 188              	.LVL15:
+ 505:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      }
+ 189              		.loc 1 505 38 view .LVU67
+ 190 0090 E7E7     		b	.L9
+ 191              	.L10:
+ 520:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                               p_tcb->TaskState  = OS_TASK_STATE_RDY;
+ 192              		.loc 1 520 31 is_stmt 1 view .LVU68
+ 193 0092 2046     		mov	r0, r4
+ 194 0094 FFF7FEFF 		bl	OS_RdyListInsert
+ 195              	.LVL16:
+ 521:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                               break;
+ 196              		.loc 1 521 31 view .LVU69
+ 521:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                               break;
+ 197              		.loc 1 521 49 is_stmt 0 view .LVU70
+ 198 0098 0023     		movs	r3, #0
+ 199 009a 84F82A30 		strb	r3, [r4, #42]
+ 522:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 200              		.loc 1 522 31 is_stmt 1 view .LVU71
+ 201              	.L12:
+ 531:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      p_tcb->PendOn     = OS_TASK_PEND_ON_NOTHING;        /* Indicate no longer pend
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 15
+
+
+ 202              		.loc 1 531 22 view .LVU72
+ 531:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                      p_tcb->PendOn     = OS_TASK_PEND_ON_NOTHING;        /* Indicate no longer pend
+ 203              		.loc 1 531 40 is_stmt 0 view .LVU73
+ 204 009e 0323     		movs	r3, #3
+ 205 00a0 84F82930 		strb	r3, [r4, #41]
+ 532:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 206              		.loc 1 532 22 is_stmt 1 view .LVU74
+ 532:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 207              		.loc 1 532 40 is_stmt 0 view .LVU75
+ 208 00a4 0023     		movs	r3, #0
+ 209 00a6 84F82830 		strb	r3, [r4, #40]
+ 535:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                          if ((p_tcb_owner->Prio != p_tcb_owner->BasePrio) &&
+ 210              		.loc 1 535 22 is_stmt 1 view .LVU76
+ 535:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                          if ((p_tcb_owner->Prio != p_tcb_owner->BasePrio) &&
+ 211              		.loc 1 535 25 is_stmt 0 view .LVU77
+ 212 00aa 002E     		cmp	r6, #0
+ 213 00ac BED0     		beq	.L8
+ 536:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                              (p_tcb_owner->Prio == p_tcb->Prio)) {       /* Has the owner inherited
+ 214              		.loc 1 536 26 is_stmt 1 view .LVU78
+ 536:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                              (p_tcb_owner->Prio == p_tcb->Prio)) {       /* Has the owner inherited
+ 215              		.loc 1 536 42 is_stmt 0 view .LVU79
+ 216 00ae 96F82B30 		ldrb	r3, [r6, #43]	@ zero_extendqisi2
+ 536:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                              (p_tcb_owner->Prio == p_tcb->Prio)) {       /* Has the owner inherited
+ 217              		.loc 1 536 63 view .LVU80
+ 218 00b2 96F82C20 		ldrb	r2, [r6, #44]	@ zero_extendqisi2
+ 536:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                              (p_tcb_owner->Prio == p_tcb->Prio)) {       /* Has the owner inherited
+ 219              		.loc 1 536 29 view .LVU81
+ 220 00b6 9342     		cmp	r3, r2
+ 221 00b8 B8D0     		beq	.L8
+ 537:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                              prio_new = OS_MutexGrpPrioFindHighest(p_tcb_owner);
+ 222              		.loc 1 537 57 view .LVU82
+ 223 00ba 94F82B20 		ldrb	r2, [r4, #43]	@ zero_extendqisi2
+ 536:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                              (p_tcb_owner->Prio == p_tcb->Prio)) {       /* Has the owner inherited
+ 224              		.loc 1 536 75 discriminator 1 view .LVU83
+ 225 00be 9342     		cmp	r3, r2
+ 226 00c0 B4D1     		bne	.L8
+ 538:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                              prio_new = (prio_new > p_tcb_owner->BasePrio) ? p_tcb_owner->BasePrio 
+ 227              		.loc 1 538 30 is_stmt 1 view .LVU84
+ 538:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                              prio_new = (prio_new > p_tcb_owner->BasePrio) ? p_tcb_owner->BasePrio 
+ 228              		.loc 1 538 41 is_stmt 0 view .LVU85
+ 229 00c2 3046     		mov	r0, r6
+ 230 00c4 FFF7FEFF 		bl	OS_MutexGrpPrioFindHighest
+ 231              	.LVL17:
+ 539:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                              if (prio_new != p_tcb_owner->Prio) {
+ 232              		.loc 1 539 30 is_stmt 1 view .LVU86
+ 539:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                              if (prio_new != p_tcb_owner->Prio) {
+ 233              		.loc 1 539 64 is_stmt 0 view .LVU87
+ 234 00c8 96F82C10 		ldrb	r1, [r6, #44]	@ zero_extendqisi2
+ 539:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                              if (prio_new != p_tcb_owner->Prio) {
+ 235              		.loc 1 539 39 view .LVU88
+ 236 00cc 8142     		cmp	r1, r0
+ 237 00ce 28BF     		it	cs
+ 238 00d0 0146     		movcs	r1, r0
+ 239 00d2 C9B2     		uxtb	r1, r1
+ 240              	.LVL18:
+ 540:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                                  OS_TaskChangePrio(p_tcb_owner, prio_new);
+ 241              		.loc 1 540 30 is_stmt 1 view .LVU89
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 16
+
+
+ 540:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                                  OS_TaskChangePrio(p_tcb_owner, prio_new);
+ 242              		.loc 1 540 57 is_stmt 0 view .LVU90
+ 243 00d4 96F82B30 		ldrb	r3, [r6, #43]	@ zero_extendqisi2
+ 540:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                                  OS_TaskChangePrio(p_tcb_owner, prio_new);
+ 244              		.loc 1 540 33 view .LVU91
+ 245 00d8 8B42     		cmp	r3, r1
+ 246 00da A7D0     		beq	.L8
+ 541:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                                  OS_TRACE_MUTEX_TASK_PRIO_DISINHERIT(p_tcb_owner, p_tcb_owner->Prio
+ 247              		.loc 1 541 34 is_stmt 1 view .LVU92
+ 248 00dc 3046     		mov	r0, r6
+ 249 00de FFF7FEFF 		bl	OS_TaskChangePrio
+ 250              	.LVL19:
+ 541:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                                  OS_TRACE_MUTEX_TASK_PRIO_DISINHERIT(p_tcb_owner, p_tcb_owner->Prio
+ 251              		.loc 1 541 34 is_stmt 0 view .LVU93
+ 252 00e2 A3E7     		b	.L8
+ 253              	.LVL20:
+ 254              	.L13:
+ 565:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                 } else {
+ 566:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                     p_tcb->TickRemain -= ticks;
+ 255              		.loc 1 566 21 is_stmt 1 view .LVU94
+ 256              		.loc 1 566 39 is_stmt 0 view .LVU95
+ 257 00e4 5B1B     		subs	r3, r3, r5
+ 258 00e6 E363     		str	r3, [r4, #60]
+ 259 00e8 ADE7     		b	.L15
+ 260              	.LVL21:
+ 261              	.L1:
+ 567:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                 }
+ 568:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             }
+ 569:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         }
+ 570:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 571:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+ 572:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     p_list->NbrUpdated = nbr_updated;
+ 573:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 574:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** }
+ 262              		.loc 1 574 1 view .LVU96
+ 263 00ea 70BD     		pop	{r4, r5, r6, pc}
+ 264              	.LVL22:
+ 265              	.L22:
+ 266              		.loc 1 574 1 view .LVU97
+ 267              		.align	2
+ 268              	.L21:
+ 269 00ec 00000000 		.word	OSTickList
+ 270              		.cfi_endproc
+ 271              	.LFE5:
+ 273              		.section	.text.OS_TickInit,"ax",%progbits
+ 274              		.align	1
+ 275              		.global	OS_TickInit
+ 276              		.syntax unified
+ 277              		.thumb
+ 278              		.thumb_func
+ 280              	OS_TickInit:
+ 281              	.LVL23:
+ 282              	.LFB0:
+  61:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     *p_err                = OS_ERR_NONE;
+ 283              		.loc 1 61 1 is_stmt 1 view -0
+ 284              		.cfi_startproc
+ 285              		@ args = 0, pretend = 0, frame = 0
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 17
+
+
+ 286              		@ frame_needed = 0, uses_anonymous_args = 0
+ 287              		@ link register save eliminated.
+  62:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 288              		.loc 1 62 5 view .LVU99
+  62:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 289              		.loc 1 62 27 is_stmt 0 view .LVU100
+ 290 0000 0023     		movs	r3, #0
+ 291 0002 0380     		strh	r3, [r0]	@ movhi
+  64:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 292              		.loc 1 64 5 is_stmt 1 view .LVU101
+  64:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 293              		.loc 1 64 27 is_stmt 0 view .LVU102
+ 294 0004 024A     		ldr	r2, .L24
+ 295 0006 1360     		str	r3, [r2]
+  70:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 296              		.loc 1 70 5 is_stmt 1 view .LVU103
+  70:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 297              		.loc 1 70 27 is_stmt 0 view .LVU104
+ 298 0008 024A     		ldr	r2, .L24+4
+ 299 000a 1360     		str	r3, [r2]
+  76:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 300              		.loc 1 76 1 view .LVU105
+ 301 000c 7047     		bx	lr
+ 302              	.L25:
+ 303 000e 00BF     		.align	2
+ 304              	.L24:
+ 305 0010 00000000 		.word	OSTickCtr
+ 306 0014 00000000 		.word	OSTickList
+ 307              		.cfi_endproc
+ 308              	.LFE0:
+ 310              		.section	.text.OS_TickUpdate,"ax",%progbits
+ 311              		.align	1
+ 312              		.global	OS_TickUpdate
+ 313              		.syntax unified
+ 314              		.thumb
+ 315              		.thumb_func
+ 317              	OS_TickUpdate:
+ 318              	.LVL24:
+ 319              	.LFB1:
+  95:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_TS_EN > 0u)
+ 320              		.loc 1 95 1 is_stmt 1 view -0
+ 321              		.cfi_startproc
+ 322              		@ args = 0, pretend = 0, frame = 0
+ 323              		@ frame_needed = 0, uses_anonymous_args = 0
+  95:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_TS_EN > 0u)
+ 324              		.loc 1 95 1 is_stmt 0 view .LVU107
+ 325 0000 38B5     		push	{r3, r4, r5, lr}
+ 326              	.LCFI1:
+ 327              		.cfi_def_cfa_offset 16
+ 328              		.cfi_offset 3, -16
+ 329              		.cfi_offset 4, -12
+ 330              		.cfi_offset 5, -8
+ 331              		.cfi_offset 14, -4
+ 332 0002 0446     		mov	r4, r0
+  99:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 333              		.loc 1 99 5 is_stmt 1 view .LVU108
+ 334              	.LVL25:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 18
+
+
+ 102:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 335              		.loc 1 102 5 view .LVU109
+ 102:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 336              		.loc 1 102 5 view .LVU110
+ 102:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 337              		.loc 1 102 5 view .LVU111
+ 338 0004 4020     		movs	r0, #64
+ 339              	.LVL26:
+ 102:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 340              		.loc 1 102 5 is_stmt 0 view .LVU112
+ 341 0006 FFF7FEFF 		bl	CPU_SR_Save
+ 342              	.LVL27:
+ 343 000a 0546     		mov	r5, r0
+ 344              	.LVL28:
+ 102:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 345              		.loc 1 102 5 is_stmt 1 discriminator 1 view .LVU113
+ 102:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 346              		.loc 1 102 5 discriminator 1 view .LVU114
+ 104:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 347              		.loc 1 104 5 view .LVU115
+ 104:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 348              		.loc 1 104 15 is_stmt 0 view .LVU116
+ 349 000c 054A     		ldr	r2, .L28
+ 350 000e 1368     		ldr	r3, [r2]
+ 351 0010 2344     		add	r3, r3, r4
+ 352 0012 1360     		str	r3, [r2]
+ 106:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 353              		.loc 1 106 39 is_stmt 1 view .LVU117
+ 116:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 354              		.loc 1 116 5 view .LVU118
+ 355 0014 2046     		mov	r0, r4
+ 356              	.LVL29:
+ 116:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 357              		.loc 1 116 5 is_stmt 0 view .LVU119
+ 358 0016 FFF7FEFF 		bl	OS_TickListUpdate
+ 359              	.LVL30:
+ 128:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** }
+ 360              		.loc 1 128 5 is_stmt 1 view .LVU120
+ 128:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** }
+ 361              		.loc 1 128 5 view .LVU121
+ 128:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** }
+ 362              		.loc 1 128 5 view .LVU122
+ 363 001a 2846     		mov	r0, r5
+ 364 001c FFF7FEFF 		bl	CPU_SR_Restore
+ 365              	.LVL31:
+ 128:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** }
+ 366              		.loc 1 128 5 discriminator 1 view .LVU123
+ 128:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** }
+ 367              		.loc 1 128 5 discriminator 1 view .LVU124
+ 129:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 368              		.loc 1 129 1 is_stmt 0 view .LVU125
+ 369 0020 38BD     		pop	{r3, r4, r5, pc}
+ 370              	.LVL32:
+ 371              	.L29:
+ 129:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 372              		.loc 1 129 1 view .LVU126
+ 373 0022 00BF     		.align	2
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 19
+
+
+ 374              	.L28:
+ 375 0024 00000000 		.word	OSTickCtr
+ 376              		.cfi_endproc
+ 377              	.LFE1:
+ 379              		.section	.text.OS_TickListInsert,"ax",%progbits
+ 380              		.align	1
+ 381              		.global	OS_TickListInsert
+ 382              		.syntax unified
+ 383              		.thumb
+ 384              		.thumb_func
+ 386              	OS_TickListInsert:
+ 387              	.LVL33:
+ 388              	.LFB2:
+ 161:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TCB        *p_tcb1;
+ 389              		.loc 1 161 1 is_stmt 1 view -0
+ 390              		.cfi_startproc
+ 391              		@ args = 0, pretend = 0, frame = 0
+ 392              		@ frame_needed = 0, uses_anonymous_args = 0
+ 161:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TCB        *p_tcb1;
+ 393              		.loc 1 161 1 is_stmt 0 view .LVU128
+ 394 0000 70B5     		push	{r4, r5, r6, lr}
+ 395              	.LCFI2:
+ 396              		.cfi_def_cfa_offset 16
+ 397              		.cfi_offset 4, -16
+ 398              		.cfi_offset 5, -12
+ 399              		.cfi_offset 6, -8
+ 400              		.cfi_offset 14, -4
+ 162:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TCB        *p_tcb2;
+ 401              		.loc 1 162 5 is_stmt 1 view .LVU129
+ 163:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TICK_LIST  *p_list;
+ 402              		.loc 1 163 5 view .LVU130
+ 164:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TICK        delta;
+ 403              		.loc 1 164 5 view .LVU131
+ 165:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TICK        remain;
+ 404              		.loc 1 165 5 view .LVU132
+ 166:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 405              		.loc 1 166 5 view .LVU133
+ 169:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 406              		.loc 1 169 5 view .LVU134
+ 169:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 407              		.loc 1 169 19 is_stmt 0 view .LVU135
+ 408 0002 1344     		add	r3, r3, r2
+ 409              	.LVL34:
+ 169:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 410              		.loc 1 169 45 view .LVU136
+ 411 0004 234A     		ldr	r2, .L43
+ 412              	.LVL35:
+ 169:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 413              		.loc 1 169 45 view .LVU137
+ 414 0006 1468     		ldr	r4, [r2]
+ 415 0008 01EB040C 		add	ip, r1, r4
+ 416              	.LVL36:
+ 171:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickRemain = 0u;
+ 417              		.loc 1 171 5 is_stmt 1 view .LVU138
+ 171:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickRemain = 0u;
+ 418              		.loc 1 171 8 is_stmt 0 view .LVU139
+ 419 000c B3EB0C02 		subs	r2, r3, ip
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 20
+
+
+ 420              	.LVL37:
+ 171:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickRemain = 0u;
+ 421              		.loc 1 171 8 view .LVU140
+ 422 0010 0DD0     		beq	.L40
+ 176:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 423              		.loc 1 176 29 is_stmt 1 view .LVU141
+ 178:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     if (p_list->TCB_Ptr == (OS_TCB *)0) {                       /* Is the list empty?              
+ 424              		.loc 1 178 5 view .LVU142
+ 425              	.LVL38:
+ 179:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickRemain   = delta;                            /* Yes, Store time in TCB          
+ 426              		.loc 1 179 5 view .LVU143
+ 179:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickRemain   = delta;                            /* Yes, Store time in TCB          
+ 427              		.loc 1 179 15 is_stmt 0 view .LVU144
+ 428 0012 214C     		ldr	r4, .L43+4
+ 429 0014 2468     		ldr	r4, [r4]
+ 179:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickRemain   = delta;                            /* Yes, Store time in TCB          
+ 430              		.loc 1 179 8 view .LVU145
+ 431 0016 74B1     		cbz	r4, .L41
+ 204:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     remain = p_tcb2->TickRemain - elapsed;                      /* How many ticks until the head's 
+ 432              		.loc 1 204 5 is_stmt 1 view .LVU146
+ 433              	.LVL39:
+ 205:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 434              		.loc 1 205 5 view .LVU147
+ 205:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 435              		.loc 1 205 20 is_stmt 0 view .LVU148
+ 436 0018 E56B     		ldr	r5, [r4, #60]
+ 205:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 437              		.loc 1 205 12 view .LVU149
+ 438 001a A5EB010E 		sub	lr, r5, r1
+ 439              	.LVL40:
+ 207:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         (p_tcb2->TickPrevPtr == (OS_TCB *)0)) {
+ 440              		.loc 1 207 5 is_stmt 1 view .LVU150
+ 207:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         (p_tcb2->TickPrevPtr == (OS_TCB *)0)) {
+ 441              		.loc 1 207 8 is_stmt 0 view .LVU151
+ 442 001e 7245     		cmp	r2, lr
+ 443 0020 01D2     		bcs	.L34
+ 207:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         (p_tcb2->TickPrevPtr == (OS_TCB *)0)) {
+ 444              		.loc 1 207 42 discriminator 1 view .LVU152
+ 445 0022 A669     		ldr	r6, [r4, #24]
+ 446 0024 7EB1     		cbz	r6, .L42
+ 447              	.L34:
+ 230:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     p_tcb1  = p_tcb2;
+ 448              		.loc 1 230 5 is_stmt 1 view .LVU153
+ 230:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     p_tcb1  = p_tcb2;
+ 449              		.loc 1 230 12 is_stmt 0 view .LVU154
+ 450 0026 491B     		subs	r1, r1, r5
+ 451              	.LVL41:
+ 230:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     p_tcb1  = p_tcb2;
+ 452              		.loc 1 230 12 view .LVU155
+ 453 0028 1144     		add	r1, r1, r2
+ 454              	.LVL42:
+ 231:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     p_tcb2  = p_tcb1->TickNextPtr;
+ 455              		.loc 1 231 5 is_stmt 1 view .LVU156
+ 232:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 456              		.loc 1 232 5 view .LVU157
+ 232:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 457              		.loc 1 232 13 is_stmt 0 view .LVU158
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 21
+
+
+ 458 002a 6369     		ldr	r3, [r4, #20]
+ 459              	.LVL43:
+ 234:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****            (delta  >= p_tcb2->TickRemain)) {
+ 460              		.loc 1 234 5 is_stmt 1 view .LVU159
+ 234:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****            (delta  >= p_tcb2->TickRemain)) {
+ 461              		.loc 1 234 11 is_stmt 0 view .LVU160
+ 462 002c 1BE0     		b	.L35
+ 463              	.LVL44:
+ 464              	.L40:
+ 172:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         return (OS_FALSE);
+ 465              		.loc 1 172 9 is_stmt 1 view .LVU161
+ 172:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         return (OS_FALSE);
+ 466              		.loc 1 172 27 is_stmt 0 view .LVU162
+ 467 002e 0023     		movs	r3, #0
+ 468 0030 C363     		str	r3, [r0, #60]
+ 173:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 469              		.loc 1 173 9 is_stmt 1 view .LVU163
+ 173:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 470              		.loc 1 173 16 is_stmt 0 view .LVU164
+ 471 0032 1846     		mov	r0, r3
+ 472              	.LVL45:
+ 173:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 473              		.loc 1 173 16 view .LVU165
+ 474 0034 26E0     		b	.L32
+ 475              	.LVL46:
+ 476              	.L41:
+ 180:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickNextPtr  = (OS_TCB *)0;
+ 477              		.loc 1 180 9 is_stmt 1 view .LVU166
+ 180:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickNextPtr  = (OS_TCB *)0;
+ 478              		.loc 1 180 29 is_stmt 0 view .LVU167
+ 479 0036 C263     		str	r2, [r0, #60]
+ 181:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickPrevPtr  = (OS_TCB *)0;
+ 480              		.loc 1 181 9 is_stmt 1 view .LVU168
+ 181:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickPrevPtr  = (OS_TCB *)0;
+ 481              		.loc 1 181 29 is_stmt 0 view .LVU169
+ 482 0038 0023     		movs	r3, #0
+ 483 003a 4361     		str	r3, [r0, #20]
+ 182:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_list->TCB_Ptr     = p_tcb;                            /* Point to TCB of task to place in
+ 484              		.loc 1 182 9 is_stmt 1 view .LVU170
+ 182:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_list->TCB_Ptr     = p_tcb;                            /* Point to TCB of task to place in
+ 485              		.loc 1 182 29 is_stmt 0 view .LVU171
+ 486 003c 8361     		str	r3, [r0, #24]
+ 183:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DYN_TICK_EN > 0u)
+ 487              		.loc 1 183 9 is_stmt 1 view .LVU172
+ 183:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DYN_TICK_EN > 0u)
+ 488              		.loc 1 183 29 is_stmt 0 view .LVU173
+ 489 003e 164B     		ldr	r3, .L43+4
+ 490 0040 1860     		str	r0, [r3]
+ 196:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 491              		.loc 1 196 9 is_stmt 1 view .LVU174
+ 196:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 492              		.loc 1 196 16 is_stmt 0 view .LVU175
+ 493 0042 0120     		movs	r0, #1
+ 494              	.LVL47:
+ 196:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 495              		.loc 1 196 16 view .LVU176
+ 496 0044 1EE0     		b	.L32
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 22
+
+
+ 497              	.LVL48:
+ 498              	.L42:
+ 209:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb2->TickRemain   =  remain - delta;                 /* ... the previous head's delta is
+ 499              		.loc 1 209 9 is_stmt 1 view .LVU177
+ 209:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb2->TickRemain   =  remain - delta;                 /* ... the previous head's delta is
+ 500              		.loc 1 209 30 is_stmt 0 view .LVU178
+ 501 0046 C263     		str	r2, [r0, #60]
+ 210:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 502              		.loc 1 210 9 is_stmt 1 view .LVU179
+ 210:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 503              		.loc 1 210 40 is_stmt 0 view .LVU180
+ 504 0048 ACEB0303 		sub	r3, ip, r3
+ 505 004c 7344     		add	r3, r3, lr
+ 210:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 506              		.loc 1 210 30 view .LVU181
+ 507 004e E363     		str	r3, [r4, #60]
+ 212:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickNextPtr   =  p_tcb2;
+ 508              		.loc 1 212 9 is_stmt 1 view .LVU182
+ 212:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickNextPtr   =  p_tcb2;
+ 509              		.loc 1 212 30 is_stmt 0 view .LVU183
+ 510 0050 0023     		movs	r3, #0
+ 511 0052 8361     		str	r3, [r0, #24]
+ 213:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb2->TickPrevPtr  =  p_tcb;
+ 512              		.loc 1 213 9 is_stmt 1 view .LVU184
+ 213:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb2->TickPrevPtr  =  p_tcb;
+ 513              		.loc 1 213 30 is_stmt 0 view .LVU185
+ 514 0054 4461     		str	r4, [r0, #20]
+ 214:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_list->TCB_Ptr      =  p_tcb;
+ 515              		.loc 1 214 9 is_stmt 1 view .LVU186
+ 214:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_list->TCB_Ptr      =  p_tcb;
+ 516              		.loc 1 214 30 is_stmt 0 view .LVU187
+ 517 0056 A061     		str	r0, [r4, #24]
+ 215:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DYN_TICK_EN > 0u)
+ 518              		.loc 1 215 9 is_stmt 1 view .LVU188
+ 215:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DYN_TICK_EN > 0u)
+ 519              		.loc 1 215 30 is_stmt 0 view .LVU189
+ 520 0058 0F4B     		ldr	r3, .L43+4
+ 521 005a 1860     		str	r0, [r3]
+ 226:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 522              		.loc 1 226 9 is_stmt 1 view .LVU190
+ 226:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 523              		.loc 1 226 16 is_stmt 0 view .LVU191
+ 524 005c 0120     		movs	r0, #1
+ 525              	.LVL49:
+ 226:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 526              		.loc 1 226 16 view .LVU192
+ 527 005e 11E0     		b	.L32
+ 528              	.LVL50:
+ 529              	.L37:
+ 236:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb1  = p_tcb2;
+ 530              		.loc 1 236 9 is_stmt 1 view .LVU193
+ 236:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb1  = p_tcb2;
+ 531              		.loc 1 236 16 is_stmt 0 view .LVU194
+ 532 0060 891A     		subs	r1, r1, r2
+ 533              	.LVL51:
+ 237:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb2  = p_tcb2->TickNextPtr;
+ 534              		.loc 1 237 9 is_stmt 1 view .LVU195
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 23
+
+
+ 238:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 535              		.loc 1 238 9 view .LVU196
+ 237:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb2  = p_tcb2->TickNextPtr;
+ 536              		.loc 1 237 17 is_stmt 0 view .LVU197
+ 537 0062 1C46     		mov	r4, r3
+ 238:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 538              		.loc 1 238 17 view .LVU198
+ 539 0064 5B69     		ldr	r3, [r3, #20]
+ 540              	.LVL52:
+ 541              	.L35:
+ 234:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****            (delta  >= p_tcb2->TickRemain)) {
+ 542              		.loc 1 234 43 is_stmt 1 view .LVU199
+ 543 0066 13B1     		cbz	r3, .L36
+ 235:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         delta  -= p_tcb2->TickRemain;
+ 544              		.loc 1 235 29 is_stmt 0 view .LVU200
+ 545 0068 DA6B     		ldr	r2, [r3, #60]
+ 234:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****            (delta  >= p_tcb2->TickRemain)) {
+ 546              		.loc 1 234 43 discriminator 1 view .LVU201
+ 547 006a 8A42     		cmp	r2, r1
+ 548 006c F8D9     		bls	.L37
+ 549              	.L36:
+ 241:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb1               = p_tcb2->TickPrevPtr;
+ 550              		.loc 1 241 5 is_stmt 1 view .LVU202
+ 241:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb1               = p_tcb2->TickPrevPtr;
+ 551              		.loc 1 241 8 is_stmt 0 view .LVU203
+ 552 006e 53B1     		cbz	r3, .L38
+ 242:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickRemain    = delta;                           /* Store remaining time            
+ 553              		.loc 1 242 9 is_stmt 1 view .LVU204
+ 242:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickRemain    = delta;                           /* Store remaining time            
+ 554              		.loc 1 242 30 is_stmt 0 view .LVU205
+ 555 0070 9C69     		ldr	r4, [r3, #24]
+ 556              	.LVL53:
+ 243:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickPrevPtr   = p_tcb1;
+ 557              		.loc 1 243 9 is_stmt 1 view .LVU206
+ 243:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickPrevPtr   = p_tcb1;
+ 558              		.loc 1 243 30 is_stmt 0 view .LVU207
+ 559 0072 C163     		str	r1, [r0, #60]
+ 244:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickNextPtr   = p_tcb2;
+ 560              		.loc 1 244 9 is_stmt 1 view .LVU208
+ 244:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickNextPtr   = p_tcb2;
+ 561              		.loc 1 244 30 is_stmt 0 view .LVU209
+ 562 0074 8461     		str	r4, [r0, #24]
+ 245:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb2->TickRemain  -= delta;                           /* Reduce time of next entry in the
+ 563              		.loc 1 245 9 is_stmt 1 view .LVU210
+ 245:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb2->TickRemain  -= delta;                           /* Reduce time of next entry in the
+ 564              		.loc 1 245 30 is_stmt 0 view .LVU211
+ 565 0076 4361     		str	r3, [r0, #20]
+ 246:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb2->TickPrevPtr  = p_tcb;
+ 566              		.loc 1 246 9 is_stmt 1 view .LVU212
+ 246:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb2->TickPrevPtr  = p_tcb;
+ 567              		.loc 1 246 15 is_stmt 0 view .LVU213
+ 568 0078 DA6B     		ldr	r2, [r3, #60]
+ 246:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb2->TickPrevPtr  = p_tcb;
+ 569              		.loc 1 246 29 view .LVU214
+ 570 007a 521A     		subs	r2, r2, r1
+ 571 007c DA63     		str	r2, [r3, #60]
+ 247:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb1->TickNextPtr  = p_tcb;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 24
+
+
+ 572              		.loc 1 247 9 is_stmt 1 view .LVU215
+ 247:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb1->TickNextPtr  = p_tcb;
+ 573              		.loc 1 247 30 is_stmt 0 view .LVU216
+ 574 007e 9861     		str	r0, [r3, #24]
+ 248:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 575              		.loc 1 248 9 is_stmt 1 view .LVU217
+ 248:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 576              		.loc 1 248 30 is_stmt 0 view .LVU218
+ 577 0080 6061     		str	r0, [r4, #20]
+ 257:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** }
+ 578              		.loc 1 257 12 view .LVU219
+ 579 0082 0120     		movs	r0, #1
+ 580              	.LVL54:
+ 581              	.L32:
+ 258:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 582              		.loc 1 258 1 view .LVU220
+ 583 0084 70BD     		pop	{r4, r5, r6, pc}
+ 584              	.LVL55:
+ 585              	.L38:
+ 251:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickPrevPtr   = p_tcb1;
+ 586              		.loc 1 251 9 is_stmt 1 view .LVU221
+ 251:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickPrevPtr   = p_tcb1;
+ 587              		.loc 1 251 30 is_stmt 0 view .LVU222
+ 588 0086 C163     		str	r1, [r0, #60]
+ 252:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickNextPtr   = (OS_TCB *)0;
+ 589              		.loc 1 252 9 is_stmt 1 view .LVU223
+ 252:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickNextPtr   = (OS_TCB *)0;
+ 590              		.loc 1 252 30 is_stmt 0 view .LVU224
+ 591 0088 8461     		str	r4, [r0, #24]
+ 253:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb1->TickNextPtr  = p_tcb;
+ 592              		.loc 1 253 9 is_stmt 1 view .LVU225
+ 253:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb1->TickNextPtr  = p_tcb;
+ 593              		.loc 1 253 30 is_stmt 0 view .LVU226
+ 594 008a 0023     		movs	r3, #0
+ 595              	.LVL56:
+ 253:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb1->TickNextPtr  = p_tcb;
+ 596              		.loc 1 253 30 view .LVU227
+ 597 008c 4361     		str	r3, [r0, #20]
+ 254:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 598              		.loc 1 254 9 is_stmt 1 view .LVU228
+ 254:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 599              		.loc 1 254 30 is_stmt 0 view .LVU229
+ 600 008e 6061     		str	r0, [r4, #20]
+ 257:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** }
+ 601              		.loc 1 257 12 view .LVU230
+ 602 0090 0120     		movs	r0, #1
+ 603              	.LVL57:
+ 257:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** }
+ 604              		.loc 1 257 12 view .LVU231
+ 605 0092 F7E7     		b	.L32
+ 606              	.L44:
+ 607              		.align	2
+ 608              	.L43:
+ 609 0094 00000000 		.word	OSTickCtr
+ 610 0098 00000000 		.word	OSTickList
+ 611              		.cfi_endproc
+ 612              	.LFE2:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 25
+
+
+ 614              		.section	.text.OS_TickListInsertDly,"ax",%progbits
+ 615              		.align	1
+ 616              		.global	OS_TickListInsertDly
+ 617              		.syntax unified
+ 618              		.thumb
+ 619              		.thumb_func
+ 621              	OS_TickListInsertDly:
+ 622              	.LVL58:
+ 623              	.LFB3:
+ 301:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TICK      elapsed;
+ 624              		.loc 1 301 1 is_stmt 1 view -0
+ 625              		.cfi_startproc
+ 626              		@ args = 0, pretend = 0, frame = 0
+ 627              		@ frame_needed = 0, uses_anonymous_args = 0
+ 301:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TICK      elapsed;
+ 628              		.loc 1 301 1 is_stmt 0 view .LVU233
+ 629 0000 38B5     		push	{r3, r4, r5, lr}
+ 630              	.LCFI3:
+ 631              		.cfi_def_cfa_offset 16
+ 632              		.cfi_offset 3, -16
+ 633              		.cfi_offset 4, -12
+ 634              		.cfi_offset 5, -8
+ 635              		.cfi_offset 14, -4
+ 636 0002 0446     		mov	r4, r0
+ 637 0004 1D46     		mov	r5, r3
+ 302:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TICK      tick_base;
+ 638              		.loc 1 302 5 is_stmt 1 view .LVU234
+ 303:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TICK      base_offset;
+ 639              		.loc 1 303 5 view .LVU235
+ 304:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     CPU_BOOLEAN  valid_dly;
+ 640              		.loc 1 304 5 view .LVU236
+ 305:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 641              		.loc 1 305 5 view .LVU237
+ 311:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 642              		.loc 1 311 5 view .LVU238
+ 643              	.LVL59:
+ 314:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         tick_base = 0u;                                         /* tick_base + time == time        
+ 644              		.loc 1 314 5 view .LVU239
+ 314:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         tick_base = 0u;                                         /* tick_base + time == time        
+ 645              		.loc 1 314 8 is_stmt 0 view .LVU240
+ 646 0006 042A     		cmp	r2, #4
+ 647 0008 26D0     		beq	.L53
+ 317:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         if (time == 0u) {
+ 648              		.loc 1 317 12 is_stmt 1 view .LVU241
+ 317:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         if (time == 0u) {
+ 649              		.loc 1 317 15 is_stmt 0 view .LVU242
+ 650 000a 082A     		cmp	r2, #8
+ 651 000c 0CD0     		beq	.L55
+ 346:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 652              		.loc 1 346 9 is_stmt 1 view .LVU243
+ 346:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 653              		.loc 1 346 19 is_stmt 0 view .LVU244
+ 654 000e 164B     		ldr	r3, .L58
+ 655              	.LVL60:
+ 346:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 656              		.loc 1 346 19 view .LVU245
+ 657 0010 1A68     		ldr	r2, [r3]
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 26
+
+
+ 658              	.LVL61:
+ 659              	.L46:
+ 350:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 660              		.loc 1 350 5 is_stmt 1 view .LVU246
+ 350:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 661              		.loc 1 350 17 is_stmt 0 view .LVU247
+ 662 0012 0B46     		mov	r3, r1
+ 663 0014 0021     		movs	r1, #0
+ 664              	.LVL62:
+ 350:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 665              		.loc 1 350 17 view .LVU248
+ 666 0016 2046     		mov	r0, r4
+ 667 0018 FFF7FEFF 		bl	OS_TickListInsert
+ 668              	.LVL63:
+ 352:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TaskState = OS_TASK_STATE_DLY;
+ 669              		.loc 1 352 5 is_stmt 1 view .LVU249
+ 352:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TaskState = OS_TASK_STATE_DLY;
+ 670              		.loc 1 352 8 is_stmt 0 view .LVU250
+ 671 001c 0128     		cmp	r0, #1
+ 672 001e 1DD0     		beq	.L56
+ 356:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 673              		.loc 1 356 8 is_stmt 1 view .LVU251
+ 356:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 674              		.loc 1 356 15 is_stmt 0 view .LVU252
+ 675 0020 47F27E23 		movw	r3, #29310
+ 676 0024 2B80     		strh	r3, [r5]	@ movhi
+ 677              	.LVL64:
+ 678              	.L45:
+ 358:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 679              		.loc 1 358 1 view .LVU253
+ 680 0026 38BD     		pop	{r3, r4, r5, pc}
+ 681              	.LVL65:
+ 682              	.L55:
+ 318:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****            *p_err = OS_ERR_TIME_ZERO_DLY;                       /* Infinite frequency is invalid.  
+ 683              		.loc 1 318 9 is_stmt 1 view .LVU254
+ 318:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****            *p_err = OS_ERR_TIME_ZERO_DLY;                       /* Infinite frequency is invalid.  
+ 684              		.loc 1 318 12 is_stmt 0 view .LVU255
+ 685 0028 91B1     		cbz	r1, .L57
+ 323:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 686              		.loc 1 323 9 is_stmt 1 view .LVU256
+ 323:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 687              		.loc 1 323 19 is_stmt 0 view .LVU257
+ 688 002a 026C     		ldr	r2, [r0, #64]
+ 689              	.LVL66:
+ 328:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 690              		.loc 1 328 9 is_stmt 1 view .LVU258
+ 328:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 691              		.loc 1 328 33 is_stmt 0 view .LVU259
+ 692 002c 0E4B     		ldr	r3, .L58
+ 693              	.LVL67:
+ 328:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 694              		.loc 1 328 33 view .LVU260
+ 695 002e 1B68     		ldr	r3, [r3]
+ 328:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #endif
+ 696              		.loc 1 328 21 view .LVU261
+ 697 0030 9B1A     		subs	r3, r3, r2
+ 698              	.LVL68:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 27
+
+
+ 331:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             tick_base += time * (base_offset / time);           /* ... tick_base up to the next one
+ 699              		.loc 1 331 9 is_stmt 1 view .LVU262
+ 331:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             tick_base += time * (base_offset / time);           /* ... tick_base up to the next one
+ 700              		.loc 1 331 12 is_stmt 0 view .LVU263
+ 701 0032 9942     		cmp	r1, r3
+ 702 0034 08D8     		bhi	.L50
+ 332:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             if ((base_offset % time) != 0u) {
+ 703              		.loc 1 332 13 is_stmt 1 view .LVU264
+ 332:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             if ((base_offset % time) != 0u) {
+ 704              		.loc 1 332 46 is_stmt 0 view .LVU265
+ 705 0036 B3FBF1F0 		udiv	r0, r3, r1
+ 706              	.LVL69:
+ 332:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             if ((base_offset % time) != 0u) {
+ 707              		.loc 1 332 31 view .LVU266
+ 708 003a 01FB00F0 		mul	r0, r1, r0
+ 332:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             if ((base_offset % time) != 0u) {
+ 709              		.loc 1 332 23 view .LVU267
+ 710 003e 0244     		add	r2, r2, r0
+ 711              	.LVL70:
+ 333:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                 tick_base += time;                              /* Account for rounding errors with
+ 712              		.loc 1 333 13 is_stmt 1 view .LVU268
+ 333:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****                 tick_base += time;                              /* Account for rounding errors with
+ 713              		.loc 1 333 16 is_stmt 0 view .LVU269
+ 714 0040 8342     		cmp	r3, r0
+ 715 0042 00D0     		beq	.L51
+ 334:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             }
+ 716              		.loc 1 334 17 is_stmt 1 view .LVU270
+ 334:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             }
+ 717              		.loc 1 334 27 is_stmt 0 view .LVU271
+ 718 0044 0A44     		add	r2, r2, r1
+ 719              	.LVL71:
+ 720              	.L51:
+ 337:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         }
+ 721              		.loc 1 337 13 is_stmt 1 view .LVU272
+ 337:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         }
+ 722              		.loc 1 337 32 is_stmt 0 view .LVU273
+ 723 0046 2264     		str	r2, [r4, #64]
+ 724              	.L50:
+ 340:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 725              		.loc 1 340 9 is_stmt 1 view .LVU274
+ 340:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 726              		.loc 1 340 14 is_stmt 0 view .LVU275
+ 727 0048 236C     		ldr	r3, [r4, #64]
+ 728              	.LVL72:
+ 340:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 729              		.loc 1 340 28 view .LVU276
+ 730 004a 0B44     		add	r3, r3, r1
+ 731 004c 2364     		str	r3, [r4, #64]
+ 732 004e E0E7     		b	.L46
+ 733              	.LVL73:
+ 734              	.L57:
+ 319:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             return;
+ 735              		.loc 1 319 12 is_stmt 1 view .LVU277
+ 319:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             return;
+ 736              		.loc 1 319 19 is_stmt 0 view .LVU278
+ 737 0050 47F27E23 		movw	r3, #29310
+ 738              	.LVL74:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 28
+
+
+ 319:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             return;
+ 739              		.loc 1 319 19 view .LVU279
+ 740 0054 2B80     		strh	r3, [r5]	@ movhi
+ 320:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         }
+ 741              		.loc 1 320 13 is_stmt 1 view .LVU280
+ 742 0056 E6E7     		b	.L45
+ 743              	.LVL75:
+ 744              	.L53:
+ 315:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 745              		.loc 1 315 19 is_stmt 0 view .LVU281
+ 746 0058 0022     		movs	r2, #0
+ 747              	.LVL76:
+ 315:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 748              		.loc 1 315 19 view .LVU282
+ 749 005a DAE7     		b	.L46
+ 750              	.LVL77:
+ 751              	.L56:
+ 353:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****        *p_err            = OS_ERR_NONE;
+ 752              		.loc 1 353 9 is_stmt 1 view .LVU283
+ 353:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****        *p_err            = OS_ERR_NONE;
+ 753              		.loc 1 353 26 is_stmt 0 view .LVU284
+ 754 005c 0123     		movs	r3, #1
+ 755 005e 84F82A30 		strb	r3, [r4, #42]
+ 354:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     } else {
+ 756              		.loc 1 354 8 is_stmt 1 view .LVU285
+ 354:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     } else {
+ 757              		.loc 1 354 26 is_stmt 0 view .LVU286
+ 758 0062 0023     		movs	r3, #0
+ 759 0064 2B80     		strh	r3, [r5]	@ movhi
+ 760 0066 DEE7     		b	.L45
+ 761              	.L59:
+ 762              		.align	2
+ 763              	.L58:
+ 764 0068 00000000 		.word	OSTickCtr
+ 765              		.cfi_endproc
+ 766              	.LFE3:
+ 768              		.section	.text.OS_TickListRemove,"ax",%progbits
+ 769              		.align	1
+ 770              		.global	OS_TickListRemove
+ 771              		.syntax unified
+ 772              		.thumb
+ 773              		.thumb_func
+ 775              	OS_TickListRemove:
+ 776              	.LVL78:
+ 777              	.LFB4:
+ 378:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TCB        *p_tcb1;
+ 778              		.loc 1 378 1 is_stmt 1 view -0
+ 779              		.cfi_startproc
+ 780              		@ args = 0, pretend = 0, frame = 0
+ 781              		@ frame_needed = 0, uses_anonymous_args = 0
+ 782              		@ link register save eliminated.
+ 379:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TCB        *p_tcb2;
+ 783              		.loc 1 379 5 view .LVU288
+ 380:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TICK_LIST  *p_list;
+ 784              		.loc 1 380 5 view .LVU289
+ 381:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DYN_TICK_EN > 0u)
+ 785              		.loc 1 381 5 view .LVU290
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 29
+
+
+ 390:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     p_tcb2 = p_tcb->TickNextPtr;
+ 786              		.loc 1 390 5 view .LVU291
+ 390:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     p_tcb2 = p_tcb->TickNextPtr;
+ 787              		.loc 1 390 12 is_stmt 0 view .LVU292
+ 788 0000 8269     		ldr	r2, [r0, #24]
+ 789              	.LVL79:
+ 391:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     p_list = &OSTickList;
+ 790              		.loc 1 391 5 is_stmt 1 view .LVU293
+ 391:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     p_list = &OSTickList;
+ 791              		.loc 1 391 12 is_stmt 0 view .LVU294
+ 792 0002 4369     		ldr	r3, [r0, #20]
+ 793              	.LVL80:
+ 392:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     if (p_tcb1 == (OS_TCB *)0) {
+ 794              		.loc 1 392 5 is_stmt 1 view .LVU295
+ 393:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         if (p_tcb2 == (OS_TCB *)0) {                            /* Remove the ONLY entry in the lis
+ 795              		.loc 1 393 5 view .LVU296
+ 393:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         if (p_tcb2 == (OS_TCB *)0) {                            /* Remove the ONLY entry in the lis
+ 796              		.loc 1 393 8 is_stmt 0 view .LVU297
+ 797 0004 5AB1     		cbz	r2, .L68
+ 431:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         if (p_tcb2 != (OS_TCB *)0) {
+ 798              		.loc 1 431 9 is_stmt 1 view .LVU298
+ 431:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         if (p_tcb2 != (OS_TCB *)0) {
+ 799              		.loc 1 431 29 is_stmt 0 view .LVU299
+ 800 0006 5361     		str	r3, [r2, #20]
+ 432:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_tcb2->TickPrevPtr  = p_tcb1;
+ 801              		.loc 1 432 9 is_stmt 1 view .LVU300
+ 432:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_tcb2->TickPrevPtr  = p_tcb1;
+ 802              		.loc 1 432 12 is_stmt 0 view .LVU301
+ 803 0008 23B1     		cbz	r3, .L64
+ 433:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_tcb2->TickRemain  += p_tcb->TickRemain;            /* Add back the ticks to the delta
+ 804              		.loc 1 433 13 is_stmt 1 view .LVU302
+ 433:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_tcb2->TickRemain  += p_tcb->TickRemain;            /* Add back the ticks to the delta
+ 805              		.loc 1 433 34 is_stmt 0 view .LVU303
+ 806 000a 9A61     		str	r2, [r3, #24]
+ 434:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         }
+ 807              		.loc 1 434 13 is_stmt 1 view .LVU304
+ 434:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         }
+ 808              		.loc 1 434 19 is_stmt 0 view .LVU305
+ 809 000c DA6B     		ldr	r2, [r3, #60]
+ 810              	.LVL81:
+ 434:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         }
+ 811              		.loc 1 434 41 view .LVU306
+ 812 000e C16B     		ldr	r1, [r0, #60]
+ 434:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         }
+ 813              		.loc 1 434 33 view .LVU307
+ 814 0010 0A44     		add	r2, r2, r1
+ 815 0012 DA63     		str	r2, [r3, #60]
+ 816              	.LVL82:
+ 817              	.L64:
+ 436:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+ 818              		.loc 1 436 9 is_stmt 1 view .LVU308
+ 436:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+ 819              		.loc 1 436 34 is_stmt 0 view .LVU309
+ 820 0014 0023     		movs	r3, #0
+ 821              	.LVL83:
+ 436:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+ 822              		.loc 1 436 34 view .LVU310
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 30
+
+
+ 823 0016 8361     		str	r3, [r0, #24]
+ 440:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickRemain        =           0u;
+ 824              		.loc 1 440 9 is_stmt 1 view .LVU311
+ 440:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         p_tcb->TickRemain        =           0u;
+ 825              		.loc 1 440 34 is_stmt 0 view .LVU312
+ 826 0018 4361     		str	r3, [r0, #20]
+ 441:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 827              		.loc 1 441 9 is_stmt 1 view .LVU313
+ 441:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     }
+ 828              		.loc 1 441 34 is_stmt 0 view .LVU314
+ 829 001a C363     		str	r3, [r0, #60]
+ 830 001c 7047     		bx	lr
+ 831              	.LVL84:
+ 832              	.L68:
+ 394:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_list->TCB_Ptr      = (OS_TCB *)0;
+ 833              		.loc 1 394 9 is_stmt 1 view .LVU315
+ 394:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_list->TCB_Ptr      = (OS_TCB *)0;
+ 834              		.loc 1 394 12 is_stmt 0 view .LVU316
+ 835 001e 6BB1     		cbz	r3, .L69
+ 378:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****     OS_TCB        *p_tcb1;
+ 836              		.loc 1 378 1 view .LVU317
+ 837 0020 10B4     		push	{r4}
+ 838              	.LCFI4:
+ 839              		.cfi_def_cfa_offset 4
+ 840              		.cfi_offset 4, -4
+ 409:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_tcb2->TickRemain  += p_tcb->TickRemain;           /* Add back the ticks to the delta 
+ 841              		.loc 1 409 13 is_stmt 1 view .LVU318
+ 409:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_tcb2->TickRemain  += p_tcb->TickRemain;           /* Add back the ticks to the delta 
+ 842              		.loc 1 409 34 is_stmt 0 view .LVU319
+ 843 0022 0022     		movs	r2, #0
+ 844              	.LVL85:
+ 409:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_tcb2->TickRemain  += p_tcb->TickRemain;           /* Add back the ticks to the delta 
+ 845              		.loc 1 409 34 view .LVU320
+ 846 0024 9A61     		str	r2, [r3, #24]
+ 847              	.LVL86:
+ 410:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_list->TCB_Ptr      = p_tcb2;
+ 848              		.loc 1 410 13 is_stmt 1 view .LVU321
+ 410:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_list->TCB_Ptr      = p_tcb2;
+ 849              		.loc 1 410 19 is_stmt 0 view .LVU322
+ 850 0026 D96B     		ldr	r1, [r3, #60]
+ 410:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_list->TCB_Ptr      = p_tcb2;
+ 851              		.loc 1 410 33 view .LVU323
+ 852 0028 C46B     		ldr	r4, [r0, #60]
+ 853 002a 2144     		add	r1, r1, r4
+ 854 002c D963     		str	r1, [r3, #60]
+ 411:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+ 855              		.loc 1 411 13 is_stmt 1 view .LVU324
+ 411:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+ 856              		.loc 1 411 34 is_stmt 0 view .LVU325
+ 857 002e 0549     		ldr	r1, .L70
+ 858 0030 0B60     		str	r3, [r1]
+ 427:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_tcb->TickRemain           =           0u;
+ 859              		.loc 1 427 13 is_stmt 1 view .LVU326
+ 427:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****             p_tcb->TickRemain           =           0u;
+ 860              		.loc 1 427 41 is_stmt 0 view .LVU327
+ 861 0032 4261     		str	r2, [r0, #20]
+ 428:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 31
+
+
+ 862              		.loc 1 428 13 is_stmt 1 view .LVU328
+ 428:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c ****         }
+ 863              		.loc 1 428 41 is_stmt 0 view .LVU329
+ 864 0034 C263     		str	r2, [r0, #60]
+ 443:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** 
+ 865              		.loc 1 443 1 view .LVU330
+ 866 0036 5DF8044B 		ldr	r4, [sp], #4
+ 867              	.LCFI5:
+ 868              		.cfi_restore 4
+ 869              		.cfi_def_cfa_offset 0
+ 870 003a 7047     		bx	lr
+ 871              	.LVL87:
+ 872              	.L69:
+ 395:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+ 873              		.loc 1 395 13 is_stmt 1 view .LVU331
+ 395:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+ 874              		.loc 1 395 34 is_stmt 0 view .LVU332
+ 875 003c 014A     		ldr	r2, .L70
+ 876              	.LVL88:
+ 395:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DBG_EN > 0u)
+ 877              		.loc 1 395 34 view .LVU333
+ 878 003e 1360     		str	r3, [r2]
+ 399:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DYN_TICK_EN > 0u)
+ 879              		.loc 1 399 13 is_stmt 1 view .LVU334
+ 399:./UserSrc/uCOS_v3.08/uCOS-III/Source/os_tick.c **** #if (OS_CFG_DYN_TICK_EN > 0u)
+ 880              		.loc 1 399 34 is_stmt 0 view .LVU335
+ 881 0040 C363     		str	r3, [r0, #60]
+ 882 0042 7047     		bx	lr
+ 883              	.L71:
+ 884              		.align	2
+ 885              	.L70:
+ 886 0044 00000000 		.word	OSTickList
+ 887              		.cfi_endproc
+ 888              	.LFE4:
+ 890              		.text
+ 891              	.Letext0:
+ 892              		.file 2 "./UserSrc/uCOS_v3.08/uC-CPU/ARM-Cortex-M/ARMv7-M/GNU/cpu.h"
+ 893              		.file 3 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os_type.h"
+ 894              		.file 4 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s 			page 32
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 os_tick.c
+C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s:20     .text.OS_TickListUpdate:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s:25     .text.OS_TickListUpdate:00000000 OS_TickListUpdate
+C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s:269    .text.OS_TickListUpdate:000000ec $d
+C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s:274    .text.OS_TickInit:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s:280    .text.OS_TickInit:00000000 OS_TickInit
+C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s:305    .text.OS_TickInit:00000010 $d
+C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s:311    .text.OS_TickUpdate:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s:317    .text.OS_TickUpdate:00000000 OS_TickUpdate
+C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s:375    .text.OS_TickUpdate:00000024 $d
+C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s:380    .text.OS_TickListInsert:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s:386    .text.OS_TickListInsert:00000000 OS_TickListInsert
+C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s:609    .text.OS_TickListInsert:00000094 $d
+C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s:615    .text.OS_TickListInsertDly:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s:621    .text.OS_TickListInsertDly:00000000 OS_TickListInsertDly
+C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s:764    .text.OS_TickListInsertDly:00000068 $d
+C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s:769    .text.OS_TickListRemove:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s:775    .text.OS_TickListRemove:00000000 OS_TickListRemove
+C:\Users\HP\AppData\Local\Temp\ccNRtd9z.s:886    .text.OS_TickListRemove:00000044 $d
+
+UNDEFINED SYMBOLS
+OS_RdyListInsert
+OS_PendListRemove
+OS_MutexGrpPrioFindHighest
+OS_TaskChangePrio
+OSTickList
+OSTickCtr
+CPU_SR_Save
+CPU_SR_Restore

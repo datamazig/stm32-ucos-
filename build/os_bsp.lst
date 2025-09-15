@@ -1,0 +1,445 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccO3kG6h.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"os_bsp.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c"
+  19              		.section	.text.BSP_CPU_ClkFreq,"ax",%progbits
+  20              		.align	1
+  21              		.global	BSP_CPU_ClkFreq
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	BSP_CPU_ClkFreq:
+  27              	.LFB147:
+   1:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** #include "os_bsp.h"
+   2:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** #include <cpu_core.h>
+   3:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** 
+   4:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** #include "stm32h7xx_hal.h"
+   5:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** #include "stm32h7xx_hal_rcc.h" // optional, nhưng nên thêm
+   6:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** 
+   7:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** #define BSP_REG_DEM_CR (*(CPU_REG32 *)0xE000EDFC)
+   8:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** #define BSP_REG_DWT_CR (*(CPU_REG32 *)0xE0001000)
+   9:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** #define BSP_REG_DWT_CYCCNT (*(CPU_REG32 *)0xE0001004)
+  10:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** #define BSP_REG_DBGMCU_CR (*(CPU_REG32 *)0xE0042004)
+  11:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** 
+  12:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** #define BSP_BIT_DEM_CR_TRCENA DEF_BIT_24
+  13:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** 
+  14:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** #define BSP_BIT_DWT_CR_CYCCNTENA DEF_BIT_00
+  15:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** 
+  16:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** /*
+  17:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** ***************************************************************************************************
+  18:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                            BSP_CPU_ClkFreq()
+  19:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** * Description : Read CPU registers to determine the CPU clock frequency of the chip.
+  20:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** * Argument(s) : none.
+  21:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** * Return(s)   : The CPU clock frequency, in Hz.
+  22:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** * Caller(s)   : Application.
+  23:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** * Note(s)     : none.
+  24:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** ***************************************************************************************************
+  25:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** */
+  26:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** 
+  27:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** CPU_INT32U BSP_CPU_ClkFreq(void)
+  28:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** {
+  28              		.loc 1 28 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccO3kG6h.s 			page 2
+
+
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32 0000 08B5     		push	{r3, lr}
+  33              	.LCFI0:
+  34              		.cfi_def_cfa_offset 8
+  35              		.cfi_offset 3, -8
+  36              		.cfi_offset 14, -4
+  29:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c ****     return ((CPU_INT32U)HAL_GetTickFreq());
+  37              		.loc 1 29 5 view .LVU1
+  38              		.loc 1 29 25 is_stmt 0 view .LVU2
+  39 0002 FFF7FEFF 		bl	HAL_GetTickFreq
+  40              	.LVL0:
+  30:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** }
+  41              		.loc 1 30 1 view .LVU3
+  42 0006 08BD     		pop	{r3, pc}
+  43              		.cfi_endproc
+  44              	.LFE147:
+  46              		.section	.text.CPU_TS_TmrInit,"ax",%progbits
+  47              		.align	1
+  48              		.global	CPU_TS_TmrInit
+  49              		.syntax unified
+  50              		.thumb
+  51              		.thumb_func
+  53              	CPU_TS_TmrInit:
+  54              	.LFB148:
+  31:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** 
+  32:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** /*$PAGE*/
+  33:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** /*
+  34:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** ***************************************************************************************************
+  35:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                          CPU_TS_TmrInit()
+  36:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** * Description : Initialize & start CPU timestamp timer.
+  37:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** * Argument(s) : none.
+  38:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** * Return(s)   : none.
+  39:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** * Caller(s)   : CPU_TS_Init().
+  40:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *               This function is an INTERNAL CPU module function & MUST be implemented by applicati
+  41:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *               BSP function(s) [see Note #1] but MUST NOT be called by application function(s).
+  42:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** * Note(s)     : (1) CPU_TS_TmrInit() is an application/BSP function that MUST be defined by the dev
+  43:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                   if either of the following CPU features is enabled :
+  44:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                   (a) CPU timestamps
+  45:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                   (b) CPU interrupts disabled time measurements
+  46:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                   See 'cpu_cfg.h  CPU TIMESTAMP CONFIGURATION  Note #1'
+  47:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                     & 'cpu_cfg.h  CPU INTERRUPTS DISABLED TIME MEASUREMENT CONFIGURATION  Note #1
+  48:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *               (2) (a) Timer count values MUST be returned via word-size-configurable 'CPU_TS_TMR'
+  49:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                       data type.
+  50:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                       (1) If timer has more bits, truncate timer values' higher-order bits greate
+  51:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                           than the configured 'CPU_TS_TMR' timestamp timer data type word size.
+  52:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                       (2) Since the timer MUST NOT have less bits than the configured 'CPU_TS_TMR
+  53:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                           timestamp timer data type word size; 'CPU_CFG_TS_TMR_SIZE' MUST be
+  54:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                           configured so that ALL bits in 'CPU_TS_TMR' data type are significant.
+  55:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                           In other words, if timer size is not a binary-multiple of 8-bit octets
+  56:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                           (e.g. 20-bits or even 24-bits), then the next lower, binary-multiple
+  57:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                           octet word size SHOULD be configured (e.g. to 16-bits).  However, the
+  58:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                           minimum supported word size for CPU timestamp timers is 8-bits.
+  59:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                       See also 'cpu_cfg.h   CPU TIMESTAMP CONFIGURATION  Note #2'
+  60:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                              & 'cpu_core.h  CPU TIMESTAMP DATA TYPES     Note #1'.
+  61:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                   (b) Timer SHOULD be an 'up'  counter whose values increase with each time count
+  62:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                   (c) When applicable, timer period SHOULD be less than the typical measured time
+  63:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                       but MUST be less than the maximum measured time; otherwise, timer resolutio
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccO3kG6h.s 			page 3
+
+
+  64:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                       inadequate to measure desired times.
+  65:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                   See also 'CPU_TS_TmrRd()  Note #2'.
+  66:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** ***************************************************************************************************
+  67:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** */
+  68:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** 
+  69:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** #if (CPU_CFG_TS_TMR_EN == DEF_ENABLED)
+  70:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** void CPU_TS_TmrInit(void)
+  71:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** {
+  55              		.loc 1 71 1 is_stmt 1 view -0
+  56              		.cfi_startproc
+  57              		@ args = 0, pretend = 0, frame = 0
+  58              		@ frame_needed = 0, uses_anonymous_args = 0
+  59 0000 08B5     		push	{r3, lr}
+  60              	.LCFI1:
+  61              		.cfi_def_cfa_offset 8
+  62              		.cfi_offset 3, -8
+  63              		.cfi_offset 14, -4
+  72:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c ****     CPU_INT32U fclk_freq;
+  64              		.loc 1 72 5 view .LVU5
+  73:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** 
+  74:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c ****     fclk_freq = BSP_CPU_ClkFreq();
+  65              		.loc 1 74 5 view .LVU6
+  66              		.loc 1 74 17 is_stmt 0 view .LVU7
+  67 0002 FFF7FEFF 		bl	BSP_CPU_ClkFreq
+  68              	.LVL1:
+  75:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** 
+  76:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c ****     BSP_REG_DEM_CR |= (CPU_INT32U)BSP_BIT_DEM_CR_TRCENA; /* Enable Cortex-M4's DWT CYCCNT reg. */
+  69              		.loc 1 76 5 is_stmt 1 view .LVU8
+  70 0006 4FF0E022 		mov	r2, #-536813568
+  71 000a D2F8FC3D 		ldr	r3, [r2, #3580]
+  72              		.loc 1 76 20 is_stmt 0 view .LVU9
+  73 000e 43F08073 		orr	r3, r3, #16777216
+  74 0012 C2F8FC3D 		str	r3, [r2, #3580]
+  77:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c ****     BSP_REG_DWT_CYCCNT = (CPU_INT32U)0u;
+  75              		.loc 1 77 5 is_stmt 1 view .LVU10
+  76              		.loc 1 77 24 is_stmt 0 view .LVU11
+  77 0016 054B     		ldr	r3, .L5
+  78 0018 0022     		movs	r2, #0
+  79 001a 5A60     		str	r2, [r3, #4]
+  78:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c ****     BSP_REG_DWT_CR |= (CPU_INT32U)BSP_BIT_DWT_CR_CYCCNTENA;
+  80              		.loc 1 78 5 is_stmt 1 view .LVU12
+  81 001c 1A68     		ldr	r2, [r3]
+  82              		.loc 1 78 20 is_stmt 0 view .LVU13
+  83 001e 42F00102 		orr	r2, r2, #1
+  84 0022 1A60     		str	r2, [r3]
+  79:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** 
+  80:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c ****     CPU_TS_TmrFreqSet((CPU_TS_TMR_FREQ)fclk_freq);
+  85              		.loc 1 80 5 is_stmt 1 view .LVU14
+  86 0024 FFF7FEFF 		bl	CPU_TS_TmrFreqSet
+  87              	.LVL2:
+  81:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** }
+  88              		.loc 1 81 1 is_stmt 0 view .LVU15
+  89 0028 08BD     		pop	{r3, pc}
+  90              	.L6:
+  91 002a 00BF     		.align	2
+  92              	.L5:
+  93 002c 001000E0 		.word	-536866816
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccO3kG6h.s 			page 4
+
+
+  94              		.cfi_endproc
+  95              	.LFE148:
+  97              		.section	.text.CPU_TS_TmrRd,"ax",%progbits
+  98              		.align	1
+  99              		.global	CPU_TS_TmrRd
+ 100              		.syntax unified
+ 101              		.thumb
+ 102              		.thumb_func
+ 104              	CPU_TS_TmrRd:
+ 105              	.LFB149:
+  82:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** #endif
+  83:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** 
+  84:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** /*$PAGE*/
+  85:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** /*
+  86:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** ***************************************************************************************************
+  87:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                           CPU_TS_TmrRd()
+  88:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** * Description : Get current CPU timestamp timer count value.
+  89:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** * Argument(s) : none.
+  90:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** * Return(s)   : Timestamp timer count (see Notes #2a & #2b).
+  91:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** * Caller(s)   : CPU_TS_Init(),
+  92:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *               CPU_TS_Get32(),
+  93:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *               CPU_TS_Get64(),
+  94:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *               CPU_IntDisMeasStart(),
+  95:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *               CPU_IntDisMeasStop().
+  96:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *               This function is an INTERNAL CPU module function & MUST be implemented by applicati
+  97:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *               BSP function(s) [see Note #1] but SHOULD NOT be called by application function(s).
+  98:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** * Note(s)     : (1) CPU_TS_TmrRd() is an application/BSP function that MUST be defined by the devel
+  99:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                   if either of the following CPU features is enabled :
+ 100:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                   (a) CPU timestamps
+ 101:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                   (b) CPU interrupts disabled time measurements
+ 102:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                   See 'cpu_cfg.h  CPU TIMESTAMP CONFIGURATION  Note #1'
+ 103:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                     & 'cpu_cfg.h  CPU INTERRUPTS DISABLED TIME MEASUREMENT CONFIGURATION  Note #1
+ 104:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *               (2) (a) Timer count values MUST be returned via word-size-configurable 'CPU_TS_TMR'
+ 105:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                       data type.
+ 106:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                       (1) If timer has more bits, truncate timer values' higher-order bits greate
+ 107:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                           than the configured 'CPU_TS_TMR' timestamp timer data type word size.
+ 108:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                       (2) Since the timer MUST NOT have less bits than the configured 'CPU_TS_TMR
+ 109:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                           timestamp timer data type word size; 'CPU_CFG_TS_TMR_SIZE' MUST be
+ 110:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                           configured so that ALL bits in 'CPU_TS_TMR' data type are significant.
+ 111:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                           In other words, if timer size is not a binary-multiple of 8-bit octets
+ 112:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                           (e.g. 20-bits or even 24-bits), then the next lower, binary-multiple
+ 113:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                           octet word size SHOULD be configured (e.g. to 16-bits).  However, the
+ 114:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                           minimum supported word size for CPU timestamp timers is 8-bits.
+ 115:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                       See also 'cpu_cfg.h   CPU TIMESTAMP CONFIGURATION  Note #2'
+ 116:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                              & 'cpu_core.h  CPU TIMESTAMP DATA TYPES     Note #1'.
+ 117:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                   (b) Timer SHOULD be an 'up'  counter whose values increase with each time count
+ 118:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                       (1) If timer is a 'down' counter whose values decrease with each time count
+ 119:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                           then the returned timer value MUST be ones-complemented.
+ 120:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                   (c) (1) When applicable, the amount of time measured by CPU timestamps is
+ 121:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                           calculated by either of the following equations :
+ 122:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                           (A) Time measured  =  Number timer counts  *  Timer period
+ 123:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                   where
+ 124:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *
+ 125:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                       Number timer counts     Number of timer counts measured
+ 126:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                       Timer period            Timer's period in some units of
+ 127:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                                                   (fractional) seconds
+ 128:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                       Time measured           Amount of time measured, in same
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccO3kG6h.s 			page 5
+
+
+ 129:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                                                   units of (fractional) seconds
+ 130:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                                                   as the Timer period
+ 131:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *
+ 132:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                                  Number timer counts
+ 133:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                           (B) Time measured  =  ---------------------
+ 134:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                                    Timer frequency
+ 135:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *
+ 136:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                   where
+ 137:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *
+ 138:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                       Number timer counts     Number of timer counts measured
+ 139:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                       Timer frequency         Timer's frequency in some units
+ 140:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                                                   of counts per second
+ 141:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                       Time measured           Amount of time measured, in seconds
+ 142:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *
+ 143:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                       (2) Timer period SHOULD be less than the typical measured time but MUST be 
+ 144:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                           than the maximum measured time; otherwise, timer resolution inadequate 
+ 145:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                           measure desired times.
+ 146:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** ***************************************************************************************************
+ 147:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** */
+ 148:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** 
+ 149:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** #if (CPU_CFG_TS_TMR_EN == DEF_ENABLED)
+ 150:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** CPU_TS_TMR CPU_TS_TmrRd(void)
+ 151:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** {
+ 106              		.loc 1 151 1 is_stmt 1 view -0
+ 107              		.cfi_startproc
+ 108              		@ args = 0, pretend = 0, frame = 0
+ 109              		@ frame_needed = 0, uses_anonymous_args = 0
+ 110              		@ link register save eliminated.
+ 152:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c ****     CPU_TS_TMR ts_tmr_cnts;
+ 111              		.loc 1 152 5 view .LVU17
+ 153:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** 
+ 154:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c ****     ts_tmr_cnts = (CPU_TS_TMR)BSP_REG_DWT_CYCCNT;
+ 112              		.loc 1 154 5 view .LVU18
+ 113              		.loc 1 154 17 is_stmt 0 view .LVU19
+ 114 0000 014B     		ldr	r3, .L8
+ 115 0002 5868     		ldr	r0, [r3, #4]
+ 116              	.LVL3:
+ 155:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** 
+ 156:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c ****     return (ts_tmr_cnts);
+ 117              		.loc 1 156 5 is_stmt 1 view .LVU20
+ 157:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** }
+ 118              		.loc 1 157 1 is_stmt 0 view .LVU21
+ 119 0004 7047     		bx	lr
+ 120              	.L9:
+ 121 0006 00BF     		.align	2
+ 122              	.L8:
+ 123 0008 001000E0 		.word	-536866816
+ 124              		.cfi_endproc
+ 125              	.LFE149:
+ 127              		.section	.text.CPU_TS32_to_uSec,"ax",%progbits
+ 128              		.align	1
+ 129              		.global	CPU_TS32_to_uSec
+ 130              		.syntax unified
+ 131              		.thumb
+ 132              		.thumb_func
+ 134              	CPU_TS32_to_uSec:
+ 135              	.LVL4:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccO3kG6h.s 			page 6
+
+
+ 136              	.LFB150:
+ 158:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** #endif
+ 159:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** 
+ 160:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** /*$PAGE*/
+ 161:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** /*
+ 162:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** ***************************************************************************************************
+ 163:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                         CPU_TSxx_to_uSec()
+ 164:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** * Description : Convert a 32-/64-bit CPU timestamp from timer counts to microseconds.
+ 165:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** * Argument(s) : ts_cnts   CPU timestamp (in timestamp timer counts [see Note #2aA]).
+ 166:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** * Return(s)   : Converted CPU timestamp (in microseconds           [see Note #2aD]).
+ 167:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** * Caller(s)   : Application.
+ 168:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *               This function is an (optional) CPU module application programming interface (API)
+ 169:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *               function which MAY be implemented by application/BSP function(s) [see Note #1] &
+ 170:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *               MAY be called by application function(s).
+ 171:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** * Note(s)     : (1) CPU_TS32_to_uSec()/CPU_TS64_to_uSec() are application/BSP functions that MAY be
+ 172:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                   optionally defined by the developer when either of the following CPU features i
+ 173:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                   enabled :
+ 174:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                   (a) CPU timestamps
+ 175:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                   (b) CPU interrupts disabled time measurements
+ 176:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                   See 'cpu_cfg.h  CPU TIMESTAMP CONFIGURATION  Note #1'
+ 177:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                     & 'cpu_cfg.h  CPU INTERRUPTS DISABLED TIME MEASUREMENT CONFIGURATION  Note #1
+ 178:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *               (2) (a) The amount of time measured by CPU timestamps is calculated by either of
+ 179:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                       the following equations :
+ 180:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *
+ 181:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                                                        10^6 microseconds
+ 182:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                       (1) Time measured  =   Number timer counts   *  -------------------  *  Tim
+ 183:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                                                            1 second
+ 184:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *
+ 185:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                              Number timer counts       10^6 microseconds
+ 186:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                       (2) Time measured  =  ---------------------  *  -------------------
+ 187:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                                Timer frequency             1 second
+ 188:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *
+ 189:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                               where
+ 190:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *
+ 191:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                   (A) Number timer counts     Number of timer counts measured
+ 192:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                   (B) Timer frequency         Timer's frequency in some units
+ 193:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                                                   of counts per second
+ 194:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                   (C) Timer period            Timer's period in some units of
+ 195:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                                                   (fractional)  seconds
+ 196:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                   (D) Time measured           Amount of time measured,
+ 197:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                                                                   in microseconds
+ 198:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *
+ 199:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                   (b) Timer period SHOULD be less than the typical measured time but MUST be less
+ 200:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                       than the maximum measured time; otherwise, timer resolution inadequate to
+ 201:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                       measure desired times.
+ 202:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *
+ 203:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                   (c) Specific implementations may convert any number of CPU_TS32 or CPU_TS64 bit
+ 204:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** *                       -- up to 32 or 64, respectively -- into microseconds.
+ 205:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** ***************************************************************************************************
+ 206:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** */
+ 207:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** 
+ 208:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** #if (CPU_CFG_TS_32_EN == DEF_ENABLED)
+ 209:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** CPU_INT64U CPU_TS32_to_uSec(CPU_TS32 ts_cnts)
+ 210:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** {
+ 137              		.loc 1 210 1 is_stmt 1 view -0
+ 138              		.cfi_startproc
+ 139              		@ args = 0, pretend = 0, frame = 0
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccO3kG6h.s 			page 7
+
+
+ 140              		@ frame_needed = 0, uses_anonymous_args = 0
+ 141              		.loc 1 210 1 is_stmt 0 view .LVU23
+ 142 0000 38B5     		push	{r3, r4, r5, lr}
+ 143              	.LCFI2:
+ 144              		.cfi_def_cfa_offset 16
+ 145              		.cfi_offset 3, -16
+ 146              		.cfi_offset 4, -12
+ 147              		.cfi_offset 5, -8
+ 148              		.cfi_offset 14, -4
+ 149 0002 0446     		mov	r4, r0
+ 211:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c ****     CPU_INT64U ts_us;
+ 150              		.loc 1 211 5 is_stmt 1 view .LVU24
+ 212:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c ****     CPU_INT64U fclk_freq;
+ 151              		.loc 1 212 5 view .LVU25
+ 213:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** 
+ 214:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c ****     fclk_freq = BSP_CPU_ClkFreq();
+ 152              		.loc 1 214 5 view .LVU26
+ 153              		.loc 1 214 17 is_stmt 0 view .LVU27
+ 154 0004 FFF7FEFF 		bl	BSP_CPU_ClkFreq
+ 155              	.LVL5:
+ 156              		.loc 1 214 15 discriminator 1 view .LVU28
+ 157 0008 0025     		movs	r5, #0
+ 158              	.LVL6:
+ 215:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c ****     ts_us = ts_cnts / (fclk_freq / DEF_TIME_NBR_uS_PER_SEC);
+ 159              		.loc 1 215 5 is_stmt 1 view .LVU29
+ 160              		.loc 1 215 34 is_stmt 0 view .LVU30
+ 161 000a 064A     		ldr	r2, .L12
+ 162 000c 0023     		movs	r3, #0
+ 163 000e 2946     		mov	r1, r5
+ 164 0010 FFF7FEFF 		bl	__aeabi_uldivmod
+ 165              	.LVL7:
+ 166              		.loc 1 215 34 view .LVU31
+ 167 0014 0246     		mov	r2, r0
+ 168 0016 0B46     		mov	r3, r1
+ 169              		.loc 1 215 11 view .LVU32
+ 170 0018 2046     		mov	r0, r4
+ 171 001a 2946     		mov	r1, r5
+ 172 001c FFF7FEFF 		bl	__aeabi_uldivmod
+ 173              	.LVL8:
+ 216:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** 
+ 217:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c ****     return (ts_us);
+ 174              		.loc 1 217 5 is_stmt 1 view .LVU33
+ 218:./UserSrc/uCOS_v3.08/uC_BSP/os_bsp.c **** }
+ 175              		.loc 1 218 1 is_stmt 0 view .LVU34
+ 176 0020 38BD     		pop	{r3, r4, r5, pc}
+ 177              	.LVL9:
+ 178              	.L13:
+ 179              		.loc 1 218 1 view .LVU35
+ 180 0022 00BF     		.align	2
+ 181              	.L12:
+ 182 0024 40420F00 		.word	1000000
+ 183              		.cfi_endproc
+ 184              	.LFE150:
+ 186              		.text
+ 187              	.Letext0:
+ 188              		.file 2 "./UserSrc/uCOS_v3.08/uC-CPU/ARM-Cortex-M/ARMv7-M/GNU/cpu.h"
+ 189              		.file 3 "./UserSrc/uCOS_v3.08/uC-CPU/cpu_core.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccO3kG6h.s 			page 8
+
+
+ 190              		.file 4 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccO3kG6h.s 			page 9
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 os_bsp.c
+C:\Users\HP\AppData\Local\Temp\ccO3kG6h.s:20     .text.BSP_CPU_ClkFreq:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccO3kG6h.s:26     .text.BSP_CPU_ClkFreq:00000000 BSP_CPU_ClkFreq
+C:\Users\HP\AppData\Local\Temp\ccO3kG6h.s:47     .text.CPU_TS_TmrInit:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccO3kG6h.s:53     .text.CPU_TS_TmrInit:00000000 CPU_TS_TmrInit
+C:\Users\HP\AppData\Local\Temp\ccO3kG6h.s:93     .text.CPU_TS_TmrInit:0000002c $d
+C:\Users\HP\AppData\Local\Temp\ccO3kG6h.s:98     .text.CPU_TS_TmrRd:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccO3kG6h.s:104    .text.CPU_TS_TmrRd:00000000 CPU_TS_TmrRd
+C:\Users\HP\AppData\Local\Temp\ccO3kG6h.s:123    .text.CPU_TS_TmrRd:00000008 $d
+C:\Users\HP\AppData\Local\Temp\ccO3kG6h.s:128    .text.CPU_TS32_to_uSec:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccO3kG6h.s:134    .text.CPU_TS32_to_uSec:00000000 CPU_TS32_to_uSec
+C:\Users\HP\AppData\Local\Temp\ccO3kG6h.s:182    .text.CPU_TS32_to_uSec:00000024 $d
+
+UNDEFINED SYMBOLS
+HAL_GetTickFreq
+CPU_TS_TmrFreqSet
+__aeabi_uldivmod

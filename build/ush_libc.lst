@@ -1,0 +1,2568 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"ush_libc.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/Libs/uShell/ush_libc.c"
+  19              		.section	.text.tolower,"ax",%progbits
+  20              		.align	1
+  21              		.global	tolower
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	tolower:
+  27              	.LVL0:
+  28              	.LFB2:
+   1:./UserSrc/Libs/uShell/ush_libc.c **** /*****************************************************************************
+   2:./UserSrc/Libs/uShell/ush_libc.c ****  ** File:
+   3:./UserSrc/Libs/uShell/ush_libc.c ****  **   $Id: ush_libc.c 1.0 2020/12/08 14:56:35EST thanhnt Exp  $
+   4:./UserSrc/Libs/uShell/ush_libc.c ****  **
+   5:./UserSrc/Libs/uShell/ush_libc.c ****  **  This software was created by VHT MbedTeam and may be used, distributed
+   6:./UserSrc/Libs/uShell/ush_libc.c ****  **  and modified only pursuant to the terms of that agreement.
+   7:./UserSrc/Libs/uShell/ush_libc.c ****  **
+   8:./UserSrc/Libs/uShell/ush_libc.c ****  ** Purpose: 
+   9:./UserSrc/Libs/uShell/ush_libc.c ****  **     This file contains the custom LibC implement.
+  10:./UserSrc/Libs/uShell/ush_libc.c ****  **
+  11:./UserSrc/Libs/uShell/ush_libc.c ****  ** References:
+  12:./UserSrc/Libs/uShell/ush_libc.c ****  **   
+  13:./UserSrc/Libs/uShell/ush_libc.c ****  ** Notes:
+  14:./UserSrc/Libs/uShell/ush_libc.c ****  **
+  15:./UserSrc/Libs/uShell/ush_libc.c ****  **   $Log: ush_libc.c  $
+  16:./UserSrc/Libs/uShell/ush_libc.c ****  **   Revision 1.0 2020/12/08 14:56:35EST thanhnt 
+  17:./UserSrc/Libs/uShell/ush_libc.c ****  **   Implement the lib.
+  18:./UserSrc/Libs/uShell/ush_libc.c ****  *****************************************************************************/
+  19:./UserSrc/Libs/uShell/ush_libc.c **** #include "ush_libc.h"
+  20:./UserSrc/Libs/uShell/ush_libc.c **** 
+  21:./UserSrc/Libs/uShell/ush_libc.c **** #define ZEROPAD 	(1 << 0)	/* pad with zero */
+  22:./UserSrc/Libs/uShell/ush_libc.c **** #define SIGN 		(1 << 1)	/* unsigned/signed long */
+  23:./UserSrc/Libs/uShell/ush_libc.c **** #define PLUS 		(1 << 2)	/* show plus */
+  24:./UserSrc/Libs/uShell/ush_libc.c **** #define SPACE 		(1 << 3)	/* space if plus */
+  25:./UserSrc/Libs/uShell/ush_libc.c **** #define LEFT 		(1 << 4)	/* left justified */
+  26:./UserSrc/Libs/uShell/ush_libc.c **** #define SPECIAL 	(1 << 5)	/* 0x */
+  27:./UserSrc/Libs/uShell/ush_libc.c **** #define LARGE		(1 << 6)	/* use 'ABCDEF' instead of 'abcdef' */
+  28:./UserSrc/Libs/uShell/ush_libc.c **** 
+  29:./UserSrc/Libs/uShell/ush_libc.c **** #define _U	0x01	/* upper */
+  30:./UserSrc/Libs/uShell/ush_libc.c **** #define _L	0x02	/* lower */
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 2
+
+
+  31:./UserSrc/Libs/uShell/ush_libc.c **** #define _D	0x04	/* digit */
+  32:./UserSrc/Libs/uShell/ush_libc.c **** #define _C	0x08	/* cntrl */
+  33:./UserSrc/Libs/uShell/ush_libc.c **** #define _P	0x10	/* punct */
+  34:./UserSrc/Libs/uShell/ush_libc.c **** #define _S	0x20	/* white space (space/lf/tab) */
+  35:./UserSrc/Libs/uShell/ush_libc.c **** #define _X	0x40	/* hex digit */
+  36:./UserSrc/Libs/uShell/ush_libc.c **** #define _SP	0x80	/* hard space (0x20) */
+  37:./UserSrc/Libs/uShell/ush_libc.c **** 
+  38:./UserSrc/Libs/uShell/ush_libc.c **** unsigned char _ctype[] = {
+  39:./UserSrc/Libs/uShell/ush_libc.c **** _C,_C,_C,_C,_C,_C,_C,_C,			/* 0-7 */
+  40:./UserSrc/Libs/uShell/ush_libc.c **** _C,_C|_S,_C|_S,_C|_S,_C|_S,_C|_S,_C,_C,		/* 8-15 */
+  41:./UserSrc/Libs/uShell/ush_libc.c **** _C,_C,_C,_C,_C,_C,_C,_C,			/* 16-23 */
+  42:./UserSrc/Libs/uShell/ush_libc.c **** _C,_C,_C,_C,_C,_C,_C,_C,			/* 24-31 */
+  43:./UserSrc/Libs/uShell/ush_libc.c **** _S|_SP,_P,_P,_P,_P,_P,_P,_P,			/* 32-39 */
+  44:./UserSrc/Libs/uShell/ush_libc.c **** _P,_P,_P,_P,_P,_P,_P,_P,			/* 40-47 */
+  45:./UserSrc/Libs/uShell/ush_libc.c **** _D,_D,_D,_D,_D,_D,_D,_D,			/* 48-55 */
+  46:./UserSrc/Libs/uShell/ush_libc.c **** _D,_D,_P,_P,_P,_P,_P,_P,			/* 56-63 */
+  47:./UserSrc/Libs/uShell/ush_libc.c **** _P,_U|_X,_U|_X,_U|_X,_U|_X,_U|_X,_U|_X,_U,	/* 64-71 */
+  48:./UserSrc/Libs/uShell/ush_libc.c **** _U,_U,_U,_U,_U,_U,_U,_U,			/* 72-79 */
+  49:./UserSrc/Libs/uShell/ush_libc.c **** _U,_U,_U,_U,_U,_U,_U,_U,			/* 80-87 */
+  50:./UserSrc/Libs/uShell/ush_libc.c **** _U,_U,_U,_P,_P,_P,_P,_P,			/* 88-95 */
+  51:./UserSrc/Libs/uShell/ush_libc.c **** _P,_L|_X,_L|_X,_L|_X,_L|_X,_L|_X,_L|_X,_L,	/* 96-103 */
+  52:./UserSrc/Libs/uShell/ush_libc.c **** _L,_L,_L,_L,_L,_L,_L,_L,			/* 104-111 */
+  53:./UserSrc/Libs/uShell/ush_libc.c **** _L,_L,_L,_L,_L,_L,_L,_L,			/* 112-119 */
+  54:./UserSrc/Libs/uShell/ush_libc.c **** _L,_L,_L,_P,_P,_P,_P,_C,			/* 120-127 */
+  55:./UserSrc/Libs/uShell/ush_libc.c **** 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,		/* 128-143 */
+  56:./UserSrc/Libs/uShell/ush_libc.c **** 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,		/* 144-159 */
+  57:./UserSrc/Libs/uShell/ush_libc.c **** _S|_SP,_P,_P,_P,_P,_P,_P,_P,_P,_P,_P,_P,_P,_P,_P,_P,   /* 160-175 */
+  58:./UserSrc/Libs/uShell/ush_libc.c **** _P,_P,_P,_P,_P,_P,_P,_P,_P,_P,_P,_P,_P,_P,_P,_P,       /* 176-191 */
+  59:./UserSrc/Libs/uShell/ush_libc.c **** _U,_U,_U,_U,_U,_U,_U,_U,_U,_U,_U,_U,_U,_U,_U,_U,       /* 192-207 */
+  60:./UserSrc/Libs/uShell/ush_libc.c **** _U,_U,_U,_U,_U,_U,_U,_P,_U,_U,_U,_U,_U,_U,_U,_L,       /* 208-223 */
+  61:./UserSrc/Libs/uShell/ush_libc.c **** _L,_L,_L,_L,_L,_L,_L,_L,_L,_L,_L,_L,_L,_L,_L,_L,       /* 224-239 */
+  62:./UserSrc/Libs/uShell/ush_libc.c **** _L,_L,_L,_L,_L,_L,_L,_P,_L,_L,_L,_L,_L,_L,_L,_L};      /* 240-255 */
+  63:./UserSrc/Libs/uShell/ush_libc.c **** 
+  64:./UserSrc/Libs/uShell/ush_libc.c **** #define __ismask(x) (_ctype[(int)(unsigned char)(x)])
+  65:./UserSrc/Libs/uShell/ush_libc.c **** 
+  66:./UserSrc/Libs/uShell/ush_libc.c **** #define isalnum(c)	((__ismask(c)&(_U|_L|_D)) != 0)
+  67:./UserSrc/Libs/uShell/ush_libc.c **** #define isalpha(c)	((__ismask(c)&(_U|_L)) != 0)
+  68:./UserSrc/Libs/uShell/ush_libc.c **** #define iscntrl(c)	((__ismask(c)&(_C)) != 0)
+  69:./UserSrc/Libs/uShell/ush_libc.c **** #define isgraph(c)	((__ismask(c)&(_P|_U|_L|_D)) != 0)
+  70:./UserSrc/Libs/uShell/ush_libc.c **** #define islower(c)	((__ismask(c)&(_L)) != 0)
+  71:./UserSrc/Libs/uShell/ush_libc.c **** #define isprint(c)	((__ismask(c)&(_P|_U|_L|_D|_SP)) != 0)
+  72:./UserSrc/Libs/uShell/ush_libc.c **** #define ispunct(c)	((__ismask(c)&(_P)) != 0)
+  73:./UserSrc/Libs/uShell/ush_libc.c **** #define isspace(c)	((__ismask(c)&(_S)) != 0)
+  74:./UserSrc/Libs/uShell/ush_libc.c **** #define isupper(c)	((__ismask(c)&(_U)) != 0)
+  75:./UserSrc/Libs/uShell/ush_libc.c **** #define isxdigit(c)	((__ismask(c)&(_D|_X)) != 0)
+  76:./UserSrc/Libs/uShell/ush_libc.c **** #define isdigit(c)  ((unsigned)((c) - '0') < 10)
+  77:./UserSrc/Libs/uShell/ush_libc.c **** 
+  78:./UserSrc/Libs/uShell/ush_libc.c **** #define isascii(c) (((unsigned char)(c))<=0x7f)
+  79:./UserSrc/Libs/uShell/ush_libc.c **** #define toascii(c) (((unsigned char)(c))&0x7f)
+  80:./UserSrc/Libs/uShell/ush_libc.c **** 
+  81:./UserSrc/Libs/uShell/ush_libc.c **** static inline unsigned char __tolower(unsigned char c)
+  82:./UserSrc/Libs/uShell/ush_libc.c **** {
+  83:./UserSrc/Libs/uShell/ush_libc.c **** 	if (isupper(c))
+  84:./UserSrc/Libs/uShell/ush_libc.c **** 		c -= 'A'-'a';
+  85:./UserSrc/Libs/uShell/ush_libc.c **** 	return c;
+  86:./UserSrc/Libs/uShell/ush_libc.c **** }
+  87:./UserSrc/Libs/uShell/ush_libc.c **** 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 3
+
+
+  88:./UserSrc/Libs/uShell/ush_libc.c **** static inline unsigned char __toupper(unsigned char c)
+  89:./UserSrc/Libs/uShell/ush_libc.c **** {
+  90:./UserSrc/Libs/uShell/ush_libc.c **** 	if (islower(c))
+  91:./UserSrc/Libs/uShell/ush_libc.c **** 		c -= 'a'-'A';
+  92:./UserSrc/Libs/uShell/ush_libc.c **** 	return c;
+  93:./UserSrc/Libs/uShell/ush_libc.c **** }
+  94:./UserSrc/Libs/uShell/ush_libc.c **** 
+  95:./UserSrc/Libs/uShell/ush_libc.c **** int tolower(int c) 
+  96:./UserSrc/Libs/uShell/ush_libc.c **** {
+  29              		.loc 1 96 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  97:./UserSrc/Libs/uShell/ush_libc.c **** 	return __tolower(c);
+  34              		.loc 1 97 2 view .LVU1
+  35              		.loc 1 97 9 is_stmt 0 view .LVU2
+  36 0000 C0B2     		uxtb	r0, r0
+  37              	.LVL1:
+  38              	.LBB6:
+  39              	.LBI6:
+  81:./UserSrc/Libs/uShell/ush_libc.c **** {
+  40              		.loc 1 81 29 is_stmt 1 view .LVU3
+  41              	.LBB7:
+  83:./UserSrc/Libs/uShell/ush_libc.c **** 		c -= 'A'-'a';
+  42              		.loc 1 83 2 view .LVU4
+  83:./UserSrc/Libs/uShell/ush_libc.c **** 		c -= 'A'-'a';
+  43              		.loc 1 83 6 is_stmt 0 view .LVU5
+  44 0002 044B     		ldr	r3, .L3
+  45 0004 1B5C     		ldrb	r3, [r3, r0]	@ zero_extendqisi2
+  83:./UserSrc/Libs/uShell/ush_libc.c **** 		c -= 'A'-'a';
+  46              		.loc 1 83 5 view .LVU6
+  47 0006 13F0010F 		tst	r3, #1
+  48 000a 01D0     		beq	.L2
+  84:./UserSrc/Libs/uShell/ush_libc.c **** 	return c;
+  49              		.loc 1 84 3 is_stmt 1 view .LVU7
+  84:./UserSrc/Libs/uShell/ush_libc.c **** 	return c;
+  50              		.loc 1 84 5 is_stmt 0 view .LVU8
+  51 000c 2030     		adds	r0, r0, #32
+  52              	.LVL2:
+  84:./UserSrc/Libs/uShell/ush_libc.c **** 	return c;
+  53              		.loc 1 84 5 view .LVU9
+  54 000e C0B2     		uxtb	r0, r0
+  55              	.LVL3:
+  56              	.L2:
+  85:./UserSrc/Libs/uShell/ush_libc.c **** }
+  57              		.loc 1 85 2 is_stmt 1 view .LVU10
+  85:./UserSrc/Libs/uShell/ush_libc.c **** }
+  58              		.loc 1 85 2 is_stmt 0 view .LVU11
+  59              	.LBE7:
+  60              	.LBE6:
+  98:./UserSrc/Libs/uShell/ush_libc.c **** }
+  61              		.loc 1 98 1 view .LVU12
+  62 0010 7047     		bx	lr
+  63              	.L4:
+  64 0012 00BF     		.align	2
+  65              	.L3:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 4
+
+
+  66 0014 00000000 		.word	_ctype
+  67              		.cfi_endproc
+  68              	.LFE2:
+  70              		.section	.text.toupper,"ax",%progbits
+  71              		.align	1
+  72              		.global	toupper
+  73              		.syntax unified
+  74              		.thumb
+  75              		.thumb_func
+  77              	toupper:
+  78              	.LVL4:
+  79              	.LFB3:
+  99:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 100:./UserSrc/Libs/uShell/ush_libc.c **** int toupper(int c)
+ 101:./UserSrc/Libs/uShell/ush_libc.c **** {
+  80              		.loc 1 101 1 is_stmt 1 view -0
+  81              		.cfi_startproc
+  82              		@ args = 0, pretend = 0, frame = 0
+  83              		@ frame_needed = 0, uses_anonymous_args = 0
+  84              		@ link register save eliminated.
+ 102:./UserSrc/Libs/uShell/ush_libc.c **** 	return __toupper(c);
+  85              		.loc 1 102 2 view .LVU14
+  86              		.loc 1 102 9 is_stmt 0 view .LVU15
+  87 0000 C0B2     		uxtb	r0, r0
+  88              	.LVL5:
+  89              	.LBB8:
+  90              	.LBI8:
+  88:./UserSrc/Libs/uShell/ush_libc.c **** {
+  91              		.loc 1 88 29 is_stmt 1 view .LVU16
+  92              	.LBB9:
+  90:./UserSrc/Libs/uShell/ush_libc.c **** 		c -= 'a'-'A';
+  93              		.loc 1 90 2 view .LVU17
+  90:./UserSrc/Libs/uShell/ush_libc.c **** 		c -= 'a'-'A';
+  94              		.loc 1 90 6 is_stmt 0 view .LVU18
+  95 0002 044B     		ldr	r3, .L7
+  96 0004 1B5C     		ldrb	r3, [r3, r0]	@ zero_extendqisi2
+  90:./UserSrc/Libs/uShell/ush_libc.c **** 		c -= 'a'-'A';
+  97              		.loc 1 90 5 view .LVU19
+  98 0006 13F0020F 		tst	r3, #2
+  99 000a 01D0     		beq	.L6
+  91:./UserSrc/Libs/uShell/ush_libc.c **** 	return c;
+ 100              		.loc 1 91 3 is_stmt 1 view .LVU20
+  91:./UserSrc/Libs/uShell/ush_libc.c **** 	return c;
+ 101              		.loc 1 91 5 is_stmt 0 view .LVU21
+ 102 000c 2038     		subs	r0, r0, #32
+ 103              	.LVL6:
+  91:./UserSrc/Libs/uShell/ush_libc.c **** 	return c;
+ 104              		.loc 1 91 5 view .LVU22
+ 105 000e C0B2     		uxtb	r0, r0
+ 106              	.LVL7:
+ 107              	.L6:
+  92:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 108              		.loc 1 92 2 is_stmt 1 view .LVU23
+  92:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 109              		.loc 1 92 2 is_stmt 0 view .LVU24
+ 110              	.LBE9:
+ 111              	.LBE8:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 5
+
+
+ 103:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 112              		.loc 1 103 1 view .LVU25
+ 113 0010 7047     		bx	lr
+ 114              	.L8:
+ 115 0012 00BF     		.align	2
+ 116              	.L7:
+ 117 0014 00000000 		.word	_ctype
+ 118              		.cfi_endproc
+ 119              	.LFE3:
+ 121              		.section	.text.ush_strtoul,"ax",%progbits
+ 122              		.align	1
+ 123              		.syntax unified
+ 124              		.thumb
+ 125              		.thumb_func
+ 127              	ush_strtoul:
+ 128              	.LVL8:
+ 129              	.LFB16:
+ 104:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 105:./UserSrc/Libs/uShell/ush_libc.c **** int32_t ush_strncmp(const uint8_t *cs, const uint8_t *ct, uint32_t count)
+ 106:./UserSrc/Libs/uShell/ush_libc.c **** {
+ 107:./UserSrc/Libs/uShell/ush_libc.c ****     volatile int8_t __res = 0;
+ 108:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 109:./UserSrc/Libs/uShell/ush_libc.c ****     while (count)
+ 110:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 111:./UserSrc/Libs/uShell/ush_libc.c ****         if ((__res = *cs - *ct++) != 0 || !*cs++)
+ 112:./UserSrc/Libs/uShell/ush_libc.c ****             break;
+ 113:./UserSrc/Libs/uShell/ush_libc.c ****         count --;
+ 114:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ 115:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 116:./UserSrc/Libs/uShell/ush_libc.c ****     return __res;
+ 117:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 118:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 119:./UserSrc/Libs/uShell/ush_libc.c **** int32_t ush_strcmp(const uint8_t *cs, const uint8_t *ct)
+ 120:./UserSrc/Libs/uShell/ush_libc.c **** {
+ 121:./UserSrc/Libs/uShell/ush_libc.c ****     while (*cs && *cs == *ct)
+ 122:./UserSrc/Libs/uShell/ush_libc.c ****         cs++, ct++;
+ 123:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 124:./UserSrc/Libs/uShell/ush_libc.c ****     return (*cs - *ct);
+ 125:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 126:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 127:./UserSrc/Libs/uShell/ush_libc.c **** int32_t ush_strnlen(const uint8_t *s, uint32_t maxlen)
+ 128:./UserSrc/Libs/uShell/ush_libc.c **** {
+ 129:./UserSrc/Libs/uShell/ush_libc.c ****     const uint8_t *sc;
+ 130:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 131:./UserSrc/Libs/uShell/ush_libc.c ****     for (sc = s; *sc != '\0' && (uint32_t)(sc - s) < maxlen; ++sc) /* nothing */
+ 132:./UserSrc/Libs/uShell/ush_libc.c ****         ;
+ 133:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 134:./UserSrc/Libs/uShell/ush_libc.c ****     return sc - s;
+ 135:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 136:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 137:./UserSrc/Libs/uShell/ush_libc.c **** int32_t ush_strlen(const uint8_t *s)
+ 138:./UserSrc/Libs/uShell/ush_libc.c **** {
+ 139:./UserSrc/Libs/uShell/ush_libc.c ****     const uint8_t *sc;
+ 140:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 141:./UserSrc/Libs/uShell/ush_libc.c ****     for (sc = s; *sc != '\0'; ++sc) /* nothing */
+ 142:./UserSrc/Libs/uShell/ush_libc.c ****         ;
+ 143:./UserSrc/Libs/uShell/ush_libc.c **** 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 6
+
+
+ 144:./UserSrc/Libs/uShell/ush_libc.c ****     return sc - s;
+ 145:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 146:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 147:./UserSrc/Libs/uShell/ush_libc.c **** uint8_t *ush_strncpy(uint8_t *dst, const uint8_t *src, uint32_t n)
+ 148:./UserSrc/Libs/uShell/ush_libc.c **** {
+ 149:./UserSrc/Libs/uShell/ush_libc.c ****     if (n != 0)
+ 150:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 151:./UserSrc/Libs/uShell/ush_libc.c ****         uint8_t *d = dst;
+ 152:./UserSrc/Libs/uShell/ush_libc.c ****         const uint8_t *s = src;
+ 153:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 154:./UserSrc/Libs/uShell/ush_libc.c ****         do
+ 155:./UserSrc/Libs/uShell/ush_libc.c ****         {
+ 156:./UserSrc/Libs/uShell/ush_libc.c ****             if ((*d++ = *s++) == 0)
+ 157:./UserSrc/Libs/uShell/ush_libc.c ****             {
+ 158:./UserSrc/Libs/uShell/ush_libc.c ****                 /* NUL pad the remaining n-1 bytes */
+ 159:./UserSrc/Libs/uShell/ush_libc.c ****                 while (--n != 0)
+ 160:./UserSrc/Libs/uShell/ush_libc.c ****                     *d++ = 0;
+ 161:./UserSrc/Libs/uShell/ush_libc.c ****                 break;
+ 162:./UserSrc/Libs/uShell/ush_libc.c ****             }
+ 163:./UserSrc/Libs/uShell/ush_libc.c ****         } while (--n != 0);
+ 164:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ 165:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 166:./UserSrc/Libs/uShell/ush_libc.c ****     return (dst);
+ 167:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 168:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 169:./UserSrc/Libs/uShell/ush_libc.c **** uint8_t *ush_strcpy(uint8_t *dest, const uint8_t *src)
+ 170:./UserSrc/Libs/uShell/ush_libc.c **** {
+ 171:./UserSrc/Libs/uShell/ush_libc.c **** 	return (uint8_t *)ush_strncpy(dest, src, ush_strlen(src) + 1);
+ 172:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 173:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 174:./UserSrc/Libs/uShell/ush_libc.c **** uint8_t *ush_strcat(uint8_t * dest, const uint8_t * src)
+ 175:./UserSrc/Libs/uShell/ush_libc.c **** {
+ 176:./UserSrc/Libs/uShell/ush_libc.c **** 	uint8_t *tmp = dest;
+ 177:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 178:./UserSrc/Libs/uShell/ush_libc.c **** 	while (*dest)
+ 179:./UserSrc/Libs/uShell/ush_libc.c **** 		dest++;
+ 180:./UserSrc/Libs/uShell/ush_libc.c **** 	while ((*dest++ = *src++) != '\0')
+ 181:./UserSrc/Libs/uShell/ush_libc.c **** 		;
+ 182:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 183:./UserSrc/Libs/uShell/ush_libc.c **** 	return tmp;
+ 184:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 185:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 186:./UserSrc/Libs/uShell/ush_libc.c **** uint8_t *ush_strncat(uint8_t *dest, const uint8_t *src, uint32_t count)
+ 187:./UserSrc/Libs/uShell/ush_libc.c **** {
+ 188:./UserSrc/Libs/uShell/ush_libc.c **** 	uint8_t *tmp = dest;
+ 189:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 190:./UserSrc/Libs/uShell/ush_libc.c **** 	if (count) {
+ 191:./UserSrc/Libs/uShell/ush_libc.c **** 		while (*dest)
+ 192:./UserSrc/Libs/uShell/ush_libc.c **** 			dest++;
+ 193:./UserSrc/Libs/uShell/ush_libc.c **** 		while (*src) {
+ 194:./UserSrc/Libs/uShell/ush_libc.c ****             *dest++ = *src++;
+ 195:./UserSrc/Libs/uShell/ush_libc.c **** 			if (--count == 0) {
+ 196:./UserSrc/Libs/uShell/ush_libc.c **** 				*dest = '\0';
+ 197:./UserSrc/Libs/uShell/ush_libc.c **** 				break;
+ 198:./UserSrc/Libs/uShell/ush_libc.c **** 			}
+ 199:./UserSrc/Libs/uShell/ush_libc.c **** 		}
+ 200:./UserSrc/Libs/uShell/ush_libc.c **** 	}
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 7
+
+
+ 201:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 202:./UserSrc/Libs/uShell/ush_libc.c **** 	return tmp;
+ 203:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 204:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 205:./UserSrc/Libs/uShell/ush_libc.c **** void *ush_memmove(void *dest, const void *src, uint32_t n)
+ 206:./UserSrc/Libs/uShell/ush_libc.c **** {
+ 207:./UserSrc/Libs/uShell/ush_libc.c ****     char *tmp = (char *)dest, *s = (char *)src;
+ 208:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 209:./UserSrc/Libs/uShell/ush_libc.c ****     if (s < tmp && tmp < s + n)
+ 210:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 211:./UserSrc/Libs/uShell/ush_libc.c ****         tmp += n;
+ 212:./UserSrc/Libs/uShell/ush_libc.c ****         s += n;
+ 213:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 214:./UserSrc/Libs/uShell/ush_libc.c ****         while (n--)
+ 215:./UserSrc/Libs/uShell/ush_libc.c ****             *(--tmp) = *(--s);
+ 216:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ 217:./UserSrc/Libs/uShell/ush_libc.c ****     else
+ 218:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 219:./UserSrc/Libs/uShell/ush_libc.c ****         while (n--)
+ 220:./UserSrc/Libs/uShell/ush_libc.c ****             *tmp++ = *s++;
+ 221:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ 222:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 223:./UserSrc/Libs/uShell/ush_libc.c ****     return dest;
+ 224:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 225:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 226:./UserSrc/Libs/uShell/ush_libc.c **** void *ush_memset(void *s, int c, uint32_t count)
+ 227:./UserSrc/Libs/uShell/ush_libc.c **** {
+ 228:./UserSrc/Libs/uShell/ush_libc.c **** #ifdef USH_USING_TINY_SIZE
+ 229:./UserSrc/Libs/uShell/ush_libc.c ****     char *xs = (char *)s;
+ 230:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 231:./UserSrc/Libs/uShell/ush_libc.c ****     while (count--)
+ 232:./UserSrc/Libs/uShell/ush_libc.c ****         *xs++ = c;
+ 233:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 234:./UserSrc/Libs/uShell/ush_libc.c ****     return s;
+ 235:./UserSrc/Libs/uShell/ush_libc.c **** #else
+ 236:./UserSrc/Libs/uShell/ush_libc.c **** #define LBLOCKSIZE      (sizeof(long))
+ 237:./UserSrc/Libs/uShell/ush_libc.c **** #define UNALIGNED(X)    ((long)X & (LBLOCKSIZE - 1))
+ 238:./UserSrc/Libs/uShell/ush_libc.c **** #define TOO_SMALL(LEN)  ((LEN) < LBLOCKSIZE)
+ 239:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 240:./UserSrc/Libs/uShell/ush_libc.c ****     unsigned int i;
+ 241:./UserSrc/Libs/uShell/ush_libc.c ****     char *m = (char *)s;
+ 242:./UserSrc/Libs/uShell/ush_libc.c ****     unsigned long buffer;
+ 243:./UserSrc/Libs/uShell/ush_libc.c ****     unsigned long *aligned_addr;
+ 244:./UserSrc/Libs/uShell/ush_libc.c ****     unsigned int d = c & 0xff;  /* To avoid sign extension, copy C to an
+ 245:./UserSrc/Libs/uShell/ush_libc.c ****                                 unsigned variable.  */
+ 246:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 247:./UserSrc/Libs/uShell/ush_libc.c ****     if (!TOO_SMALL(count) && !UNALIGNED(s))
+ 248:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 249:./UserSrc/Libs/uShell/ush_libc.c ****         /* If we get this far, we know that n is large and m is word-aligned. */
+ 250:./UserSrc/Libs/uShell/ush_libc.c ****         aligned_addr = (unsigned long *)s;
+ 251:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 252:./UserSrc/Libs/uShell/ush_libc.c ****         /* Store D into each char sized location in BUFFER so that
+ 253:./UserSrc/Libs/uShell/ush_libc.c ****          * we can set large blocks quickly.
+ 254:./UserSrc/Libs/uShell/ush_libc.c ****          */
+ 255:./UserSrc/Libs/uShell/ush_libc.c ****         if (LBLOCKSIZE == 4)
+ 256:./UserSrc/Libs/uShell/ush_libc.c ****         {
+ 257:./UserSrc/Libs/uShell/ush_libc.c ****             buffer = (d << 8) | d;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 8
+
+
+ 258:./UserSrc/Libs/uShell/ush_libc.c ****             buffer |= (buffer << 16);
+ 259:./UserSrc/Libs/uShell/ush_libc.c ****         }
+ 260:./UserSrc/Libs/uShell/ush_libc.c ****         else
+ 261:./UserSrc/Libs/uShell/ush_libc.c ****         {
+ 262:./UserSrc/Libs/uShell/ush_libc.c ****             buffer = 0;
+ 263:./UserSrc/Libs/uShell/ush_libc.c ****             for (i = 0; i < LBLOCKSIZE; i ++)
+ 264:./UserSrc/Libs/uShell/ush_libc.c ****                 buffer = (buffer << 8) | d;
+ 265:./UserSrc/Libs/uShell/ush_libc.c ****         }
+ 266:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 267:./UserSrc/Libs/uShell/ush_libc.c ****         while (count >= LBLOCKSIZE * 4)
+ 268:./UserSrc/Libs/uShell/ush_libc.c ****         {
+ 269:./UserSrc/Libs/uShell/ush_libc.c ****             *aligned_addr++ = buffer;
+ 270:./UserSrc/Libs/uShell/ush_libc.c ****             *aligned_addr++ = buffer;
+ 271:./UserSrc/Libs/uShell/ush_libc.c ****             *aligned_addr++ = buffer;
+ 272:./UserSrc/Libs/uShell/ush_libc.c ****             *aligned_addr++ = buffer;
+ 273:./UserSrc/Libs/uShell/ush_libc.c ****             count -= 4 * LBLOCKSIZE;
+ 274:./UserSrc/Libs/uShell/ush_libc.c ****         }
+ 275:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 276:./UserSrc/Libs/uShell/ush_libc.c ****         while (count >= LBLOCKSIZE)
+ 277:./UserSrc/Libs/uShell/ush_libc.c ****         {
+ 278:./UserSrc/Libs/uShell/ush_libc.c ****             *aligned_addr++ = buffer;
+ 279:./UserSrc/Libs/uShell/ush_libc.c ****             count -= LBLOCKSIZE;
+ 280:./UserSrc/Libs/uShell/ush_libc.c ****         }
+ 281:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 282:./UserSrc/Libs/uShell/ush_libc.c ****         /* Pick up the remainder with a bytewise loop. */
+ 283:./UserSrc/Libs/uShell/ush_libc.c ****         m = (char *)aligned_addr;
+ 284:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ 285:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 286:./UserSrc/Libs/uShell/ush_libc.c ****     while (count--)
+ 287:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 288:./UserSrc/Libs/uShell/ush_libc.c ****         *m++ = (char)d;
+ 289:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ 290:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 291:./UserSrc/Libs/uShell/ush_libc.c ****     return s;
+ 292:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 293:./UserSrc/Libs/uShell/ush_libc.c **** #undef LBLOCKSIZE
+ 294:./UserSrc/Libs/uShell/ush_libc.c **** #undef UNALIGNED
+ 295:./UserSrc/Libs/uShell/ush_libc.c **** #undef TOO_SMALL
+ 296:./UserSrc/Libs/uShell/ush_libc.c **** #endif
+ 297:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 298:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 299:./UserSrc/Libs/uShell/ush_libc.c **** void *ush_memcpy(void *dst, const void *src, uint32_t count)
+ 300:./UserSrc/Libs/uShell/ush_libc.c **** {
+ 301:./UserSrc/Libs/uShell/ush_libc.c **** #ifdef USH_USING_TINY_SIZE
+ 302:./UserSrc/Libs/uShell/ush_libc.c ****     char *tmp = (char *)dst, *s = (char *)src;
+ 303:./UserSrc/Libs/uShell/ush_libc.c ****     uint32_t len;
+ 304:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 305:./UserSrc/Libs/uShell/ush_libc.c ****     if (tmp <= s || tmp > (s + count))
+ 306:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 307:./UserSrc/Libs/uShell/ush_libc.c ****         while (count--)
+ 308:./UserSrc/Libs/uShell/ush_libc.c ****             *tmp ++ = *s ++;
+ 309:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ 310:./UserSrc/Libs/uShell/ush_libc.c ****     else
+ 311:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 312:./UserSrc/Libs/uShell/ush_libc.c ****         for (len = count; len > 0; len --)
+ 313:./UserSrc/Libs/uShell/ush_libc.c ****             tmp[len - 1] = s[len - 1];
+ 314:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 9
+
+
+ 315:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 316:./UserSrc/Libs/uShell/ush_libc.c ****     return dst;
+ 317:./UserSrc/Libs/uShell/ush_libc.c **** #else
+ 318:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 319:./UserSrc/Libs/uShell/ush_libc.c **** #define UNALIGNED(X, Y) \
+ 320:./UserSrc/Libs/uShell/ush_libc.c ****     (((long)X & (sizeof (long) - 1)) | ((long)Y & (sizeof (long) - 1)))
+ 321:./UserSrc/Libs/uShell/ush_libc.c **** #define BIGBLOCKSIZE    (sizeof (long) << 2)
+ 322:./UserSrc/Libs/uShell/ush_libc.c **** #define LITTLEBLOCKSIZE (sizeof (long))
+ 323:./UserSrc/Libs/uShell/ush_libc.c **** #define TOO_SMALL(LEN)  ((LEN) < BIGBLOCKSIZE)
+ 324:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 325:./UserSrc/Libs/uShell/ush_libc.c ****     char *dst_ptr = (char *)dst;
+ 326:./UserSrc/Libs/uShell/ush_libc.c ****     char *src_ptr = (char *)src;
+ 327:./UserSrc/Libs/uShell/ush_libc.c ****     long *aligned_dst;
+ 328:./UserSrc/Libs/uShell/ush_libc.c ****     long *aligned_src;
+ 329:./UserSrc/Libs/uShell/ush_libc.c ****     int len = count;
+ 330:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 331:./UserSrc/Libs/uShell/ush_libc.c ****     /* If the size is small, or either SRC or DST is unaligned,
+ 332:./UserSrc/Libs/uShell/ush_libc.c ****     then punt into the byte copy loop.  This should be rare. */
+ 333:./UserSrc/Libs/uShell/ush_libc.c ****     if (!TOO_SMALL(len) && !UNALIGNED(src_ptr, dst_ptr))
+ 334:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 335:./UserSrc/Libs/uShell/ush_libc.c ****         aligned_dst = (long *)dst_ptr;
+ 336:./UserSrc/Libs/uShell/ush_libc.c ****         aligned_src = (long *)src_ptr;
+ 337:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 338:./UserSrc/Libs/uShell/ush_libc.c ****         /* Copy 4X long words at a time if possible. */
+ 339:./UserSrc/Libs/uShell/ush_libc.c ****         while (len >= BIGBLOCKSIZE)
+ 340:./UserSrc/Libs/uShell/ush_libc.c ****         {
+ 341:./UserSrc/Libs/uShell/ush_libc.c ****             *aligned_dst++ = *aligned_src++;
+ 342:./UserSrc/Libs/uShell/ush_libc.c ****             *aligned_dst++ = *aligned_src++;
+ 343:./UserSrc/Libs/uShell/ush_libc.c ****             *aligned_dst++ = *aligned_src++;
+ 344:./UserSrc/Libs/uShell/ush_libc.c ****             *aligned_dst++ = *aligned_src++;
+ 345:./UserSrc/Libs/uShell/ush_libc.c ****             len -= BIGBLOCKSIZE;
+ 346:./UserSrc/Libs/uShell/ush_libc.c ****         }
+ 347:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 348:./UserSrc/Libs/uShell/ush_libc.c ****         /* Copy one long word at a time if possible. */
+ 349:./UserSrc/Libs/uShell/ush_libc.c ****         while (len >= LITTLEBLOCKSIZE)
+ 350:./UserSrc/Libs/uShell/ush_libc.c ****         {
+ 351:./UserSrc/Libs/uShell/ush_libc.c ****             *aligned_dst++ = *aligned_src++;
+ 352:./UserSrc/Libs/uShell/ush_libc.c ****             len -= LITTLEBLOCKSIZE;
+ 353:./UserSrc/Libs/uShell/ush_libc.c ****         }
+ 354:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 355:./UserSrc/Libs/uShell/ush_libc.c ****         /* Pick up any residual with a byte copier. */
+ 356:./UserSrc/Libs/uShell/ush_libc.c ****         dst_ptr = (char *)aligned_dst;
+ 357:./UserSrc/Libs/uShell/ush_libc.c ****         src_ptr = (char *)aligned_src;
+ 358:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ 359:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 360:./UserSrc/Libs/uShell/ush_libc.c ****     while (len--)
+ 361:./UserSrc/Libs/uShell/ush_libc.c ****         *dst_ptr++ = *src_ptr++;
+ 362:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 363:./UserSrc/Libs/uShell/ush_libc.c ****     return dst;
+ 364:./UserSrc/Libs/uShell/ush_libc.c **** #undef UNALIGNED
+ 365:./UserSrc/Libs/uShell/ush_libc.c **** #undef BIGBLOCKSIZE
+ 366:./UserSrc/Libs/uShell/ush_libc.c **** #undef LITTLEBLOCKSIZE
+ 367:./UserSrc/Libs/uShell/ush_libc.c **** #undef TOO_SMALL
+ 368:./UserSrc/Libs/uShell/ush_libc.c **** #endif
+ 369:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 370:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 371:./UserSrc/Libs/uShell/ush_libc.c **** int32_t ush_memcmp(const void *cs, const void *ct, uint32_t count)
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 10
+
+
+ 372:./UserSrc/Libs/uShell/ush_libc.c **** {
+ 373:./UserSrc/Libs/uShell/ush_libc.c ****     const uint8_t *su1, *su2;
+ 374:./UserSrc/Libs/uShell/ush_libc.c ****     int res = 0;
+ 375:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 376:./UserSrc/Libs/uShell/ush_libc.c ****     for (su1 = cs, su2 = ct; 0 < count; ++su1, ++su2, count--)
+ 377:./UserSrc/Libs/uShell/ush_libc.c ****         if ((res = *su1 - *su2) != 0)
+ 378:./UserSrc/Libs/uShell/ush_libc.c ****             break;
+ 379:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 380:./UserSrc/Libs/uShell/ush_libc.c ****     return res;
+ 381:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 382:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 383:./UserSrc/Libs/uShell/ush_libc.c **** static unsigned long ush_strtoul(const char *cp,char **endp,unsigned int base)
+ 384:./UserSrc/Libs/uShell/ush_libc.c **** {
+ 130              		.loc 1 384 1 is_stmt 1 view -0
+ 131              		.cfi_startproc
+ 132              		@ args = 0, pretend = 0, frame = 0
+ 133              		@ frame_needed = 0, uses_anonymous_args = 0
+ 134              		.loc 1 384 1 is_stmt 0 view .LVU27
+ 135 0000 F8B5     		push	{r3, r4, r5, r6, r7, lr}
+ 136              	.LCFI0:
+ 137              		.cfi_def_cfa_offset 24
+ 138              		.cfi_offset 3, -24
+ 139              		.cfi_offset 4, -20
+ 140              		.cfi_offset 5, -16
+ 141              		.cfi_offset 6, -12
+ 142              		.cfi_offset 7, -8
+ 143              		.cfi_offset 14, -4
+ 144 0002 0446     		mov	r4, r0
+ 145 0004 0F46     		mov	r7, r1
+ 385:./UserSrc/Libs/uShell/ush_libc.c **** 	unsigned long result = 0,value;
+ 146              		.loc 1 385 2 is_stmt 1 view .LVU28
+ 147              	.LVL9:
+ 386:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 387:./UserSrc/Libs/uShell/ush_libc.c **** 	if (!base) {
+ 148              		.loc 1 387 2 view .LVU29
+ 149              		.loc 1 387 5 is_stmt 0 view .LVU30
+ 150 0006 B2B9     		cbnz	r2, .L10
+ 388:./UserSrc/Libs/uShell/ush_libc.c **** 		base = 10;
+ 151              		.loc 1 388 3 is_stmt 1 view .LVU31
+ 152              	.LVL10:
+ 389:./UserSrc/Libs/uShell/ush_libc.c **** 		if (*cp == '0') {
+ 153              		.loc 1 389 3 view .LVU32
+ 154              		.loc 1 389 7 is_stmt 0 view .LVU33
+ 155 0008 0378     		ldrb	r3, [r0]	@ zero_extendqisi2
+ 156              		.loc 1 389 6 view .LVU34
+ 157 000a 302B     		cmp	r3, #48
+ 158 000c 01D0     		beq	.L21
+ 388:./UserSrc/Libs/uShell/ush_libc.c **** 		base = 10;
+ 159              		.loc 1 388 8 view .LVU35
+ 160 000e 0A25     		movs	r5, #10
+ 161 0010 14E0     		b	.L11
+ 162              	.L21:
+ 390:./UserSrc/Libs/uShell/ush_libc.c **** 			base = 8;
+ 163              		.loc 1 390 4 is_stmt 1 view .LVU36
+ 164              	.LVL11:
+ 391:./UserSrc/Libs/uShell/ush_libc.c **** 			cp++;
+ 165              		.loc 1 391 4 view .LVU37
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 11
+
+
+ 166              		.loc 1 391 6 is_stmt 0 view .LVU38
+ 167 0012 451C     		adds	r5, r0, #1
+ 168              	.LVL12:
+ 392:./UserSrc/Libs/uShell/ush_libc.c **** 			if ((toupper(*cp) == 'X') && isxdigit(cp[1])) {
+ 169              		.loc 1 392 4 is_stmt 1 view .LVU39
+ 170              		.loc 1 392 9 is_stmt 0 view .LVU40
+ 171 0014 4078     		ldrb	r0, [r0, #1]	@ zero_extendqisi2
+ 172 0016 FFF7FEFF 		bl	toupper
+ 173              	.LVL13:
+ 174              		.loc 1 392 7 discriminator 1 view .LVU41
+ 175 001a 5828     		cmp	r0, #88
+ 176 001c 02D0     		beq	.L22
+ 391:./UserSrc/Libs/uShell/ush_libc.c **** 			cp++;
+ 177              		.loc 1 391 6 view .LVU42
+ 178 001e 2C46     		mov	r4, r5
+ 390:./UserSrc/Libs/uShell/ush_libc.c **** 			base = 8;
+ 179              		.loc 1 390 9 view .LVU43
+ 180 0020 0825     		movs	r5, #8
+ 181              	.LVL14:
+ 390:./UserSrc/Libs/uShell/ush_libc.c **** 			base = 8;
+ 182              		.loc 1 390 9 view .LVU44
+ 183 0022 0BE0     		b	.L11
+ 184              	.LVL15:
+ 185              	.L22:
+ 186              		.loc 1 392 33 discriminator 1 view .LVU45
+ 187 0024 A378     		ldrb	r3, [r4, #2]	@ zero_extendqisi2
+ 188 0026 194A     		ldr	r2, .L24
+ 189 0028 D35C     		ldrb	r3, [r2, r3]	@ zero_extendqisi2
+ 190              		.loc 1 392 30 discriminator 1 view .LVU46
+ 191 002a 13F0440F 		tst	r3, #68
+ 192 002e 11D0     		beq	.L19
+ 393:./UserSrc/Libs/uShell/ush_libc.c **** 				cp++;
+ 193              		.loc 1 393 5 is_stmt 1 view .LVU47
+ 194              		.loc 1 393 7 is_stmt 0 view .LVU48
+ 195 0030 0234     		adds	r4, r4, #2
+ 196              	.LVL16:
+ 394:./UserSrc/Libs/uShell/ush_libc.c **** 				base = 16;
+ 197              		.loc 1 394 5 is_stmt 1 view .LVU49
+ 198              		.loc 1 394 10 is_stmt 0 view .LVU50
+ 199 0032 1025     		movs	r5, #16
+ 200 0034 02E0     		b	.L11
+ 201              	.LVL17:
+ 202              	.L10:
+ 203              		.loc 1 394 10 view .LVU51
+ 204 0036 1546     		mov	r5, r2
+ 395:./UserSrc/Libs/uShell/ush_libc.c **** 			}
+ 396:./UserSrc/Libs/uShell/ush_libc.c **** 		}
+ 397:./UserSrc/Libs/uShell/ush_libc.c **** 	} else if (base == 16) {
+ 205              		.loc 1 397 9 is_stmt 1 view .LVU52
+ 206              		.loc 1 397 12 is_stmt 0 view .LVU53
+ 207 0038 102A     		cmp	r2, #16
+ 208 003a 01D0     		beq	.L23
+ 209              	.LVL18:
+ 210              	.L11:
+ 388:./UserSrc/Libs/uShell/ush_libc.c **** 		if (*cp == '0') {
+ 211              		.loc 1 388 8 view .LVU54
+ 212 003c 0026     		movs	r6, #0
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 12
+
+
+ 213 003e 11E0     		b	.L12
+ 214              	.LVL19:
+ 215              	.L23:
+ 398:./UserSrc/Libs/uShell/ush_libc.c **** 		if (cp[0] == '0' && toupper(cp[1]) == 'X')
+ 216              		.loc 1 398 3 is_stmt 1 view .LVU55
+ 217              		.loc 1 398 9 is_stmt 0 view .LVU56
+ 218 0040 0378     		ldrb	r3, [r0]	@ zero_extendqisi2
+ 219              		.loc 1 398 6 view .LVU57
+ 220 0042 302B     		cmp	r3, #48
+ 221 0044 FAD1     		bne	.L11
+ 222              		.loc 1 398 23 discriminator 1 view .LVU58
+ 223 0046 4078     		ldrb	r0, [r0, #1]	@ zero_extendqisi2
+ 224              	.LVL20:
+ 225              		.loc 1 398 23 discriminator 1 view .LVU59
+ 226 0048 FFF7FEFF 		bl	toupper
+ 227              	.LVL21:
+ 228              		.loc 1 398 20 discriminator 1 view .LVU60
+ 229 004c 5828     		cmp	r0, #88
+ 230 004e F5D1     		bne	.L11
+ 399:./UserSrc/Libs/uShell/ush_libc.c **** 			cp += 2;
+ 231              		.loc 1 399 4 is_stmt 1 view .LVU61
+ 232              		.loc 1 399 7 is_stmt 0 view .LVU62
+ 233 0050 0234     		adds	r4, r4, #2
+ 234              	.LVL22:
+ 235              		.loc 1 399 7 view .LVU63
+ 236 0052 F3E7     		b	.L11
+ 237              	.LVL23:
+ 238              	.L19:
+ 391:./UserSrc/Libs/uShell/ush_libc.c **** 			if ((toupper(*cp) == 'X') && isxdigit(cp[1])) {
+ 239              		.loc 1 391 6 view .LVU64
+ 240 0054 2C46     		mov	r4, r5
+ 390:./UserSrc/Libs/uShell/ush_libc.c **** 			cp++;
+ 241              		.loc 1 390 9 view .LVU65
+ 242 0056 0825     		movs	r5, #8
+ 243              	.LVL24:
+ 390:./UserSrc/Libs/uShell/ush_libc.c **** 			cp++;
+ 244              		.loc 1 390 9 view .LVU66
+ 245 0058 F0E7     		b	.L11
+ 246              	.LVL25:
+ 247              	.L14:
+ 400:./UserSrc/Libs/uShell/ush_libc.c **** 	}
+ 401:./UserSrc/Libs/uShell/ush_libc.c **** 	while (isxdigit(*cp) &&
+ 248              		.loc 1 401 23 view .LVU67
+ 249 005a AB42     		cmp	r3, r5
+ 250 005c 11D2     		bcs	.L13
+ 402:./UserSrc/Libs/uShell/ush_libc.c **** 	       (value = isdigit(*cp) ? *cp-'0' : toupper(*cp)-'A'+10) < base) {
+ 403:./UserSrc/Libs/uShell/ush_libc.c **** 		result = result*base + value;
+ 251              		.loc 1 403 3 is_stmt 1 view .LVU68
+ 252              		.loc 1 403 10 is_stmt 0 view .LVU69
+ 253 005e 05FB0636 		mla	r6, r5, r6, r3
+ 254              	.LVL26:
+ 404:./UserSrc/Libs/uShell/ush_libc.c **** 		cp++;
+ 255              		.loc 1 404 3 is_stmt 1 view .LVU70
+ 256              		.loc 1 404 5 is_stmt 0 view .LVU71
+ 257 0062 0134     		adds	r4, r4, #1
+ 258              	.LVL27:
+ 259              	.L12:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 13
+
+
+ 401:./UserSrc/Libs/uShell/ush_libc.c **** 	       (value = isdigit(*cp) ? *cp-'0' : toupper(*cp)-'A'+10) < base) {
+ 260              		.loc 1 401 23 is_stmt 1 view .LVU72
+ 401:./UserSrc/Libs/uShell/ush_libc.c **** 	       (value = isdigit(*cp) ? *cp-'0' : toupper(*cp)-'A'+10) < base) {
+ 261              		.loc 1 401 9 is_stmt 0 view .LVU73
+ 262 0064 2078     		ldrb	r0, [r4]	@ zero_extendqisi2
+ 263 0066 094B     		ldr	r3, .L24
+ 264 0068 1B5C     		ldrb	r3, [r3, r0]	@ zero_extendqisi2
+ 401:./UserSrc/Libs/uShell/ush_libc.c **** 	       (value = isdigit(*cp) ? *cp-'0' : toupper(*cp)-'A'+10) < base) {
+ 265              		.loc 1 401 23 view .LVU74
+ 266 006a 13F0440F 		tst	r3, #68
+ 267 006e 08D0     		beq	.L13
+ 402:./UserSrc/Libs/uShell/ush_libc.c **** 	       (value = isdigit(*cp) ? *cp-'0' : toupper(*cp)-'A'+10) < base) {
+ 268              		.loc 1 402 18 view .LVU75
+ 269 0070 A0F13003 		sub	r3, r0, #48
+ 402:./UserSrc/Libs/uShell/ush_libc.c **** 	       (value = isdigit(*cp) ? *cp-'0' : toupper(*cp)-'A'+10) < base) {
+ 270              		.loc 1 402 41 view .LVU76
+ 271 0074 092B     		cmp	r3, #9
+ 272 0076 F0D9     		bls	.L14
+ 402:./UserSrc/Libs/uShell/ush_libc.c **** 	       (value = isdigit(*cp) ? *cp-'0' : toupper(*cp)-'A'+10) < base) {
+ 273              		.loc 1 402 43 discriminator 2 view .LVU77
+ 274 0078 FFF7FEFF 		bl	toupper
+ 275              	.LVL28:
+ 402:./UserSrc/Libs/uShell/ush_libc.c **** 	       (value = isdigit(*cp) ? *cp-'0' : toupper(*cp)-'A'+10) < base) {
+ 276              		.loc 1 402 59 discriminator 1 view .LVU78
+ 277 007c A0F13703 		sub	r3, r0, #55
+ 278 0080 EBE7     		b	.L14
+ 279              	.L13:
+ 405:./UserSrc/Libs/uShell/ush_libc.c **** 	}
+ 406:./UserSrc/Libs/uShell/ush_libc.c **** 	if (endp)
+ 280              		.loc 1 406 2 is_stmt 1 view .LVU79
+ 281              		.loc 1 406 5 is_stmt 0 view .LVU80
+ 282 0082 07B1     		cbz	r7, .L9
+ 407:./UserSrc/Libs/uShell/ush_libc.c **** 		*endp = (char *)cp;
+ 283              		.loc 1 407 3 is_stmt 1 view .LVU81
+ 284              		.loc 1 407 9 is_stmt 0 view .LVU82
+ 285 0084 3C60     		str	r4, [r7]
+ 408:./UserSrc/Libs/uShell/ush_libc.c **** 	return result;
+ 286              		.loc 1 408 2 is_stmt 1 view .LVU83
+ 287              	.L9:
+ 409:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 288              		.loc 1 409 1 is_stmt 0 view .LVU84
+ 289 0086 3046     		mov	r0, r6
+ 290 0088 F8BD     		pop	{r3, r4, r5, r6, r7, pc}
+ 291              	.LVL29:
+ 292              	.L25:
+ 293              		.loc 1 409 1 view .LVU85
+ 294 008a 00BF     		.align	2
+ 295              	.L24:
+ 296 008c 00000000 		.word	_ctype
+ 297              		.cfi_endproc
+ 298              	.LFE16:
+ 300              		.section	.text.ush_strtoull,"ax",%progbits
+ 301              		.align	1
+ 302              		.syntax unified
+ 303              		.thumb
+ 304              		.thumb_func
+ 306              	ush_strtoull:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 14
+
+
+ 307              	.LVL30:
+ 308              	.LFB18:
+ 410:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 411:./UserSrc/Libs/uShell/ush_libc.c **** long ush_strtol(const char *str, char **endptr, int base)
+ 412:./UserSrc/Libs/uShell/ush_libc.c **** {
+ 413:./UserSrc/Libs/uShell/ush_libc.c ****     if(*str=='-')
+ 414:./UserSrc/Libs/uShell/ush_libc.c **** 		return -ush_strtoul(str+1,endptr,base);
+ 415:./UserSrc/Libs/uShell/ush_libc.c **** 	return ush_strtoul(str,endptr,base);
+ 416:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 417:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 418:./UserSrc/Libs/uShell/ush_libc.c **** static unsigned long long ush_strtoull(const char *cp,char **endp,unsigned int base)
+ 419:./UserSrc/Libs/uShell/ush_libc.c **** {
+ 309              		.loc 1 419 1 is_stmt 1 view -0
+ 310              		.cfi_startproc
+ 311              		@ args = 0, pretend = 0, frame = 0
+ 312              		@ frame_needed = 0, uses_anonymous_args = 0
+ 313              		.loc 1 419 1 is_stmt 0 view .LVU87
+ 314 0000 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+ 315              	.LCFI1:
+ 316              		.cfi_def_cfa_offset 24
+ 317              		.cfi_offset 4, -24
+ 318              		.cfi_offset 5, -20
+ 319              		.cfi_offset 6, -16
+ 320              		.cfi_offset 7, -12
+ 321              		.cfi_offset 8, -8
+ 322              		.cfi_offset 14, -4
+ 323 0004 0446     		mov	r4, r0
+ 324 0006 0F46     		mov	r7, r1
+ 325 0008 1546     		mov	r5, r2
+ 420:./UserSrc/Libs/uShell/ush_libc.c **** 	unsigned long long result = 0, value;
+ 326              		.loc 1 420 2 is_stmt 1 view .LVU88
+ 327              	.LVL31:
+ 421:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 422:./UserSrc/Libs/uShell/ush_libc.c **** 	if (*cp == '0') {
+ 328              		.loc 1 422 2 view .LVU89
+ 329              		.loc 1 422 6 is_stmt 0 view .LVU90
+ 330 000a 0378     		ldrb	r3, [r0]	@ zero_extendqisi2
+ 331              		.loc 1 422 5 view .LVU91
+ 332 000c 302B     		cmp	r3, #48
+ 333 000e 04D0     		beq	.L39
+ 334              	.LVL32:
+ 335              	.L27:
+ 423:./UserSrc/Libs/uShell/ush_libc.c **** 		cp++;
+ 424:./UserSrc/Libs/uShell/ush_libc.c **** 		if ((toupper(*cp) == 'X') && isxdigit (cp[1])) {
+ 425:./UserSrc/Libs/uShell/ush_libc.c **** 			base = 16;
+ 426:./UserSrc/Libs/uShell/ush_libc.c **** 			cp++;
+ 427:./UserSrc/Libs/uShell/ush_libc.c **** 		}
+ 428:./UserSrc/Libs/uShell/ush_libc.c **** 		if (!base) {
+ 429:./UserSrc/Libs/uShell/ush_libc.c **** 			base = 8;
+ 430:./UserSrc/Libs/uShell/ush_libc.c **** 		}
+ 431:./UserSrc/Libs/uShell/ush_libc.c **** 	}
+ 432:./UserSrc/Libs/uShell/ush_libc.c **** 	if (!base) {
+ 336              		.loc 1 432 2 is_stmt 1 view .LVU92
+ 337              		.loc 1 432 5 is_stmt 0 view .LVU93
+ 338 0010 C5B1     		cbz	r5, .L37
+ 339              	.LVL33:
+ 340              	.L30:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 15
+
+
+ 341              		.loc 1 432 5 view .LVU94
+ 342 0012 4FF00008 		mov	r8, #0
+ 343 0016 4646     		mov	r6, r8
+ 344 0018 29E0     		b	.L31
+ 345              	.LVL34:
+ 346              	.L39:
+ 423:./UserSrc/Libs/uShell/ush_libc.c **** 		cp++;
+ 347              		.loc 1 423 3 is_stmt 1 view .LVU95
+ 423:./UserSrc/Libs/uShell/ush_libc.c **** 		cp++;
+ 348              		.loc 1 423 5 is_stmt 0 view .LVU96
+ 349 001a 461C     		adds	r6, r0, #1
+ 350              	.LVL35:
+ 424:./UserSrc/Libs/uShell/ush_libc.c **** 			base = 16;
+ 351              		.loc 1 424 3 is_stmt 1 view .LVU97
+ 424:./UserSrc/Libs/uShell/ush_libc.c **** 			base = 16;
+ 352              		.loc 1 424 8 is_stmt 0 view .LVU98
+ 353 001c 4078     		ldrb	r0, [r0, #1]	@ zero_extendqisi2
+ 354 001e FFF7FEFF 		bl	toupper
+ 355              	.LVL36:
+ 424:./UserSrc/Libs/uShell/ush_libc.c **** 			base = 16;
+ 356              		.loc 1 424 6 discriminator 1 view .LVU99
+ 357 0022 5828     		cmp	r0, #88
+ 358 0024 02D0     		beq	.L40
+ 359              	.L28:
+ 428:./UserSrc/Libs/uShell/ush_libc.c **** 			base = 8;
+ 360              		.loc 1 428 3 is_stmt 1 view .LVU100
+ 428:./UserSrc/Libs/uShell/ush_libc.c **** 			base = 8;
+ 361              		.loc 1 428 6 is_stmt 0 view .LVU101
+ 362 0026 55B1     		cbz	r5, .L29
+ 363 0028 3446     		mov	r4, r6
+ 364 002a F2E7     		b	.L30
+ 365              	.L40:
+ 424:./UserSrc/Libs/uShell/ush_libc.c **** 			base = 16;
+ 366              		.loc 1 424 32 discriminator 1 view .LVU102
+ 367 002c A378     		ldrb	r3, [r4, #2]	@ zero_extendqisi2
+ 368 002e 1C4A     		ldr	r2, .L41
+ 369 0030 D35C     		ldrb	r3, [r2, r3]	@ zero_extendqisi2
+ 424:./UserSrc/Libs/uShell/ush_libc.c **** 			base = 16;
+ 370              		.loc 1 424 29 discriminator 1 view .LVU103
+ 371 0032 13F0440F 		tst	r3, #68
+ 372 0036 F6D0     		beq	.L28
+ 425:./UserSrc/Libs/uShell/ush_libc.c **** 			cp++;
+ 373              		.loc 1 425 4 is_stmt 1 view .LVU104
+ 374              	.LVL37:
+ 426:./UserSrc/Libs/uShell/ush_libc.c **** 		}
+ 375              		.loc 1 426 4 view .LVU105
+ 426:./UserSrc/Libs/uShell/ush_libc.c **** 		}
+ 376              		.loc 1 426 6 is_stmt 0 view .LVU106
+ 377 0038 0234     		adds	r4, r4, #2
+ 378              	.LVL38:
+ 428:./UserSrc/Libs/uShell/ush_libc.c **** 			base = 8;
+ 379              		.loc 1 428 3 is_stmt 1 view .LVU107
+ 425:./UserSrc/Libs/uShell/ush_libc.c **** 			cp++;
+ 380              		.loc 1 425 9 is_stmt 0 view .LVU108
+ 381 003a 1025     		movs	r5, #16
+ 382 003c E8E7     		b	.L27
+ 383              	.LVL39:
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 16
+
+
+ 384              	.L29:
+ 428:./UserSrc/Libs/uShell/ush_libc.c **** 			base = 8;
+ 385              		.loc 1 428 6 view .LVU109
+ 386 003e 3446     		mov	r4, r6
+ 429:./UserSrc/Libs/uShell/ush_libc.c **** 		}
+ 387              		.loc 1 429 9 view .LVU110
+ 388 0040 0825     		movs	r5, #8
+ 389              	.LVL40:
+ 429:./UserSrc/Libs/uShell/ush_libc.c **** 		}
+ 390              		.loc 1 429 9 view .LVU111
+ 391 0042 E6E7     		b	.L30
+ 392              	.LVL41:
+ 393              	.L37:
+ 433:./UserSrc/Libs/uShell/ush_libc.c **** 		base = 10;
+ 394              		.loc 1 433 8 view .LVU112
+ 395 0044 0A25     		movs	r5, #10
+ 396              	.LVL42:
+ 397              		.loc 1 433 8 view .LVU113
+ 398 0046 E4E7     		b	.L30
+ 399              	.LVL43:
+ 400              	.L34:
+ 434:./UserSrc/Libs/uShell/ush_libc.c **** 	}
+ 435:./UserSrc/Libs/uShell/ush_libc.c **** 	while (isxdigit (*cp) && (value = isdigit (*cp)
+ 436:./UserSrc/Libs/uShell/ush_libc.c **** 				? *cp - '0'
+ 437:./UserSrc/Libs/uShell/ush_libc.c **** 				: (islower (*cp) ? toupper (*cp) : *cp) - 'A' + 10) < base) {
+ 401              		.loc 1 437 5 discriminator 4 view .LVU114
+ 402 0048 A0F1370C 		sub	ip, r0, #55
+ 403              	.L33:
+ 435:./UserSrc/Libs/uShell/ush_libc.c **** 				? *cp - '0'
+ 404              		.loc 1 435 34 view .LVU115
+ 405 004c 4FEAEC71 		asr	r1, ip, #31
+ 406 0050 6046     		mov	r0, ip
+ 407              	.LVL44:
+ 408              		.loc 1 437 57 view .LVU116
+ 409 0052 2B46     		mov	r3, r5
+ 435:./UserSrc/Libs/uShell/ush_libc.c **** 				? *cp - '0'
+ 410              		.loc 1 435 24 view .LVU117
+ 411 0054 AC45     		cmp	ip, r5
+ 412 0056 71F10002 		sbcs	r2, r1, #0
+ 413 005a 1BD2     		bcs	.L32
+ 414              	.LVL45:
+ 438:./UserSrc/Libs/uShell/ush_libc.c **** 		result = result * base + value;
+ 415              		.loc 1 438 3 is_stmt 1 view .LVU118
+ 416              		.loc 1 438 19 is_stmt 0 view .LVU119
+ 417 005c A3FB0832 		umull	r3, r2, r3, r8
+ 418              	.LVL46:
+ 419              		.loc 1 438 19 view .LVU120
+ 420 0060 05FB0622 		mla	r2, r5, r6, r2
+ 421              		.loc 1 438 10 view .LVU121
+ 422 0064 13EB0008 		adds	r8, r3, r0
+ 423              	.LVL47:
+ 424              		.loc 1 438 10 view .LVU122
+ 425 0068 42EB0106 		adc	r6, r2, r1
+ 426              	.LVL48:
+ 439:./UserSrc/Libs/uShell/ush_libc.c **** 		cp++;
+ 427              		.loc 1 439 3 is_stmt 1 view .LVU123
+ 428              		.loc 1 439 5 is_stmt 0 view .LVU124
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 17
+
+
+ 429 006c 0134     		adds	r4, r4, #1
+ 430              	.LVL49:
+ 431              	.L31:
+ 435:./UserSrc/Libs/uShell/ush_libc.c **** 				? *cp - '0'
+ 432              		.loc 1 435 24 is_stmt 1 view .LVU125
+ 435:./UserSrc/Libs/uShell/ush_libc.c **** 				? *cp - '0'
+ 433              		.loc 1 435 9 is_stmt 0 view .LVU126
+ 434 006e 2078     		ldrb	r0, [r4]	@ zero_extendqisi2
+ 435 0070 0B4B     		ldr	r3, .L41
+ 436 0072 1B5C     		ldrb	r3, [r3, r0]	@ zero_extendqisi2
+ 435:./UserSrc/Libs/uShell/ush_libc.c **** 				? *cp - '0'
+ 437              		.loc 1 435 24 view .LVU127
+ 438 0074 13F0440F 		tst	r3, #68
+ 439 0078 0CD0     		beq	.L32
+ 435:./UserSrc/Libs/uShell/ush_libc.c **** 				? *cp - '0'
+ 440              		.loc 1 435 36 discriminator 1 view .LVU128
+ 441 007a A0F1300C 		sub	ip, r0, #48
+ 437:./UserSrc/Libs/uShell/ush_libc.c **** 		result = result * base + value;
+ 442              		.loc 1 437 5 view .LVU129
+ 443 007e BCF1090F 		cmp	ip, #9
+ 444 0082 E3D9     		bls	.L33
+ 437:./UserSrc/Libs/uShell/ush_libc.c **** 		result = result * base + value;
+ 445              		.loc 1 437 5 discriminator 2 view .LVU130
+ 446 0084 13F0020F 		tst	r3, #2
+ 447 0088 DED0     		beq	.L34
+ 437:./UserSrc/Libs/uShell/ush_libc.c **** 		result = result * base + value;
+ 448              		.loc 1 437 24 discriminator 3 view .LVU131
+ 449 008a FFF7FEFF 		bl	toupper
+ 450              	.LVL50:
+ 437:./UserSrc/Libs/uShell/ush_libc.c **** 		result = result * base + value;
+ 451              		.loc 1 437 5 discriminator 1 view .LVU132
+ 452 008e A0F1370C 		sub	ip, r0, #55
+ 453 0092 DBE7     		b	.L33
+ 454              	.L32:
+ 440:./UserSrc/Libs/uShell/ush_libc.c **** 	}
+ 441:./UserSrc/Libs/uShell/ush_libc.c **** 	if (endp)
+ 455              		.loc 1 441 2 is_stmt 1 view .LVU133
+ 456              		.loc 1 441 5 is_stmt 0 view .LVU134
+ 457 0094 07B1     		cbz	r7, .L26
+ 442:./UserSrc/Libs/uShell/ush_libc.c **** 		*endp = (char *) cp;
+ 458              		.loc 1 442 3 is_stmt 1 view .LVU135
+ 459              		.loc 1 442 9 is_stmt 0 view .LVU136
+ 460 0096 3C60     		str	r4, [r7]
+ 443:./UserSrc/Libs/uShell/ush_libc.c **** 	return result;
+ 461              		.loc 1 443 2 is_stmt 1 view .LVU137
+ 462              	.L26:
+ 444:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 463              		.loc 1 444 1 is_stmt 0 view .LVU138
+ 464 0098 4046     		mov	r0, r8
+ 465 009a 3146     		mov	r1, r6
+ 466 009c BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 467              	.LVL51:
+ 468              	.L42:
+ 469              		.loc 1 444 1 view .LVU139
+ 470              		.align	2
+ 471              	.L41:
+ 472 00a0 00000000 		.word	_ctype
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 18
+
+
+ 473              		.cfi_endproc
+ 474              	.LFE18:
+ 476              		.section	.text.ush_strncmp,"ax",%progbits
+ 477              		.align	1
+ 478              		.global	ush_strncmp
+ 479              		.syntax unified
+ 480              		.thumb
+ 481              		.thumb_func
+ 483              	ush_strncmp:
+ 484              	.LVL52:
+ 485              	.LFB4:
+ 106:./UserSrc/Libs/uShell/ush_libc.c ****     volatile int8_t __res = 0;
+ 486              		.loc 1 106 1 is_stmt 1 view -0
+ 487              		.cfi_startproc
+ 488              		@ args = 0, pretend = 0, frame = 8
+ 489              		@ frame_needed = 0, uses_anonymous_args = 0
+ 490              		@ link register save eliminated.
+ 106:./UserSrc/Libs/uShell/ush_libc.c ****     volatile int8_t __res = 0;
+ 491              		.loc 1 106 1 is_stmt 0 view .LVU141
+ 492 0000 10B4     		push	{r4}
+ 493              	.LCFI2:
+ 494              		.cfi_def_cfa_offset 4
+ 495              		.cfi_offset 4, -4
+ 496 0002 83B0     		sub	sp, sp, #12
+ 497              	.LCFI3:
+ 498              		.cfi_def_cfa_offset 16
+ 107:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 499              		.loc 1 107 5 is_stmt 1 view .LVU142
+ 107:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 500              		.loc 1 107 21 is_stmt 0 view .LVU143
+ 501 0004 0023     		movs	r3, #0
+ 502 0006 8DF80730 		strb	r3, [sp, #7]
+ 109:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 503              		.loc 1 109 5 is_stmt 1 view .LVU144
+ 109:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 504              		.loc 1 109 11 is_stmt 0 view .LVU145
+ 505 000a 00E0     		b	.L44
+ 506              	.L48:
+ 113:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ 507              		.loc 1 113 9 is_stmt 1 view .LVU146
+ 113:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ 508              		.loc 1 113 15 is_stmt 0 view .LVU147
+ 509 000c 013A     		subs	r2, r2, #1
+ 510              	.LVL53:
+ 511              	.L44:
+ 109:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 512              		.loc 1 109 12 is_stmt 1 view .LVU148
+ 513 000e 52B1     		cbz	r2, .L45
+ 111:./UserSrc/Libs/uShell/ush_libc.c ****             break;
+ 514              		.loc 1 111 9 view .LVU149
+ 111:./UserSrc/Libs/uShell/ush_libc.c ****             break;
+ 515              		.loc 1 111 22 is_stmt 0 view .LVU150
+ 516 0010 0478     		ldrb	r4, [r0]	@ zero_extendqisi2
+ 517              	.LVL54:
+ 111:./UserSrc/Libs/uShell/ush_libc.c ****             break;
+ 518              		.loc 1 111 28 view .LVU151
+ 519 0012 11F8013B 		ldrb	r3, [r1], #1	@ zero_extendqisi2
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 19
+
+
+ 520              	.LVL55:
+ 111:./UserSrc/Libs/uShell/ush_libc.c ****             break;
+ 521              		.loc 1 111 26 view .LVU152
+ 522 0016 E31A     		subs	r3, r4, r3
+ 523 0018 5BB2     		sxtb	r3, r3
+ 111:./UserSrc/Libs/uShell/ush_libc.c ****             break;
+ 524              		.loc 1 111 20 view .LVU153
+ 525 001a 8DF80730 		strb	r3, [sp, #7]
+ 111:./UserSrc/Libs/uShell/ush_libc.c ****             break;
+ 526              		.loc 1 111 12 view .LVU154
+ 527 001e 13B9     		cbnz	r3, .L45
+ 111:./UserSrc/Libs/uShell/ush_libc.c ****             break;
+ 528              		.loc 1 111 47 discriminator 1 view .LVU155
+ 529 0020 0130     		adds	r0, r0, #1
+ 530              	.LVL56:
+ 111:./UserSrc/Libs/uShell/ush_libc.c ****             break;
+ 531              		.loc 1 111 40 discriminator 1 view .LVU156
+ 532 0022 002C     		cmp	r4, #0
+ 533 0024 F2D1     		bne	.L48
+ 534              	.L45:
+ 116:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 535              		.loc 1 116 5 is_stmt 1 view .LVU157
+ 116:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 536              		.loc 1 116 12 is_stmt 0 view .LVU158
+ 537 0026 9DF80700 		ldrb	r0, [sp, #7]	@ zero_extendqisi2
+ 538              	.LVL57:
+ 117:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 539              		.loc 1 117 1 view .LVU159
+ 540 002a 40B2     		sxtb	r0, r0
+ 541 002c 03B0     		add	sp, sp, #12
+ 542              	.LCFI4:
+ 543              		.cfi_def_cfa_offset 4
+ 544              		@ sp needed
+ 545 002e 5DF8044B 		ldr	r4, [sp], #4
+ 546              	.LCFI5:
+ 547              		.cfi_restore 4
+ 548              		.cfi_def_cfa_offset 0
+ 549 0032 7047     		bx	lr
+ 550              		.cfi_endproc
+ 551              	.LFE4:
+ 553              		.section	.text.ush_strcmp,"ax",%progbits
+ 554              		.align	1
+ 555              		.global	ush_strcmp
+ 556              		.syntax unified
+ 557              		.thumb
+ 558              		.thumb_func
+ 560              	ush_strcmp:
+ 561              	.LVL58:
+ 562              	.LFB5:
+ 120:./UserSrc/Libs/uShell/ush_libc.c ****     while (*cs && *cs == *ct)
+ 563              		.loc 1 120 1 is_stmt 1 view -0
+ 564              		.cfi_startproc
+ 565              		@ args = 0, pretend = 0, frame = 0
+ 566              		@ frame_needed = 0, uses_anonymous_args = 0
+ 567              		@ link register save eliminated.
+ 121:./UserSrc/Libs/uShell/ush_libc.c ****         cs++, ct++;
+ 568              		.loc 1 121 5 view .LVU161
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 20
+
+
+ 121:./UserSrc/Libs/uShell/ush_libc.c ****         cs++, ct++;
+ 569              		.loc 1 121 11 is_stmt 0 view .LVU162
+ 570 0000 01E0     		b	.L50
+ 571              	.L52:
+ 122:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 572              		.loc 1 122 9 is_stmt 1 view .LVU163
+ 122:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 573              		.loc 1 122 11 is_stmt 0 view .LVU164
+ 574 0002 0130     		adds	r0, r0, #1
+ 575              	.LVL59:
+ 122:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 576              		.loc 1 122 17 view .LVU165
+ 577 0004 0131     		adds	r1, r1, #1
+ 578              	.LVL60:
+ 579              	.L50:
+ 121:./UserSrc/Libs/uShell/ush_libc.c ****         cs++, ct++;
+ 580              		.loc 1 121 16 is_stmt 1 view .LVU166
+ 121:./UserSrc/Libs/uShell/ush_libc.c ****         cs++, ct++;
+ 581              		.loc 1 121 12 is_stmt 0 view .LVU167
+ 582 0006 0378     		ldrb	r3, [r0]	@ zero_extendqisi2
+ 121:./UserSrc/Libs/uShell/ush_libc.c ****         cs++, ct++;
+ 583              		.loc 1 121 16 view .LVU168
+ 584 0008 13B1     		cbz	r3, .L51
+ 121:./UserSrc/Libs/uShell/ush_libc.c ****         cs++, ct++;
+ 585              		.loc 1 121 26 discriminator 1 view .LVU169
+ 586 000a 0A78     		ldrb	r2, [r1]	@ zero_extendqisi2
+ 121:./UserSrc/Libs/uShell/ush_libc.c ****         cs++, ct++;
+ 587              		.loc 1 121 16 discriminator 1 view .LVU170
+ 588 000c 9342     		cmp	r3, r2
+ 589 000e F8D0     		beq	.L52
+ 590              	.L51:
+ 124:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 591              		.loc 1 124 5 is_stmt 1 view .LVU171
+ 124:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 592              		.loc 1 124 19 is_stmt 0 view .LVU172
+ 593 0010 0878     		ldrb	r0, [r1]	@ zero_extendqisi2
+ 594              	.LVL61:
+ 125:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 595              		.loc 1 125 1 view .LVU173
+ 596 0012 181A     		subs	r0, r3, r0
+ 597 0014 7047     		bx	lr
+ 598              		.cfi_endproc
+ 599              	.LFE5:
+ 601              		.section	.text.ush_strnlen,"ax",%progbits
+ 602              		.align	1
+ 603              		.global	ush_strnlen
+ 604              		.syntax unified
+ 605              		.thumb
+ 606              		.thumb_func
+ 608              	ush_strnlen:
+ 609              	.LVL62:
+ 610              	.LFB6:
+ 128:./UserSrc/Libs/uShell/ush_libc.c ****     const uint8_t *sc;
+ 611              		.loc 1 128 1 is_stmt 1 view -0
+ 612              		.cfi_startproc
+ 613              		@ args = 0, pretend = 0, frame = 0
+ 614              		@ frame_needed = 0, uses_anonymous_args = 0
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 21
+
+
+ 615              		@ link register save eliminated.
+ 129:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 616              		.loc 1 129 5 view .LVU175
+ 131:./UserSrc/Libs/uShell/ush_libc.c ****         ;
+ 617              		.loc 1 131 5 view .LVU176
+ 131:./UserSrc/Libs/uShell/ush_libc.c ****         ;
+ 618              		.loc 1 131 13 is_stmt 0 view .LVU177
+ 619 0000 0346     		mov	r3, r0
+ 131:./UserSrc/Libs/uShell/ush_libc.c ****         ;
+ 620              		.loc 1 131 5 view .LVU178
+ 621 0002 00E0     		b	.L54
+ 622              	.LVL63:
+ 623              	.L56:
+ 131:./UserSrc/Libs/uShell/ush_libc.c ****         ;
+ 624              		.loc 1 131 62 is_stmt 1 discriminator 4 view .LVU179
+ 625 0004 0133     		adds	r3, r3, #1
+ 626              	.LVL64:
+ 627              	.L54:
+ 131:./UserSrc/Libs/uShell/ush_libc.c ****         ;
+ 628              		.loc 1 131 30 discriminator 1 view .LVU180
+ 131:./UserSrc/Libs/uShell/ush_libc.c ****         ;
+ 629              		.loc 1 131 18 is_stmt 0 discriminator 1 view .LVU181
+ 630 0006 1A78     		ldrb	r2, [r3]	@ zero_extendqisi2
+ 131:./UserSrc/Libs/uShell/ush_libc.c ****         ;
+ 631              		.loc 1 131 30 discriminator 1 view .LVU182
+ 632 0008 12B1     		cbz	r2, .L55
+ 131:./UserSrc/Libs/uShell/ush_libc.c ****         ;
+ 633              		.loc 1 131 47 discriminator 3 view .LVU183
+ 634 000a 1A1A     		subs	r2, r3, r0
+ 131:./UserSrc/Libs/uShell/ush_libc.c ****         ;
+ 635              		.loc 1 131 30 discriminator 3 view .LVU184
+ 636 000c 8A42     		cmp	r2, r1
+ 637 000e F9D3     		bcc	.L56
+ 638              	.L55:
+ 134:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 639              		.loc 1 134 5 is_stmt 1 view .LVU185
+ 135:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 640              		.loc 1 135 1 is_stmt 0 view .LVU186
+ 641 0010 181A     		subs	r0, r3, r0
+ 642              	.LVL65:
+ 135:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 643              		.loc 1 135 1 view .LVU187
+ 644 0012 7047     		bx	lr
+ 645              		.cfi_endproc
+ 646              	.LFE6:
+ 648              		.section	.text.ush_strlen,"ax",%progbits
+ 649              		.align	1
+ 650              		.global	ush_strlen
+ 651              		.syntax unified
+ 652              		.thumb
+ 653              		.thumb_func
+ 655              	ush_strlen:
+ 656              	.LVL66:
+ 657              	.LFB7:
+ 138:./UserSrc/Libs/uShell/ush_libc.c ****     const uint8_t *sc;
+ 658              		.loc 1 138 1 is_stmt 1 view -0
+ 659              		.cfi_startproc
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 22
+
+
+ 660              		@ args = 0, pretend = 0, frame = 0
+ 661              		@ frame_needed = 0, uses_anonymous_args = 0
+ 662              		@ link register save eliminated.
+ 139:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 663              		.loc 1 139 5 view .LVU189
+ 141:./UserSrc/Libs/uShell/ush_libc.c ****         ;
+ 664              		.loc 1 141 5 view .LVU190
+ 141:./UserSrc/Libs/uShell/ush_libc.c ****         ;
+ 665              		.loc 1 141 13 is_stmt 0 view .LVU191
+ 666 0000 0346     		mov	r3, r0
+ 141:./UserSrc/Libs/uShell/ush_libc.c ****         ;
+ 667              		.loc 1 141 5 view .LVU192
+ 668 0002 00E0     		b	.L58
+ 669              	.LVL67:
+ 670              	.L59:
+ 141:./UserSrc/Libs/uShell/ush_libc.c ****         ;
+ 671              		.loc 1 141 31 is_stmt 1 discriminator 3 view .LVU193
+ 672 0004 0133     		adds	r3, r3, #1
+ 673              	.LVL68:
+ 674              	.L58:
+ 141:./UserSrc/Libs/uShell/ush_libc.c ****         ;
+ 675              		.loc 1 141 22 discriminator 1 view .LVU194
+ 141:./UserSrc/Libs/uShell/ush_libc.c ****         ;
+ 676              		.loc 1 141 18 is_stmt 0 discriminator 1 view .LVU195
+ 677 0006 1A78     		ldrb	r2, [r3]	@ zero_extendqisi2
+ 141:./UserSrc/Libs/uShell/ush_libc.c ****         ;
+ 678              		.loc 1 141 22 discriminator 1 view .LVU196
+ 679 0008 002A     		cmp	r2, #0
+ 680 000a FBD1     		bne	.L59
+ 144:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 681              		.loc 1 144 5 is_stmt 1 view .LVU197
+ 145:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 682              		.loc 1 145 1 is_stmt 0 view .LVU198
+ 683 000c 181A     		subs	r0, r3, r0
+ 684              	.LVL69:
+ 145:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 685              		.loc 1 145 1 view .LVU199
+ 686 000e 7047     		bx	lr
+ 687              		.cfi_endproc
+ 688              	.LFE7:
+ 690              		.section	.text.ush_strncpy,"ax",%progbits
+ 691              		.align	1
+ 692              		.global	ush_strncpy
+ 693              		.syntax unified
+ 694              		.thumb
+ 695              		.thumb_func
+ 697              	ush_strncpy:
+ 698              	.LVL70:
+ 699              	.LFB8:
+ 148:./UserSrc/Libs/uShell/ush_libc.c ****     if (n != 0)
+ 700              		.loc 1 148 1 is_stmt 1 view -0
+ 701              		.cfi_startproc
+ 702              		@ args = 0, pretend = 0, frame = 0
+ 703              		@ frame_needed = 0, uses_anonymous_args = 0
+ 149:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 704              		.loc 1 149 5 view .LVU201
+ 149:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 23
+
+
+ 705              		.loc 1 149 8 is_stmt 0 view .LVU202
+ 706 0000 9AB1     		cbz	r2, .L68
+ 148:./UserSrc/Libs/uShell/ush_libc.c ****     if (n != 0)
+ 707              		.loc 1 148 1 view .LVU203
+ 708 0002 10B5     		push	{r4, lr}
+ 709              	.LCFI6:
+ 710              		.cfi_def_cfa_offset 8
+ 711              		.cfi_offset 4, -8
+ 712              		.cfi_offset 14, -4
+ 713 0004 9446     		mov	ip, r2
+ 714              	.LBB10:
+ 151:./UserSrc/Libs/uShell/ush_libc.c ****         const uint8_t *s = src;
+ 715              		.loc 1 151 18 view .LVU204
+ 716 0006 0346     		mov	r3, r0
+ 717              	.LVL71:
+ 718              	.L65:
+ 154:./UserSrc/Libs/uShell/ush_libc.c ****         {
+ 719              		.loc 1 154 9 is_stmt 1 view .LVU205
+ 156:./UserSrc/Libs/uShell/ush_libc.c ****             {
+ 720              		.loc 1 156 13 view .LVU206
+ 721 0008 8E46     		mov	lr, r1
+ 156:./UserSrc/Libs/uShell/ush_libc.c ****             {
+ 722              		.loc 1 156 25 is_stmt 0 view .LVU207
+ 723 000a 0C78     		ldrb	r4, [r1]	@ zero_extendqisi2
+ 724 000c 0131     		adds	r1, r1, #1
+ 725              	.LVL72:
+ 156:./UserSrc/Libs/uShell/ush_libc.c ****             {
+ 726              		.loc 1 156 23 view .LVU208
+ 727 000e 1C70     		strb	r4, [r3]
+ 728 0010 0133     		adds	r3, r3, #1
+ 729              	.LVL73:
+ 156:./UserSrc/Libs/uShell/ush_libc.c ****             {
+ 730              		.loc 1 156 16 view .LVU209
+ 731 0012 34B1     		cbz	r4, .L62
+ 163:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ 732              		.loc 1 163 22 is_stmt 1 view .LVU210
+ 733              	.LVL74:
+ 163:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ 734              		.loc 1 163 22 is_stmt 0 view .LVU211
+ 735 0014 BCF1010C 		subs	ip, ip, #1
+ 736              	.LVL75:
+ 163:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ 737              		.loc 1 163 22 view .LVU212
+ 738 0018 F6D1     		bne	.L65
+ 739 001a 05E0     		b	.L61
+ 740              	.LVL76:
+ 741              	.L64:
+ 160:./UserSrc/Libs/uShell/ush_libc.c ****                 break;
+ 742              		.loc 1 160 21 is_stmt 1 view .LVU213
+ 160:./UserSrc/Libs/uShell/ush_libc.c ****                 break;
+ 743              		.loc 1 160 26 is_stmt 0 view .LVU214
+ 744 001c 0022     		movs	r2, #0
+ 745 001e 03F8012B 		strb	r2, [r3], #1
+ 746              	.LVL77:
+ 747              	.L62:
+ 159:./UserSrc/Libs/uShell/ush_libc.c ****                     *d++ = 0;
+ 748              		.loc 1 159 28 is_stmt 1 view .LVU215
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 24
+
+
+ 159:./UserSrc/Libs/uShell/ush_libc.c ****                     *d++ = 0;
+ 749              		.loc 1 159 28 is_stmt 0 view .LVU216
+ 750 0022 BCF1010C 		subs	ip, ip, #1
+ 751              	.LVL78:
+ 159:./UserSrc/Libs/uShell/ush_libc.c ****                     *d++ = 0;
+ 752              		.loc 1 159 28 view .LVU217
+ 753 0026 F9D1     		bne	.L64
+ 754              	.LVL79:
+ 755              	.L61:
+ 159:./UserSrc/Libs/uShell/ush_libc.c ****                     *d++ = 0;
+ 756              		.loc 1 159 28 view .LVU218
+ 757              	.LBE10:
+ 166:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 758              		.loc 1 166 5 is_stmt 1 view .LVU219
+ 167:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 759              		.loc 1 167 1 is_stmt 0 view .LVU220
+ 760 0028 10BD     		pop	{r4, pc}
+ 761              	.LVL80:
+ 762              	.L68:
+ 763              	.LCFI7:
+ 764              		.cfi_def_cfa_offset 0
+ 765              		.cfi_restore 4
+ 766              		.cfi_restore 14
+ 166:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 767              		.loc 1 166 5 is_stmt 1 view .LVU221
+ 167:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 768              		.loc 1 167 1 is_stmt 0 view .LVU222
+ 769 002a 7047     		bx	lr
+ 770              		.cfi_endproc
+ 771              	.LFE8:
+ 773              		.section	.text.ush_strcpy,"ax",%progbits
+ 774              		.align	1
+ 775              		.global	ush_strcpy
+ 776              		.syntax unified
+ 777              		.thumb
+ 778              		.thumb_func
+ 780              	ush_strcpy:
+ 781              	.LVL81:
+ 782              	.LFB9:
+ 170:./UserSrc/Libs/uShell/ush_libc.c **** 	return (uint8_t *)ush_strncpy(dest, src, ush_strlen(src) + 1);
+ 783              		.loc 1 170 1 is_stmt 1 view -0
+ 784              		.cfi_startproc
+ 785              		@ args = 0, pretend = 0, frame = 0
+ 786              		@ frame_needed = 0, uses_anonymous_args = 0
+ 170:./UserSrc/Libs/uShell/ush_libc.c **** 	return (uint8_t *)ush_strncpy(dest, src, ush_strlen(src) + 1);
+ 787              		.loc 1 170 1 is_stmt 0 view .LVU224
+ 788 0000 38B5     		push	{r3, r4, r5, lr}
+ 789              	.LCFI8:
+ 790              		.cfi_def_cfa_offset 16
+ 791              		.cfi_offset 3, -16
+ 792              		.cfi_offset 4, -12
+ 793              		.cfi_offset 5, -8
+ 794              		.cfi_offset 14, -4
+ 795 0002 0546     		mov	r5, r0
+ 796 0004 0C46     		mov	r4, r1
+ 171:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 797              		.loc 1 171 2 is_stmt 1 view .LVU225
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 25
+
+
+ 171:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 798              		.loc 1 171 43 is_stmt 0 view .LVU226
+ 799 0006 0846     		mov	r0, r1
+ 800              	.LVL82:
+ 171:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 801              		.loc 1 171 43 view .LVU227
+ 802 0008 FFF7FEFF 		bl	ush_strlen
+ 803              	.LVL83:
+ 171:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 804              		.loc 1 171 9 discriminator 1 view .LVU228
+ 805 000c 421C     		adds	r2, r0, #1
+ 806 000e 2146     		mov	r1, r4
+ 807 0010 2846     		mov	r0, r5
+ 808 0012 FFF7FEFF 		bl	ush_strncpy
+ 809              	.LVL84:
+ 172:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 810              		.loc 1 172 1 view .LVU229
+ 811 0016 38BD     		pop	{r3, r4, r5, pc}
+ 172:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 812              		.loc 1 172 1 view .LVU230
+ 813              		.cfi_endproc
+ 814              	.LFE9:
+ 816              		.section	.text.ush_strcat,"ax",%progbits
+ 817              		.align	1
+ 818              		.global	ush_strcat
+ 819              		.syntax unified
+ 820              		.thumb
+ 821              		.thumb_func
+ 823              	ush_strcat:
+ 824              	.LVL85:
+ 825              	.LFB10:
+ 175:./UserSrc/Libs/uShell/ush_libc.c **** 	uint8_t *tmp = dest;
+ 826              		.loc 1 175 1 is_stmt 1 view -0
+ 827              		.cfi_startproc
+ 828              		@ args = 0, pretend = 0, frame = 0
+ 829              		@ frame_needed = 0, uses_anonymous_args = 0
+ 830              		@ link register save eliminated.
+ 175:./UserSrc/Libs/uShell/ush_libc.c **** 	uint8_t *tmp = dest;
+ 831              		.loc 1 175 1 is_stmt 0 view .LVU232
+ 832 0000 10B4     		push	{r4}
+ 833              	.LCFI9:
+ 834              		.cfi_def_cfa_offset 4
+ 835              		.cfi_offset 4, -4
+ 176:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 836              		.loc 1 176 2 is_stmt 1 view .LVU233
+ 837              	.LVL86:
+ 178:./UserSrc/Libs/uShell/ush_libc.c **** 		dest++;
+ 838              		.loc 1 178 2 view .LVU234
+ 178:./UserSrc/Libs/uShell/ush_libc.c **** 		dest++;
+ 839              		.loc 1 178 8 is_stmt 0 view .LVU235
+ 840 0002 0346     		mov	r3, r0
+ 841 0004 00E0     		b	.L74
+ 842              	.LVL87:
+ 843              	.L75:
+ 179:./UserSrc/Libs/uShell/ush_libc.c **** 	while ((*dest++ = *src++) != '\0')
+ 844              		.loc 1 179 3 is_stmt 1 view .LVU236
+ 179:./UserSrc/Libs/uShell/ush_libc.c **** 	while ((*dest++ = *src++) != '\0')
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 26
+
+
+ 845              		.loc 1 179 7 is_stmt 0 view .LVU237
+ 846 0006 0133     		adds	r3, r3, #1
+ 847              	.LVL88:
+ 848              	.L74:
+ 178:./UserSrc/Libs/uShell/ush_libc.c **** 		dest++;
+ 849              		.loc 1 178 9 is_stmt 1 view .LVU238
+ 850 0008 1A78     		ldrb	r2, [r3]	@ zero_extendqisi2
+ 851 000a 002A     		cmp	r2, #0
+ 852 000c FBD1     		bne	.L75
+ 853              	.LVL89:
+ 854              	.L76:
+ 180:./UserSrc/Libs/uShell/ush_libc.c **** 		;
+ 855              		.loc 1 180 28 discriminator 1 view .LVU239
+ 180:./UserSrc/Libs/uShell/ush_libc.c **** 		;
+ 856              		.loc 1 180 20 is_stmt 0 discriminator 1 view .LVU240
+ 857 000e 0C78     		ldrb	r4, [r1]	@ zero_extendqisi2
+ 858 0010 0131     		adds	r1, r1, #1
+ 859              	.LVL90:
+ 180:./UserSrc/Libs/uShell/ush_libc.c **** 		;
+ 860              		.loc 1 180 18 discriminator 1 view .LVU241
+ 861 0012 1C70     		strb	r4, [r3]
+ 862 0014 0133     		adds	r3, r3, #1
+ 863              	.LVL91:
+ 180:./UserSrc/Libs/uShell/ush_libc.c **** 		;
+ 864              		.loc 1 180 28 discriminator 1 view .LVU242
+ 865 0016 002C     		cmp	r4, #0
+ 866 0018 F9D1     		bne	.L76
+ 183:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 867              		.loc 1 183 2 is_stmt 1 view .LVU243
+ 184:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 868              		.loc 1 184 1 is_stmt 0 view .LVU244
+ 869 001a 5DF8044B 		ldr	r4, [sp], #4
+ 870              	.LCFI10:
+ 871              		.cfi_restore 4
+ 872              		.cfi_def_cfa_offset 0
+ 873 001e 7047     		bx	lr
+ 874              		.cfi_endproc
+ 875              	.LFE10:
+ 877              		.section	.text.ush_strncat,"ax",%progbits
+ 878              		.align	1
+ 879              		.global	ush_strncat
+ 880              		.syntax unified
+ 881              		.thumb
+ 882              		.thumb_func
+ 884              	ush_strncat:
+ 885              	.LVL92:
+ 886              	.LFB11:
+ 187:./UserSrc/Libs/uShell/ush_libc.c **** 	uint8_t *tmp = dest;
+ 887              		.loc 1 187 1 is_stmt 1 view -0
+ 888              		.cfi_startproc
+ 889              		@ args = 0, pretend = 0, frame = 0
+ 890              		@ frame_needed = 0, uses_anonymous_args = 0
+ 891              		@ link register save eliminated.
+ 188:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 892              		.loc 1 188 2 view .LVU246
+ 190:./UserSrc/Libs/uShell/ush_libc.c **** 		while (*dest)
+ 893              		.loc 1 190 2 view .LVU247
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 27
+
+
+ 190:./UserSrc/Libs/uShell/ush_libc.c **** 		while (*dest)
+ 894              		.loc 1 190 5 is_stmt 0 view .LVU248
+ 895 0000 7AB9     		cbnz	r2, .L84
+ 896 0002 7047     		bx	lr
+ 897              	.LVL93:
+ 898              	.L81:
+ 899              	.LCFI11:
+ 900              		.cfi_def_cfa_offset 4
+ 901              		.cfi_offset 4, -4
+ 192:./UserSrc/Libs/uShell/ush_libc.c **** 		while (*src) {
+ 902              		.loc 1 192 4 is_stmt 1 view .LVU249
+ 192:./UserSrc/Libs/uShell/ush_libc.c **** 		while (*src) {
+ 903              		.loc 1 192 8 is_stmt 0 view .LVU250
+ 904 0004 0133     		adds	r3, r3, #1
+ 905              	.LVL94:
+ 906              	.L79:
+ 191:./UserSrc/Libs/uShell/ush_libc.c **** 			dest++;
+ 907              		.loc 1 191 10 is_stmt 1 view .LVU251
+ 908 0006 1A78     		ldrb	r2, [r3]	@ zero_extendqisi2
+ 909 0008 002A     		cmp	r2, #0
+ 910 000a FBD1     		bne	.L81
+ 911              	.L82:
+ 193:./UserSrc/Libs/uShell/ush_libc.c ****             *dest++ = *src++;
+ 912              		.loc 1 193 10 view .LVU252
+ 913 000c 0C78     		ldrb	r4, [r1]	@ zero_extendqisi2
+ 914 000e 74B1     		cbz	r4, .L80
+ 194:./UserSrc/Libs/uShell/ush_libc.c **** 			if (--count == 0) {
+ 915              		.loc 1 194 13 view .LVU253
+ 194:./UserSrc/Libs/uShell/ush_libc.c **** 			if (--count == 0) {
+ 916              		.loc 1 194 27 is_stmt 0 view .LVU254
+ 917 0010 0131     		adds	r1, r1, #1
+ 918              	.LVL95:
+ 194:./UserSrc/Libs/uShell/ush_libc.c **** 			if (--count == 0) {
+ 919              		.loc 1 194 18 view .LVU255
+ 920 0012 1A46     		mov	r2, r3
+ 921              	.LVL96:
+ 194:./UserSrc/Libs/uShell/ush_libc.c **** 			if (--count == 0) {
+ 922              		.loc 1 194 21 view .LVU256
+ 923 0014 02F8014B 		strb	r4, [r2], #1
+ 924              	.LVL97:
+ 195:./UserSrc/Libs/uShell/ush_libc.c **** 				*dest = '\0';
+ 925              		.loc 1 195 4 is_stmt 1 view .LVU257
+ 195:./UserSrc/Libs/uShell/ush_libc.c **** 				*dest = '\0';
+ 926              		.loc 1 195 7 is_stmt 0 view .LVU258
+ 927 0018 BCF1010C 		subs	ip, ip, #1
+ 928              	.LVL98:
+ 195:./UserSrc/Libs/uShell/ush_libc.c **** 				*dest = '\0';
+ 929              		.loc 1 195 7 view .LVU259
+ 930 001c 05D0     		beq	.L89
+ 194:./UserSrc/Libs/uShell/ush_libc.c **** 			if (--count == 0) {
+ 931              		.loc 1 194 18 view .LVU260
+ 932 001e 1346     		mov	r3, r2
+ 933 0020 F4E7     		b	.L82
+ 934              	.LVL99:
+ 935              	.L84:
+ 936              	.LCFI12:
+ 937              		.cfi_def_cfa_offset 0
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 28
+
+
+ 938              		.cfi_restore 4
+ 187:./UserSrc/Libs/uShell/ush_libc.c **** 	uint8_t *tmp = dest;
+ 939              		.loc 1 187 1 view .LVU261
+ 940 0022 10B4     		push	{r4}
+ 941              	.LCFI13:
+ 942              		.cfi_def_cfa_offset 4
+ 943              		.cfi_offset 4, -4
+ 944 0024 9446     		mov	ip, r2
+ 945 0026 0346     		mov	r3, r0
+ 946 0028 EDE7     		b	.L79
+ 947              	.LVL100:
+ 948              	.L89:
+ 196:./UserSrc/Libs/uShell/ush_libc.c **** 				break;
+ 949              		.loc 1 196 5 is_stmt 1 view .LVU262
+ 196:./UserSrc/Libs/uShell/ush_libc.c **** 				break;
+ 950              		.loc 1 196 11 is_stmt 0 view .LVU263
+ 951 002a 0022     		movs	r2, #0
+ 952              	.LVL101:
+ 196:./UserSrc/Libs/uShell/ush_libc.c **** 				break;
+ 953              		.loc 1 196 11 view .LVU264
+ 954 002c 5A70     		strb	r2, [r3, #1]
+ 197:./UserSrc/Libs/uShell/ush_libc.c **** 			}
+ 955              		.loc 1 197 5 is_stmt 1 view .LVU265
+ 956              	.LVL102:
+ 957              	.L80:
+ 202:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 958              		.loc 1 202 2 view .LVU266
+ 203:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 959              		.loc 1 203 1 is_stmt 0 view .LVU267
+ 960 002e 5DF8044B 		ldr	r4, [sp], #4
+ 961              	.LCFI14:
+ 962              		.cfi_restore 4
+ 963              		.cfi_def_cfa_offset 0
+ 964 0032 7047     		bx	lr
+ 965              		.cfi_endproc
+ 966              	.LFE11:
+ 968              		.section	.text.ush_memmove,"ax",%progbits
+ 969              		.align	1
+ 970              		.global	ush_memmove
+ 971              		.syntax unified
+ 972              		.thumb
+ 973              		.thumb_func
+ 975              	ush_memmove:
+ 976              	.LVL103:
+ 977              	.LFB12:
+ 206:./UserSrc/Libs/uShell/ush_libc.c ****     char *tmp = (char *)dest, *s = (char *)src;
+ 978              		.loc 1 206 1 is_stmt 1 view -0
+ 979              		.cfi_startproc
+ 980              		@ args = 0, pretend = 0, frame = 0
+ 981              		@ frame_needed = 0, uses_anonymous_args = 0
+ 982              		@ link register save eliminated.
+ 207:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 983              		.loc 1 207 5 view .LVU269
+ 209:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 984              		.loc 1 209 5 view .LVU270
+ 209:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 985              		.loc 1 209 8 is_stmt 0 view .LVU271
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 29
+
+
+ 986 0000 8842     		cmp	r0, r1
+ 987 0002 18D9     		bls	.L97
+ 209:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 988              		.loc 1 209 28 discriminator 1 view .LVU272
+ 989 0004 8B18     		adds	r3, r1, r2
+ 209:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 990              		.loc 1 209 17 discriminator 1 view .LVU273
+ 991 0006 8342     		cmp	r3, r0
+ 992 0008 17D9     		bls	.L98
+ 211:./UserSrc/Libs/uShell/ush_libc.c ****         s += n;
+ 993              		.loc 1 211 9 is_stmt 1 view .LVU274
+ 211:./UserSrc/Libs/uShell/ush_libc.c ****         s += n;
+ 994              		.loc 1 211 13 is_stmt 0 view .LVU275
+ 995 000a 00EB020C 		add	ip, r0, r2
+ 996              	.LVL104:
+ 212:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 997              		.loc 1 212 9 is_stmt 1 view .LVU276
+ 214:./UserSrc/Libs/uShell/ush_libc.c ****             *(--tmp) = *(--s);
+ 998              		.loc 1 214 9 view .LVU277
+ 214:./UserSrc/Libs/uShell/ush_libc.c ****             *(--tmp) = *(--s);
+ 999              		.loc 1 214 15 is_stmt 0 view .LVU278
+ 1000 000e 04E0     		b	.L92
+ 1001              	.LVL105:
+ 1002              	.L93:
+ 215:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ 1003              		.loc 1 215 13 is_stmt 1 view .LVU279
+ 215:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ 1004              		.loc 1 215 24 is_stmt 0 view .LVU280
+ 1005 0010 13F8012D 		ldrb	r2, [r3, #-1]!	@ zero_extendqisi2
+ 1006              	.LVL106:
+ 215:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ 1007              		.loc 1 215 22 view .LVU281
+ 1008 0014 0CF8012D 		strb	r2, [ip, #-1]!
+ 1009              	.LVL107:
+ 214:./UserSrc/Libs/uShell/ush_libc.c ****             *(--tmp) = *(--s);
+ 1010              		.loc 1 214 17 view .LVU282
+ 1011 0018 0A46     		mov	r2, r1
+ 1012              	.LVL108:
+ 1013              	.L92:
+ 214:./UserSrc/Libs/uShell/ush_libc.c ****             *(--tmp) = *(--s);
+ 1014              		.loc 1 214 16 is_stmt 1 view .LVU283
+ 214:./UserSrc/Libs/uShell/ush_libc.c ****             *(--tmp) = *(--s);
+ 1015              		.loc 1 214 17 is_stmt 0 view .LVU284
+ 1016 001a 511E     		subs	r1, r2, #1
+ 1017              	.LVL109:
+ 214:./UserSrc/Libs/uShell/ush_libc.c ****             *(--tmp) = *(--s);
+ 1018              		.loc 1 214 16 view .LVU285
+ 1019 001c 002A     		cmp	r2, #0
+ 1020 001e F7D1     		bne	.L93
+ 214:./UserSrc/Libs/uShell/ush_libc.c ****             *(--tmp) = *(--s);
+ 1021              		.loc 1 214 16 view .LVU286
+ 1022 0020 7047     		bx	lr
+ 1023              	.LVL110:
+ 1024              	.L96:
+ 220:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ 1025              		.loc 1 220 13 is_stmt 1 view .LVU287
+ 220:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 30
+
+
+ 1026              		.loc 1 220 22 is_stmt 0 view .LVU288
+ 1027 0022 11F8012B 		ldrb	r2, [r1], #1	@ zero_extendqisi2
+ 1028              	.LVL111:
+ 220:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ 1029              		.loc 1 220 20 view .LVU289
+ 1030 0026 03F8012B 		strb	r2, [r3], #1
+ 1031              	.LVL112:
+ 219:./UserSrc/Libs/uShell/ush_libc.c ****             *tmp++ = *s++;
+ 1032              		.loc 1 219 17 view .LVU290
+ 1033 002a 6246     		mov	r2, ip
+ 1034              	.LVL113:
+ 1035              	.L95:
+ 219:./UserSrc/Libs/uShell/ush_libc.c ****             *tmp++ = *s++;
+ 1036              		.loc 1 219 16 is_stmt 1 view .LVU291
+ 219:./UserSrc/Libs/uShell/ush_libc.c ****             *tmp++ = *s++;
+ 1037              		.loc 1 219 17 is_stmt 0 view .LVU292
+ 1038 002c 02F1FF3C 		add	ip, r2, #-1
+ 1039              	.LVL114:
+ 219:./UserSrc/Libs/uShell/ush_libc.c ****             *tmp++ = *s++;
+ 1040              		.loc 1 219 16 view .LVU293
+ 1041 0030 002A     		cmp	r2, #0
+ 1042 0032 F6D1     		bne	.L96
+ 223:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 1043              		.loc 1 223 5 is_stmt 1 view .LVU294
+ 224:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 1044              		.loc 1 224 1 is_stmt 0 view .LVU295
+ 1045 0034 7047     		bx	lr
+ 1046              	.LVL115:
+ 1047              	.L97:
+ 224:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 1048              		.loc 1 224 1 view .LVU296
+ 1049 0036 0346     		mov	r3, r0
+ 1050 0038 F8E7     		b	.L95
+ 1051              	.L98:
+ 224:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 1052              		.loc 1 224 1 view .LVU297
+ 1053 003a 0346     		mov	r3, r0
+ 1054 003c F6E7     		b	.L95
+ 1055              		.cfi_endproc
+ 1056              	.LFE12:
+ 1058              		.section	.text.ush_memset,"ax",%progbits
+ 1059              		.align	1
+ 1060              		.global	ush_memset
+ 1061              		.syntax unified
+ 1062              		.thumb
+ 1063              		.thumb_func
+ 1065              	ush_memset:
+ 1066              	.LVL116:
+ 1067              	.LFB13:
+ 227:./UserSrc/Libs/uShell/ush_libc.c **** #ifdef USH_USING_TINY_SIZE
+ 1068              		.loc 1 227 1 is_stmt 1 view -0
+ 1069              		.cfi_startproc
+ 1070              		@ args = 0, pretend = 0, frame = 0
+ 1071              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1072              		@ link register save eliminated.
+ 240:./UserSrc/Libs/uShell/ush_libc.c ****     char *m = (char *)s;
+ 1073              		.loc 1 240 5 view .LVU299
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 31
+
+
+ 241:./UserSrc/Libs/uShell/ush_libc.c ****     unsigned long buffer;
+ 1074              		.loc 1 241 5 view .LVU300
+ 242:./UserSrc/Libs/uShell/ush_libc.c ****     unsigned long *aligned_addr;
+ 1075              		.loc 1 242 5 view .LVU301
+ 243:./UserSrc/Libs/uShell/ush_libc.c ****     unsigned int d = c & 0xff;  /* To avoid sign extension, copy C to an
+ 1076              		.loc 1 243 5 view .LVU302
+ 244:./UserSrc/Libs/uShell/ush_libc.c ****                                 unsigned variable.  */
+ 1077              		.loc 1 244 5 view .LVU303
+ 247:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 1078              		.loc 1 247 5 view .LVU304
+ 247:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 1079              		.loc 1 247 8 is_stmt 0 view .LVU305
+ 1080 0000 032A     		cmp	r2, #3
+ 1081 0002 23D9     		bls	.L107
+ 227:./UserSrc/Libs/uShell/ush_libc.c **** #ifdef USH_USING_TINY_SIZE
+ 1082              		.loc 1 227 1 view .LVU306
+ 1083 0004 10B4     		push	{r4}
+ 1084              	.LCFI15:
+ 1085              		.cfi_def_cfa_offset 4
+ 1086              		.cfi_offset 4, -4
+ 1087 0006 CCB2     		uxtb	r4, r1
+ 1088              	.LVL117:
+ 247:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 1089              		.loc 1 247 27 discriminator 1 view .LVU307
+ 1090 0008 10F0030F 		tst	r0, #3
+ 1091 000c 20D1     		bne	.L108
+ 250:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 1092              		.loc 1 250 9 is_stmt 1 view .LVU308
+ 1093              	.LVL118:
+ 255:./UserSrc/Libs/uShell/ush_libc.c ****         {
+ 1094              		.loc 1 255 9 view .LVU309
+ 257:./UserSrc/Libs/uShell/ush_libc.c ****             buffer |= (buffer << 16);
+ 1095              		.loc 1 257 13 view .LVU310
+ 257:./UserSrc/Libs/uShell/ush_libc.c ****             buffer |= (buffer << 16);
+ 1096              		.loc 1 257 20 is_stmt 0 view .LVU311
+ 1097 000e 44EA0424 		orr	r4, r4, r4, lsl #8
+ 1098              	.LVL119:
+ 258:./UserSrc/Libs/uShell/ush_libc.c ****         }
+ 1099              		.loc 1 258 13 is_stmt 1 view .LVU312
+ 258:./UserSrc/Libs/uShell/ush_libc.c ****         }
+ 1100              		.loc 1 258 20 is_stmt 0 view .LVU313
+ 1101 0012 44EA0444 		orr	r4, r4, r4, lsl #16
+ 1102              	.LVL120:
+ 267:./UserSrc/Libs/uShell/ush_libc.c ****         {
+ 1103              		.loc 1 267 9 is_stmt 1 view .LVU314
+ 250:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 1104              		.loc 1 250 22 is_stmt 0 view .LVU315
+ 1105 0016 0346     		mov	r3, r0
+ 1106 0018 05E0     		b	.L101
+ 1107              	.LVL121:
+ 1108              	.L102:
+ 269:./UserSrc/Libs/uShell/ush_libc.c ****             *aligned_addr++ = buffer;
+ 1109              		.loc 1 269 13 is_stmt 1 view .LVU316
+ 269:./UserSrc/Libs/uShell/ush_libc.c ****             *aligned_addr++ = buffer;
+ 1110              		.loc 1 269 29 is_stmt 0 view .LVU317
+ 1111 001a 1C60     		str	r4, [r3]
+ 270:./UserSrc/Libs/uShell/ush_libc.c ****             *aligned_addr++ = buffer;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 32
+
+
+ 1112              		.loc 1 270 13 is_stmt 1 view .LVU318
+ 1113              	.LVL122:
+ 270:./UserSrc/Libs/uShell/ush_libc.c ****             *aligned_addr++ = buffer;
+ 1114              		.loc 1 270 29 is_stmt 0 view .LVU319
+ 1115 001c 5C60     		str	r4, [r3, #4]
+ 271:./UserSrc/Libs/uShell/ush_libc.c ****             *aligned_addr++ = buffer;
+ 1116              		.loc 1 271 13 is_stmt 1 view .LVU320
+ 1117              	.LVL123:
+ 271:./UserSrc/Libs/uShell/ush_libc.c ****             *aligned_addr++ = buffer;
+ 1118              		.loc 1 271 29 is_stmt 0 view .LVU321
+ 1119 001e 9C60     		str	r4, [r3, #8]
+ 272:./UserSrc/Libs/uShell/ush_libc.c ****             count -= 4 * LBLOCKSIZE;
+ 1120              		.loc 1 272 13 is_stmt 1 view .LVU322
+ 1121              	.LVL124:
+ 272:./UserSrc/Libs/uShell/ush_libc.c ****             count -= 4 * LBLOCKSIZE;
+ 1122              		.loc 1 272 29 is_stmt 0 view .LVU323
+ 1123 0020 DC60     		str	r4, [r3, #12]
+ 273:./UserSrc/Libs/uShell/ush_libc.c ****         }
+ 1124              		.loc 1 273 13 is_stmt 1 view .LVU324
+ 273:./UserSrc/Libs/uShell/ush_libc.c ****         }
+ 1125              		.loc 1 273 19 is_stmt 0 view .LVU325
+ 1126 0022 103A     		subs	r2, r2, #16
+ 1127              	.LVL125:
+ 272:./UserSrc/Libs/uShell/ush_libc.c ****             count -= 4 * LBLOCKSIZE;
+ 1128              		.loc 1 272 26 view .LVU326
+ 1129 0024 1033     		adds	r3, r3, #16
+ 1130              	.LVL126:
+ 1131              	.L101:
+ 267:./UserSrc/Libs/uShell/ush_libc.c ****         {
+ 1132              		.loc 1 267 22 is_stmt 1 view .LVU327
+ 1133 0026 0F2A     		cmp	r2, #15
+ 1134 0028 F7D8     		bhi	.L102
+ 267:./UserSrc/Libs/uShell/ush_libc.c ****         {
+ 1135              		.loc 1 267 22 is_stmt 0 view .LVU328
+ 1136 002a 02E0     		b	.L103
+ 1137              	.L104:
+ 278:./UserSrc/Libs/uShell/ush_libc.c ****             count -= LBLOCKSIZE;
+ 1138              		.loc 1 278 13 is_stmt 1 view .LVU329
+ 1139              	.LVL127:
+ 278:./UserSrc/Libs/uShell/ush_libc.c ****             count -= LBLOCKSIZE;
+ 1140              		.loc 1 278 29 is_stmt 0 view .LVU330
+ 1141 002c 43F8044B 		str	r4, [r3], #4
+ 1142              	.LVL128:
+ 279:./UserSrc/Libs/uShell/ush_libc.c ****         }
+ 1143              		.loc 1 279 13 is_stmt 1 view .LVU331
+ 279:./UserSrc/Libs/uShell/ush_libc.c ****         }
+ 1144              		.loc 1 279 19 is_stmt 0 view .LVU332
+ 1145 0030 043A     		subs	r2, r2, #4
+ 1146              	.LVL129:
+ 1147              	.L103:
+ 276:./UserSrc/Libs/uShell/ush_libc.c ****         {
+ 1148              		.loc 1 276 22 is_stmt 1 view .LVU333
+ 1149 0032 032A     		cmp	r2, #3
+ 1150 0034 FAD8     		bhi	.L104
+ 276:./UserSrc/Libs/uShell/ush_libc.c ****         {
+ 1151              		.loc 1 276 22 is_stmt 0 view .LVU334
+ 1152 0036 02E0     		b	.L105
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 33
+
+
+ 1153              	.LVL130:
+ 1154              	.L106:
+ 288:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ 1155              		.loc 1 288 9 is_stmt 1 view .LVU335
+ 288:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ 1156              		.loc 1 288 14 is_stmt 0 view .LVU336
+ 1157 0038 03F8011B 		strb	r1, [r3], #1
+ 1158              	.LVL131:
+ 286:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 1159              		.loc 1 286 17 view .LVU337
+ 1160 003c 6246     		mov	r2, ip
+ 1161              	.LVL132:
+ 1162              	.L105:
+ 286:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 1163              		.loc 1 286 12 is_stmt 1 view .LVU338
+ 286:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 1164              		.loc 1 286 17 is_stmt 0 view .LVU339
+ 1165 003e 02F1FF3C 		add	ip, r2, #-1
+ 1166              	.LVL133:
+ 286:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 1167              		.loc 1 286 12 view .LVU340
+ 1168 0042 002A     		cmp	r2, #0
+ 1169 0044 F8D1     		bne	.L106
+ 291:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 1170              		.loc 1 291 5 is_stmt 1 view .LVU341
+ 297:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 1171              		.loc 1 297 1 is_stmt 0 view .LVU342
+ 1172 0046 5DF8044B 		ldr	r4, [sp], #4
+ 1173              	.LCFI16:
+ 1174              		.cfi_restore 4
+ 1175              		.cfi_def_cfa_offset 0
+ 1176 004a 7047     		bx	lr
+ 1177              	.LVL134:
+ 1178              	.L107:
+ 241:./UserSrc/Libs/uShell/ush_libc.c ****     unsigned long buffer;
+ 1179              		.loc 1 241 11 view .LVU343
+ 1180 004c 0346     		mov	r3, r0
+ 1181 004e 04E0     		b	.L110
+ 1182              	.LVL135:
+ 1183              	.L108:
+ 1184              	.LCFI17:
+ 1185              		.cfi_def_cfa_offset 4
+ 1186              		.cfi_offset 4, -4
+ 241:./UserSrc/Libs/uShell/ush_libc.c ****     unsigned long buffer;
+ 1187              		.loc 1 241 11 view .LVU344
+ 1188 0050 0346     		mov	r3, r0
+ 1189 0052 F4E7     		b	.L105
+ 1190              	.LVL136:
+ 1191              	.L111:
+ 1192              	.LCFI18:
+ 1193              		.cfi_def_cfa_offset 0
+ 1194              		.cfi_restore 4
+ 288:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ 1195              		.loc 1 288 9 is_stmt 1 view .LVU345
+ 288:./UserSrc/Libs/uShell/ush_libc.c ****     }
+ 1196              		.loc 1 288 14 is_stmt 0 view .LVU346
+ 1197 0054 03F8011B 		strb	r1, [r3], #1
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 34
+
+
+ 1198              	.LVL137:
+ 286:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 1199              		.loc 1 286 17 view .LVU347
+ 1200 0058 6246     		mov	r2, ip
+ 1201              	.LVL138:
+ 1202              	.L110:
+ 286:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 1203              		.loc 1 286 12 is_stmt 1 view .LVU348
+ 286:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 1204              		.loc 1 286 17 is_stmt 0 view .LVU349
+ 1205 005a 02F1FF3C 		add	ip, r2, #-1
+ 1206              	.LVL139:
+ 286:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 1207              		.loc 1 286 12 view .LVU350
+ 1208 005e 002A     		cmp	r2, #0
+ 1209 0060 F8D1     		bne	.L111
+ 286:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 1210              		.loc 1 286 12 view .LVU351
+ 1211 0062 7047     		bx	lr
+ 1212              		.cfi_endproc
+ 1213              	.LFE13:
+ 1215              		.section	.text.ush_memcpy,"ax",%progbits
+ 1216              		.align	1
+ 1217              		.global	ush_memcpy
+ 1218              		.syntax unified
+ 1219              		.thumb
+ 1220              		.thumb_func
+ 1222              	ush_memcpy:
+ 1223              	.LVL140:
+ 1224              	.LFB14:
+ 300:./UserSrc/Libs/uShell/ush_libc.c **** #ifdef USH_USING_TINY_SIZE
+ 1225              		.loc 1 300 1 is_stmt 1 view -0
+ 1226              		.cfi_startproc
+ 1227              		@ args = 0, pretend = 0, frame = 0
+ 1228              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1229              		@ link register save eliminated.
+ 325:./UserSrc/Libs/uShell/ush_libc.c ****     char *src_ptr = (char *)src;
+ 1230              		.loc 1 325 5 view .LVU353
+ 326:./UserSrc/Libs/uShell/ush_libc.c ****     long *aligned_dst;
+ 1231              		.loc 1 326 5 view .LVU354
+ 327:./UserSrc/Libs/uShell/ush_libc.c ****     long *aligned_src;
+ 1232              		.loc 1 327 5 view .LVU355
+ 328:./UserSrc/Libs/uShell/ush_libc.c ****     int len = count;
+ 1233              		.loc 1 328 5 view .LVU356
+ 329:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 1234              		.loc 1 329 5 view .LVU357
+ 333:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 1235              		.loc 1 333 5 view .LVU358
+ 333:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 1236              		.loc 1 333 8 is_stmt 0 view .LVU359
+ 1237 0000 0F2A     		cmp	r2, #15
+ 1238 0002 2BD9     		bls	.L123
+ 333:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 1239              		.loc 1 333 29 discriminator 1 view .LVU360
+ 1240 0004 41EA0003 		orr	r3, r1, r0
+ 333:./UserSrc/Libs/uShell/ush_libc.c ****     {
+ 1241              		.loc 1 333 25 discriminator 1 view .LVU361
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 35
+
+
+ 1242 0008 13F0030F 		tst	r3, #3
+ 1243 000c 0FD0     		beq	.L124
+ 325:./UserSrc/Libs/uShell/ush_libc.c ****     char *src_ptr = (char *)src;
+ 1244              		.loc 1 325 11 view .LVU362
+ 1245 000e 0346     		mov	r3, r0
+ 1246 0010 2BE0     		b	.L126
+ 1247              	.LVL141:
+ 1248              	.L118:
+ 1249              	.LCFI19:
+ 1250              		.cfi_def_cfa_offset 4
+ 1251              		.cfi_offset 4, -4
+ 341:./UserSrc/Libs/uShell/ush_libc.c ****             *aligned_dst++ = *aligned_src++;
+ 1252              		.loc 1 341 13 is_stmt 1 view .LVU363
+ 341:./UserSrc/Libs/uShell/ush_libc.c ****             *aligned_dst++ = *aligned_src++;
+ 1253              		.loc 1 341 28 is_stmt 0 view .LVU364
+ 1254 0012 0C68     		ldr	r4, [r1]
+ 1255 0014 1C60     		str	r4, [r3]
+ 342:./UserSrc/Libs/uShell/ush_libc.c ****             *aligned_dst++ = *aligned_src++;
+ 1256              		.loc 1 342 13 is_stmt 1 view .LVU365
+ 1257              	.LVL142:
+ 342:./UserSrc/Libs/uShell/ush_libc.c ****             *aligned_dst++ = *aligned_src++;
+ 1258              		.loc 1 342 28 is_stmt 0 view .LVU366
+ 1259 0016 4C68     		ldr	r4, [r1, #4]
+ 1260 0018 5C60     		str	r4, [r3, #4]
+ 343:./UserSrc/Libs/uShell/ush_libc.c ****             *aligned_dst++ = *aligned_src++;
+ 1261              		.loc 1 343 13 is_stmt 1 view .LVU367
+ 1262              	.LVL143:
+ 343:./UserSrc/Libs/uShell/ush_libc.c ****             *aligned_dst++ = *aligned_src++;
+ 1263              		.loc 1 343 28 is_stmt 0 view .LVU368
+ 1264 001a 8C68     		ldr	r4, [r1, #8]
+ 1265 001c 9C60     		str	r4, [r3, #8]
+ 344:./UserSrc/Libs/uShell/ush_libc.c ****             len -= BIGBLOCKSIZE;
+ 1266              		.loc 1 344 13 is_stmt 1 view .LVU369
+ 1267              	.LVL144:
+ 344:./UserSrc/Libs/uShell/ush_libc.c ****             len -= BIGBLOCKSIZE;
+ 1268              		.loc 1 344 28 is_stmt 0 view .LVU370
+ 1269 001e CC68     		ldr	r4, [r1, #12]
+ 1270 0020 DC60     		str	r4, [r3, #12]
+ 345:./UserSrc/Libs/uShell/ush_libc.c ****         }
+ 1271              		.loc 1 345 13 is_stmt 1 view .LVU371
+ 345:./UserSrc/Libs/uShell/ush_libc.c ****         }
+ 1272              		.loc 1 345 17 is_stmt 0 view .LVU372
+ 1273 0022 103A     		subs	r2, r2, #16
+ 1274              	.LVL145:
+ 344:./UserSrc/Libs/uShell/ush_libc.c ****             len -= BIGBLOCKSIZE;
+ 1275              		.loc 1 344 42 view .LVU373
+ 1276 0024 1031     		adds	r1, r1, #16
+ 1277              	.LVL146:
+ 344:./UserSrc/Libs/uShell/ush_libc.c ****             len -= BIGBLOCKSIZE;
+ 1278              		.loc 1 344 25 view .LVU374
+ 1279 0026 1033     		adds	r3, r3, #16
+ 1280              	.LVL147:
+ 1281              	.L117:
+ 339:./UserSrc/Libs/uShell/ush_libc.c ****         {
+ 1282              		.loc 1 339 20 is_stmt 1 view .LVU375
+ 1283 0028 0F2A     		cmp	r2, #15
+ 1284 002a F2D8     		bhi	.L118
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 36
+
+
+ 339:./UserSrc/Libs/uShell/ush_libc.c ****         {
+ 1285              		.loc 1 339 20 is_stmt 0 view .LVU376
+ 1286 002c 07E0     		b	.L119
+ 1287              	.LVL148:
+ 1288              	.L124:
+ 1289              	.LCFI20:
+ 1290              		.cfi_def_cfa_offset 0
+ 1291              		.cfi_restore 4
+ 300:./UserSrc/Libs/uShell/ush_libc.c **** #ifdef USH_USING_TINY_SIZE
+ 1292              		.loc 1 300 1 view .LVU377
+ 1293 002e 10B4     		push	{r4}
+ 1294              	.LCFI21:
+ 1295              		.cfi_def_cfa_offset 4
+ 1296              		.cfi_offset 4, -4
+ 335:./UserSrc/Libs/uShell/ush_libc.c ****         aligned_src = (long *)src_ptr;
+ 1297              		.loc 1 335 21 view .LVU378
+ 1298 0030 0346     		mov	r3, r0
+ 1299 0032 F9E7     		b	.L117
+ 1300              	.LVL149:
+ 1301              	.L120:
+ 351:./UserSrc/Libs/uShell/ush_libc.c ****             len -= LITTLEBLOCKSIZE;
+ 1302              		.loc 1 351 13 is_stmt 1 view .LVU379
+ 351:./UserSrc/Libs/uShell/ush_libc.c ****             len -= LITTLEBLOCKSIZE;
+ 1303              		.loc 1 351 30 is_stmt 0 view .LVU380
+ 1304 0034 51F8044B 		ldr	r4, [r1], #4
+ 1305              	.LVL150:
+ 351:./UserSrc/Libs/uShell/ush_libc.c ****             len -= LITTLEBLOCKSIZE;
+ 1306              		.loc 1 351 28 view .LVU381
+ 1307 0038 43F8044B 		str	r4, [r3], #4
+ 1308              	.LVL151:
+ 352:./UserSrc/Libs/uShell/ush_libc.c ****         }
+ 1309              		.loc 1 352 13 is_stmt 1 view .LVU382
+ 352:./UserSrc/Libs/uShell/ush_libc.c ****         }
+ 1310              		.loc 1 352 17 is_stmt 0 view .LVU383
+ 1311 003c 043A     		subs	r2, r2, #4
+ 1312              	.LVL152:
+ 1313              	.L119:
+ 349:./UserSrc/Libs/uShell/ush_libc.c ****         {
+ 1314              		.loc 1 349 20 is_stmt 1 view .LVU384
+ 1315 003e 032A     		cmp	r2, #3
+ 1316 0040 F8D8     		bhi	.L120
+ 349:./UserSrc/Libs/uShell/ush_libc.c ****         {
+ 1317              		.loc 1 349 20 is_stmt 0 view .LVU385
+ 1318 0042 04E0     		b	.L121
+ 1319              	.LVL153:
+ 1320              	.L122:
+ 361:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 1321              		.loc 1 361 9 is_stmt 1 view .LVU386
+ 361:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 1322              		.loc 1 361 22 is_stmt 0 view .LVU387
+ 1323 0044 11F8012B 		ldrb	r2, [r1], #1	@ zero_extendqisi2
+ 1324              	.LVL154:
+ 361:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 1325              		.loc 1 361 20 view .LVU388
+ 1326 0048 03F8012B 		strb	r2, [r3], #1
+ 1327              	.LVL155:
+ 360:./UserSrc/Libs/uShell/ush_libc.c ****         *dst_ptr++ = *src_ptr++;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 37
+
+
+ 1328              		.loc 1 360 15 view .LVU389
+ 1329 004c 6246     		mov	r2, ip
+ 1330              	.LVL156:
+ 1331              	.L121:
+ 360:./UserSrc/Libs/uShell/ush_libc.c ****         *dst_ptr++ = *src_ptr++;
+ 1332              		.loc 1 360 12 is_stmt 1 view .LVU390
+ 360:./UserSrc/Libs/uShell/ush_libc.c ****         *dst_ptr++ = *src_ptr++;
+ 1333              		.loc 1 360 15 is_stmt 0 view .LVU391
+ 1334 004e 02F1FF3C 		add	ip, r2, #-1
+ 1335              	.LVL157:
+ 360:./UserSrc/Libs/uShell/ush_libc.c ****         *dst_ptr++ = *src_ptr++;
+ 1336              		.loc 1 360 12 view .LVU392
+ 1337 0052 002A     		cmp	r2, #0
+ 1338 0054 F6D1     		bne	.L122
+ 363:./UserSrc/Libs/uShell/ush_libc.c **** #undef UNALIGNED
+ 1339              		.loc 1 363 5 is_stmt 1 view .LVU393
+ 369:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 1340              		.loc 1 369 1 is_stmt 0 view .LVU394
+ 1341 0056 5DF8044B 		ldr	r4, [sp], #4
+ 1342              	.LCFI22:
+ 1343              		.cfi_restore 4
+ 1344              		.cfi_def_cfa_offset 0
+ 1345 005a 7047     		bx	lr
+ 1346              	.LVL158:
+ 1347              	.L123:
+ 325:./UserSrc/Libs/uShell/ush_libc.c ****     char *src_ptr = (char *)src;
+ 1348              		.loc 1 325 11 view .LVU395
+ 1349 005c 0346     		mov	r3, r0
+ 1350 005e 04E0     		b	.L126
+ 1351              	.LVL159:
+ 1352              	.L127:
+ 361:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 1353              		.loc 1 361 9 is_stmt 1 view .LVU396
+ 361:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 1354              		.loc 1 361 22 is_stmt 0 view .LVU397
+ 1355 0060 11F8012B 		ldrb	r2, [r1], #1	@ zero_extendqisi2
+ 1356              	.LVL160:
+ 361:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 1357              		.loc 1 361 20 view .LVU398
+ 1358 0064 03F8012B 		strb	r2, [r3], #1
+ 1359              	.LVL161:
+ 360:./UserSrc/Libs/uShell/ush_libc.c ****         *dst_ptr++ = *src_ptr++;
+ 1360              		.loc 1 360 15 view .LVU399
+ 1361 0068 6246     		mov	r2, ip
+ 1362              	.LVL162:
+ 1363              	.L126:
+ 360:./UserSrc/Libs/uShell/ush_libc.c ****         *dst_ptr++ = *src_ptr++;
+ 1364              		.loc 1 360 12 is_stmt 1 view .LVU400
+ 360:./UserSrc/Libs/uShell/ush_libc.c ****         *dst_ptr++ = *src_ptr++;
+ 1365              		.loc 1 360 15 is_stmt 0 view .LVU401
+ 1366 006a 02F1FF3C 		add	ip, r2, #-1
+ 1367              	.LVL163:
+ 360:./UserSrc/Libs/uShell/ush_libc.c ****         *dst_ptr++ = *src_ptr++;
+ 1368              		.loc 1 360 12 view .LVU402
+ 1369 006e 002A     		cmp	r2, #0
+ 1370 0070 F6D1     		bne	.L127
+ 360:./UserSrc/Libs/uShell/ush_libc.c ****         *dst_ptr++ = *src_ptr++;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 38
+
+
+ 1371              		.loc 1 360 12 view .LVU403
+ 1372 0072 7047     		bx	lr
+ 1373              		.cfi_endproc
+ 1374              	.LFE14:
+ 1376              		.section	.text.ush_memcmp,"ax",%progbits
+ 1377              		.align	1
+ 1378              		.global	ush_memcmp
+ 1379              		.syntax unified
+ 1380              		.thumb
+ 1381              		.thumb_func
+ 1383              	ush_memcmp:
+ 1384              	.LVL164:
+ 1385              	.LFB15:
+ 372:./UserSrc/Libs/uShell/ush_libc.c ****     const uint8_t *su1, *su2;
+ 1386              		.loc 1 372 1 is_stmt 1 view -0
+ 1387              		.cfi_startproc
+ 1388              		@ args = 0, pretend = 0, frame = 0
+ 1389              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1390              		@ link register save eliminated.
+ 372:./UserSrc/Libs/uShell/ush_libc.c ****     const uint8_t *su1, *su2;
+ 1391              		.loc 1 372 1 is_stmt 0 view .LVU405
+ 1392 0000 8446     		mov	ip, r0
+ 373:./UserSrc/Libs/uShell/ush_libc.c ****     int res = 0;
+ 1393              		.loc 1 373 5 is_stmt 1 view .LVU406
+ 374:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 1394              		.loc 1 374 5 view .LVU407
+ 1395              	.LVL165:
+ 376:./UserSrc/Libs/uShell/ush_libc.c ****         if ((res = *su1 - *su2) != 0)
+ 1396              		.loc 1 376 5 view .LVU408
+ 374:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 1397              		.loc 1 374 9 is_stmt 0 view .LVU409
+ 1398 0002 0020     		movs	r0, #0
+ 1399              	.LVL166:
+ 376:./UserSrc/Libs/uShell/ush_libc.c ****         if ((res = *su1 - *su2) != 0)
+ 1400              		.loc 1 376 5 view .LVU410
+ 1401 0004 03E0     		b	.L131
+ 1402              	.LVL167:
+ 1403              	.L134:
+ 376:./UserSrc/Libs/uShell/ush_libc.c ****         if ((res = *su1 - *su2) != 0)
+ 1404              		.loc 1 376 53 is_stmt 1 discriminator 2 view .LVU411
+ 376:./UserSrc/Libs/uShell/ush_libc.c ****         if ((res = *su1 - *su2) != 0)
+ 1405              		.loc 1 376 41 is_stmt 0 discriminator 2 view .LVU412
+ 1406 0006 0CF1010C 		add	ip, ip, #1
+ 1407              	.LVL168:
+ 376:./UserSrc/Libs/uShell/ush_libc.c ****         if ((res = *su1 - *su2) != 0)
+ 1408              		.loc 1 376 48 discriminator 2 view .LVU413
+ 1409 000a 0131     		adds	r1, r1, #1
+ 1410              	.LVL169:
+ 376:./UserSrc/Libs/uShell/ush_libc.c ****         if ((res = *su1 - *su2) != 0)
+ 1411              		.loc 1 376 60 discriminator 2 view .LVU414
+ 1412 000c 013A     		subs	r2, r2, #1
+ 1413              	.LVL170:
+ 1414              	.L131:
+ 376:./UserSrc/Libs/uShell/ush_libc.c ****         if ((res = *su1 - *su2) != 0)
+ 1415              		.loc 1 376 32 is_stmt 1 discriminator 1 view .LVU415
+ 1416 000e 22B1     		cbz	r2, .L130
+ 377:./UserSrc/Libs/uShell/ush_libc.c ****             break;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 39
+
+
+ 1417              		.loc 1 377 9 view .LVU416
+ 377:./UserSrc/Libs/uShell/ush_libc.c ****             break;
+ 1418              		.loc 1 377 20 is_stmt 0 view .LVU417
+ 1419 0010 9CF80030 		ldrb	r3, [ip]	@ zero_extendqisi2
+ 377:./UserSrc/Libs/uShell/ush_libc.c ****             break;
+ 1420              		.loc 1 377 27 view .LVU418
+ 1421 0014 0878     		ldrb	r0, [r1]	@ zero_extendqisi2
+ 1422              	.LVL171:
+ 377:./UserSrc/Libs/uShell/ush_libc.c ****             break;
+ 1423              		.loc 1 377 12 view .LVU419
+ 1424 0016 181A     		subs	r0, r3, r0
+ 1425              	.LVL172:
+ 377:./UserSrc/Libs/uShell/ush_libc.c ****             break;
+ 1426              		.loc 1 377 12 view .LVU420
+ 1427 0018 F5D0     		beq	.L134
+ 1428              	.LVL173:
+ 1429              	.L130:
+ 381:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 1430              		.loc 1 381 1 view .LVU421
+ 1431 001a 7047     		bx	lr
+ 1432              		.cfi_endproc
+ 1433              	.LFE15:
+ 1435              		.section	.text.ush_strtol,"ax",%progbits
+ 1436              		.align	1
+ 1437              		.global	ush_strtol
+ 1438              		.syntax unified
+ 1439              		.thumb
+ 1440              		.thumb_func
+ 1442              	ush_strtol:
+ 1443              	.LVL174:
+ 1444              	.LFB17:
+ 412:./UserSrc/Libs/uShell/ush_libc.c ****     if(*str=='-')
+ 1445              		.loc 1 412 1 is_stmt 1 view -0
+ 1446              		.cfi_startproc
+ 1447              		@ args = 0, pretend = 0, frame = 0
+ 1448              		@ frame_needed = 0, uses_anonymous_args = 0
+ 412:./UserSrc/Libs/uShell/ush_libc.c ****     if(*str=='-')
+ 1449              		.loc 1 412 1 is_stmt 0 view .LVU423
+ 1450 0000 08B5     		push	{r3, lr}
+ 1451              	.LCFI23:
+ 1452              		.cfi_def_cfa_offset 8
+ 1453              		.cfi_offset 3, -8
+ 1454              		.cfi_offset 14, -4
+ 413:./UserSrc/Libs/uShell/ush_libc.c **** 		return -ush_strtoul(str+1,endptr,base);
+ 1455              		.loc 1 413 5 is_stmt 1 view .LVU424
+ 413:./UserSrc/Libs/uShell/ush_libc.c **** 		return -ush_strtoul(str+1,endptr,base);
+ 1456              		.loc 1 413 8 is_stmt 0 view .LVU425
+ 1457 0002 0378     		ldrb	r3, [r0]	@ zero_extendqisi2
+ 413:./UserSrc/Libs/uShell/ush_libc.c **** 		return -ush_strtoul(str+1,endptr,base);
+ 1458              		.loc 1 413 7 view .LVU426
+ 1459 0004 2D2B     		cmp	r3, #45
+ 1460 0006 02D0     		beq	.L139
+ 415:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 1461              		.loc 1 415 2 is_stmt 1 view .LVU427
+ 415:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 1462              		.loc 1 415 9 is_stmt 0 view .LVU428
+ 1463 0008 FFF7FEFF 		bl	ush_strtoul
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 40
+
+
+ 1464              	.LVL175:
+ 1465              	.L135:
+ 416:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 1466              		.loc 1 416 1 view .LVU429
+ 1467 000c 08BD     		pop	{r3, pc}
+ 1468              	.LVL176:
+ 1469              	.L139:
+ 414:./UserSrc/Libs/uShell/ush_libc.c **** 	return ush_strtoul(str,endptr,base);
+ 1470              		.loc 1 414 3 is_stmt 1 view .LVU430
+ 414:./UserSrc/Libs/uShell/ush_libc.c **** 	return ush_strtoul(str,endptr,base);
+ 1471              		.loc 1 414 11 is_stmt 0 view .LVU431
+ 1472 000e 0130     		adds	r0, r0, #1
+ 1473              	.LVL177:
+ 414:./UserSrc/Libs/uShell/ush_libc.c **** 	return ush_strtoul(str,endptr,base);
+ 1474              		.loc 1 414 11 view .LVU432
+ 1475 0010 FFF7FEFF 		bl	ush_strtoul
+ 1476              	.LVL178:
+ 414:./UserSrc/Libs/uShell/ush_libc.c **** 	return ush_strtoul(str,endptr,base);
+ 1477              		.loc 1 414 10 discriminator 1 view .LVU433
+ 1478 0014 4042     		rsbs	r0, r0, #0
+ 414:./UserSrc/Libs/uShell/ush_libc.c **** 	return ush_strtoul(str,endptr,base);
+ 1479              		.loc 1 414 10 view .LVU434
+ 1480 0016 F9E7     		b	.L135
+ 1481              		.cfi_endproc
+ 1482              	.LFE17:
+ 1484              		.section	.text.ush_strtoll,"ax",%progbits
+ 1485              		.align	1
+ 1486              		.global	ush_strtoll
+ 1487              		.syntax unified
+ 1488              		.thumb
+ 1489              		.thumb_func
+ 1491              	ush_strtoll:
+ 1492              	.LVL179:
+ 1493              	.LFB19:
+ 445:./UserSrc/Libs/uShell/ush_libc.c **** 
+ 446:./UserSrc/Libs/uShell/ush_libc.c **** long long ush_strtoll(const char *cp,char **endp,unsigned int base)
+ 447:./UserSrc/Libs/uShell/ush_libc.c **** {
+ 1494              		.loc 1 447 1 is_stmt 1 view -0
+ 1495              		.cfi_startproc
+ 1496              		@ args = 0, pretend = 0, frame = 0
+ 1497              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1498              		.loc 1 447 1 is_stmt 0 view .LVU436
+ 1499 0000 08B5     		push	{r3, lr}
+ 1500              	.LCFI24:
+ 1501              		.cfi_def_cfa_offset 8
+ 1502              		.cfi_offset 3, -8
+ 1503              		.cfi_offset 14, -4
+ 448:./UserSrc/Libs/uShell/ush_libc.c **** 	if(*cp=='-')
+ 1504              		.loc 1 448 2 is_stmt 1 view .LVU437
+ 1505              		.loc 1 448 5 is_stmt 0 view .LVU438
+ 1506 0002 0378     		ldrb	r3, [r0]	@ zero_extendqisi2
+ 1507              		.loc 1 448 4 view .LVU439
+ 1508 0004 2D2B     		cmp	r3, #45
+ 1509 0006 02D0     		beq	.L144
+ 449:./UserSrc/Libs/uShell/ush_libc.c **** 		return -ush_strtoull(cp+1,endp,base);
+ 450:./UserSrc/Libs/uShell/ush_libc.c **** 	return ush_strtoull(cp,endp,base);
+ 1510              		.loc 1 450 2 is_stmt 1 view .LVU440
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 41
+
+
+ 1511              		.loc 1 450 9 is_stmt 0 view .LVU441
+ 1512 0008 FFF7FEFF 		bl	ush_strtoull
+ 1513              	.LVL180:
+ 1514              	.L140:
+ 451:./UserSrc/Libs/uShell/ush_libc.c **** }
+ 1515              		.loc 1 451 1 view .LVU442
+ 1516 000c 08BD     		pop	{r3, pc}
+ 1517              	.LVL181:
+ 1518              	.L144:
+ 449:./UserSrc/Libs/uShell/ush_libc.c **** 		return -ush_strtoull(cp+1,endp,base);
+ 1519              		.loc 1 449 3 is_stmt 1 view .LVU443
+ 449:./UserSrc/Libs/uShell/ush_libc.c **** 		return -ush_strtoull(cp+1,endp,base);
+ 1520              		.loc 1 449 11 is_stmt 0 view .LVU444
+ 1521 000e 0130     		adds	r0, r0, #1
+ 1522              	.LVL182:
+ 449:./UserSrc/Libs/uShell/ush_libc.c **** 		return -ush_strtoull(cp+1,endp,base);
+ 1523              		.loc 1 449 11 view .LVU445
+ 1524 0010 FFF7FEFF 		bl	ush_strtoull
+ 1525              	.LVL183:
+ 449:./UserSrc/Libs/uShell/ush_libc.c **** 		return -ush_strtoull(cp+1,endp,base);
+ 1526              		.loc 1 449 10 discriminator 1 view .LVU446
+ 1527 0014 4042     		negs	r0, r0
+ 1528 0016 61EB4101 		sbc	r1, r1, r1, lsl #1
+ 449:./UserSrc/Libs/uShell/ush_libc.c **** 		return -ush_strtoull(cp+1,endp,base);
+ 1529              		.loc 1 449 10 view .LVU447
+ 1530 001a F7E7     		b	.L140
+ 1531              		.cfi_endproc
+ 1532              	.LFE19:
+ 1534              		.global	_ctype
+ 1535              		.section	.data._ctype,"aw"
+ 1536              		.align	2
+ 1539              	_ctype:
+ 1540 0000 08080808 		.ascii	"\010\010\010\010\010\010\010\010\010(((((\010\010\010"
+ 1540      08080808 
+ 1540      08282828 
+ 1540      28280808 
+ 1540      08
+ 1541 0011 08080808 		.ascii	"\010\010\010\010\010\010\010\010\010\010\010\010\010"
+ 1541      08080808 
+ 1541      08080808 
+ 1541      08
+ 1542 001e 0808A010 		.ascii	"\010\010\240\020\020\020\020\020\020\020\020\020\020"
+ 1542      10101010 
+ 1542      10101010 
+ 1542      10
+ 1543 002b 10101010 		.ascii	"\020\020\020\020\020\004\004\004\004\004\004\004\004"
+ 1543      10040404 
+ 1543      04040404 
+ 1543      04
+ 1544 0038 04041010 		.ascii	"\004\004\020\020\020\020\020\020\020AAAAAA\001\001\001"
+ 1544      10101010 
+ 1544      10414141 
+ 1544      41414101 
+ 1544      0101
+ 1545 004a 01010101 		.ascii	"\001\001\001\001\001\001\001\001\001\001\001\001\001"
+ 1545      01010101 
+ 1545      01010101 
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 42
+
+
+ 1545      01
+ 1546 0057 01010101 		.ascii	"\001\001\001\001\020\020\020\020\020\020BBBBBB\002\002"
+ 1546      10101010 
+ 1546      10104242 
+ 1546      42424242 
+ 1546      0202
+ 1547 0069 02020202 		.ascii	"\002\002\002\002\002\002\002\002\002\002\002\002\002"
+ 1547      02020202 
+ 1547      02020202 
+ 1547      02
+ 1548 0076 02020202 		.ascii	"\002\002\002\002\002\020\020\020\020\010\000\000\000"
+ 1548      02101010 
+ 1548      10080000 
+ 1548      00
+ 1549 0083 00000000 		.ascii	"\000\000\000\000\000\000\000\000\000\000\000\000\000"
+ 1549      00000000 
+ 1549      00000000 
+ 1549      00
+ 1550 0090 00000000 		.ascii	"\000\000\000\000\000\000\000\000\000\000\000\000\000"
+ 1550      00000000 
+ 1550      00000000 
+ 1550      00
+ 1551 009d 000000A0 		.ascii	"\000\000\000\240\020\020\020\020\020\020\020\020\020"
+ 1551      10101010 
+ 1551      10101010 
+ 1551      10
+ 1552 00aa 10101010 		.ascii	"\020\020\020\020\020\020\020\020\020\020\020\020\020"
+ 1552      10101010 
+ 1552      10101010 
+ 1552      10
+ 1553 00b7 10101010 		.ascii	"\020\020\020\020\020\020\020\020\020\001\001\001\001"
+ 1553      10101010 
+ 1553      10010101 
+ 1553      01
+ 1554 00c4 01010101 		.ascii	"\001\001\001\001\001\001\001\001\001\001\001\001\001"
+ 1554      01010101 
+ 1554      01010101 
+ 1554      01
+ 1555 00d1 01010101 		.ascii	"\001\001\001\001\001\001\020\001\001\001\001\001\001"
+ 1555      01011001 
+ 1555      01010101 
+ 1555      01
+ 1556 00de 01020202 		.ascii	"\001\002\002\002\002\002\002\002\002\002\002\002\002"
+ 1556      02020202 
+ 1556      02020202 
+ 1556      02
+ 1557 00eb 02020202 		.ascii	"\002\002\002\002\002\002\002\002\002\002\002\002\020"
+ 1557      02020202 
+ 1557      02020202 
+ 1557      10
+ 1558 00f8 02020202 		.ascii	"\002\002\002\002\002\002\002\002"
+ 1558      02020202 
+ 1559              		.text
+ 1560              	.Letext0:
+ 1561              		.file 2 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/ma
+ 1562              		.file 3 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/sy
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s 			page 43
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 ush_libc.c
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:20     .text.tolower:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:26     .text.tolower:00000000 tolower
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:66     .text.tolower:00000014 $d
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:1539   .data._ctype:00000000 _ctype
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:71     .text.toupper:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:77     .text.toupper:00000000 toupper
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:117    .text.toupper:00000014 $d
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:122    .text.ush_strtoul:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:127    .text.ush_strtoul:00000000 ush_strtoul
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:296    .text.ush_strtoul:0000008c $d
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:301    .text.ush_strtoull:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:306    .text.ush_strtoull:00000000 ush_strtoull
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:472    .text.ush_strtoull:000000a0 $d
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:477    .text.ush_strncmp:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:483    .text.ush_strncmp:00000000 ush_strncmp
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:554    .text.ush_strcmp:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:560    .text.ush_strcmp:00000000 ush_strcmp
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:602    .text.ush_strnlen:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:608    .text.ush_strnlen:00000000 ush_strnlen
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:649    .text.ush_strlen:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:655    .text.ush_strlen:00000000 ush_strlen
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:691    .text.ush_strncpy:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:697    .text.ush_strncpy:00000000 ush_strncpy
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:774    .text.ush_strcpy:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:780    .text.ush_strcpy:00000000 ush_strcpy
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:817    .text.ush_strcat:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:823    .text.ush_strcat:00000000 ush_strcat
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:878    .text.ush_strncat:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:884    .text.ush_strncat:00000000 ush_strncat
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:969    .text.ush_memmove:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:975    .text.ush_memmove:00000000 ush_memmove
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:1059   .text.ush_memset:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:1065   .text.ush_memset:00000000 ush_memset
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:1216   .text.ush_memcpy:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:1222   .text.ush_memcpy:00000000 ush_memcpy
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:1377   .text.ush_memcmp:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:1383   .text.ush_memcmp:00000000 ush_memcmp
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:1436   .text.ush_strtol:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:1442   .text.ush_strtol:00000000 ush_strtol
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:1485   .text.ush_strtoll:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:1491   .text.ush_strtoll:00000000 ush_strtoll
+C:\Users\HP\AppData\Local\Temp\ccJVdx6V.s:1536   .data._ctype:00000000 $d
+
+NO UNDEFINED SYMBOLS

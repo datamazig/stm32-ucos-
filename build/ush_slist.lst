@@ -1,0 +1,493 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccbimEfi.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"ush_slist.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/Libs/uShell/ush_slist.c"
+  19              		.section	.text.SList_init,"ax",%progbits
+  20              		.align	1
+  21              		.global	SList_init
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	SList_init:
+  27              	.LVL0:
+  28              	.LFB0:
+   1:./UserSrc/Libs/uShell/ush_slist.c **** /*****************************************************************************
+   2:./UserSrc/Libs/uShell/ush_slist.c ****  ** File:
+   3:./UserSrc/Libs/uShell/ush_slist.c ****  **   $Id: ush_slist.c 1.0 2020/12/08 14:56:35EST thanhnt Exp  $
+   4:./UserSrc/Libs/uShell/ush_slist.c ****  **
+   5:./UserSrc/Libs/uShell/ush_slist.c ****  **  This software was created by VHT MbedTeam and may be used, distributed
+   6:./UserSrc/Libs/uShell/ush_slist.c ****  **  and modified only pursuant to the terms of that agreement.
+   7:./UserSrc/Libs/uShell/ush_slist.c ****  **
+   8:./UserSrc/Libs/uShell/ush_slist.c ****  ** Purpose: 
+   9:./UserSrc/Libs/uShell/ush_slist.c ****  **     This file contains the Single List functions implement.
+  10:./UserSrc/Libs/uShell/ush_slist.c ****  **
+  11:./UserSrc/Libs/uShell/ush_slist.c ****  ** References:
+  12:./UserSrc/Libs/uShell/ush_slist.c ****  **   
+  13:./UserSrc/Libs/uShell/ush_slist.c ****  ** Notes:
+  14:./UserSrc/Libs/uShell/ush_slist.c ****  **
+  15:./UserSrc/Libs/uShell/ush_slist.c ****  **   $Log: ush_slist.c  $
+  16:./UserSrc/Libs/uShell/ush_slist.c ****  **   Revision 1.0 2020/12/08 14:56:35EST thanhnt 
+  17:./UserSrc/Libs/uShell/ush_slist.c ****  **   Implement the lib.
+  18:./UserSrc/Libs/uShell/ush_slist.c ****  *****************************************************************************/
+  19:./UserSrc/Libs/uShell/ush_slist.c **** #include "ush_slist.h"
+  20:./UserSrc/Libs/uShell/ush_slist.c **** 
+  21:./UserSrc/Libs/uShell/ush_slist.c **** void SList_init(SList_t *l)
+  22:./UserSrc/Libs/uShell/ush_slist.c **** {
+  29              		.loc 1 22 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  23:./UserSrc/Libs/uShell/ush_slist.c ****     l->next = NULL;
+  34              		.loc 1 23 5 view .LVU1
+  35              		.loc 1 23 13 is_stmt 0 view .LVU2
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccbimEfi.s 			page 2
+
+
+  36 0000 0023     		movs	r3, #0
+  37 0002 0360     		str	r3, [r0]
+  24:./UserSrc/Libs/uShell/ush_slist.c **** }
+  38              		.loc 1 24 1 view .LVU3
+  39 0004 7047     		bx	lr
+  40              		.cfi_endproc
+  41              	.LFE0:
+  43              		.section	.text.SList_append,"ax",%progbits
+  44              		.align	1
+  45              		.global	SList_append
+  46              		.syntax unified
+  47              		.thumb
+  48              		.thumb_func
+  50              	SList_append:
+  51              	.LFB1:
+  25:./UserSrc/Libs/uShell/ush_slist.c **** 
+  26:./UserSrc/Libs/uShell/ush_slist.c **** void SList_append(SList_t *l, SList_t *n)
+  27:./UserSrc/Libs/uShell/ush_slist.c **** {
+  52              		.loc 1 27 1 is_stmt 1 view -0
+  53              		.cfi_startproc
+  54              		@ args = 0, pretend = 0, frame = 0
+  55              		@ frame_needed = 0, uses_anonymous_args = 0
+  56              		@ link register save eliminated.
+  57              	.LVL1:
+  58              	.L3:
+  28:./UserSrc/Libs/uShell/ush_slist.c ****     SList_t *node;
+  29:./UserSrc/Libs/uShell/ush_slist.c **** 
+  30:./UserSrc/Libs/uShell/ush_slist.c ****     node = l;
+  31:./UserSrc/Libs/uShell/ush_slist.c ****     while (node->next) node = node->next;
+  59              		.loc 1 31 12 discriminator 1 view .LVU5
+  60 0000 0346     		mov	r3, r0
+  61              	.LVL2:
+  62              		.loc 1 31 16 is_stmt 0 discriminator 1 view .LVU6
+  63 0002 0068     		ldr	r0, [r0]
+  64              		.loc 1 31 12 discriminator 1 view .LVU7
+  65 0004 0028     		cmp	r0, #0
+  66 0006 FBD1     		bne	.L3
+  32:./UserSrc/Libs/uShell/ush_slist.c **** 
+  33:./UserSrc/Libs/uShell/ush_slist.c ****     /* append the node to the tail */
+  34:./UserSrc/Libs/uShell/ush_slist.c ****     node->next = n;
+  67              		.loc 1 34 5 is_stmt 1 view .LVU8
+  68              		.loc 1 34 16 is_stmt 0 view .LVU9
+  69 0008 1960     		str	r1, [r3]
+  35:./UserSrc/Libs/uShell/ush_slist.c ****     n->next = NULL;
+  70              		.loc 1 35 5 is_stmt 1 view .LVU10
+  71              		.loc 1 35 13 is_stmt 0 view .LVU11
+  72 000a 0023     		movs	r3, #0
+  73              	.LVL3:
+  74              		.loc 1 35 13 view .LVU12
+  75 000c 0B60     		str	r3, [r1]
+  36:./UserSrc/Libs/uShell/ush_slist.c **** }
+  76              		.loc 1 36 1 view .LVU13
+  77 000e 7047     		bx	lr
+  78              		.cfi_endproc
+  79              	.LFE1:
+  81              		.section	.text.SList_insert,"ax",%progbits
+  82              		.align	1
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccbimEfi.s 			page 3
+
+
+  83              		.global	SList_insert
+  84              		.syntax unified
+  85              		.thumb
+  86              		.thumb_func
+  88              	SList_insert:
+  89              	.LVL4:
+  90              	.LFB2:
+  37:./UserSrc/Libs/uShell/ush_slist.c **** 
+  38:./UserSrc/Libs/uShell/ush_slist.c **** void SList_insert(SList_t *l, SList_t *n)
+  39:./UserSrc/Libs/uShell/ush_slist.c **** {
+  91              		.loc 1 39 1 is_stmt 1 view -0
+  92              		.cfi_startproc
+  93              		@ args = 0, pretend = 0, frame = 0
+  94              		@ frame_needed = 0, uses_anonymous_args = 0
+  95              		@ link register save eliminated.
+  40:./UserSrc/Libs/uShell/ush_slist.c ****     n->next = l->next;
+  96              		.loc 1 40 5 view .LVU15
+  97              		.loc 1 40 16 is_stmt 0 view .LVU16
+  98 0000 0368     		ldr	r3, [r0]
+  99              		.loc 1 40 13 view .LVU17
+ 100 0002 0B60     		str	r3, [r1]
+  41:./UserSrc/Libs/uShell/ush_slist.c ****     l->next = n;
+ 101              		.loc 1 41 5 is_stmt 1 view .LVU18
+ 102              		.loc 1 41 13 is_stmt 0 view .LVU19
+ 103 0004 0160     		str	r1, [r0]
+  42:./UserSrc/Libs/uShell/ush_slist.c **** }
+ 104              		.loc 1 42 1 view .LVU20
+ 105 0006 7047     		bx	lr
+ 106              		.cfi_endproc
+ 107              	.LFE2:
+ 109              		.section	.text.SList_len,"ax",%progbits
+ 110              		.align	1
+ 111              		.global	SList_len
+ 112              		.syntax unified
+ 113              		.thumb
+ 114              		.thumb_func
+ 116              	SList_len:
+ 117              	.LVL5:
+ 118              	.LFB3:
+  43:./UserSrc/Libs/uShell/ush_slist.c **** 
+  44:./UserSrc/Libs/uShell/ush_slist.c **** unsigned int SList_len(const SList_t *l)
+  45:./UserSrc/Libs/uShell/ush_slist.c **** {
+ 119              		.loc 1 45 1 is_stmt 1 view -0
+ 120              		.cfi_startproc
+ 121              		@ args = 0, pretend = 0, frame = 0
+ 122              		@ frame_needed = 0, uses_anonymous_args = 0
+ 123              		@ link register save eliminated.
+  46:./UserSrc/Libs/uShell/ush_slist.c ****     unsigned int len = 0;
+ 124              		.loc 1 46 5 view .LVU22
+  47:./UserSrc/Libs/uShell/ush_slist.c ****     const SList_t *list = l->next;
+ 125              		.loc 1 47 5 view .LVU23
+ 126              		.loc 1 47 20 is_stmt 0 view .LVU24
+ 127 0000 0368     		ldr	r3, [r0]
+ 128              	.LVL6:
+  48:./UserSrc/Libs/uShell/ush_slist.c ****     while (list != NULL)
+ 129              		.loc 1 48 5 is_stmt 1 view .LVU25
+  46:./UserSrc/Libs/uShell/ush_slist.c ****     unsigned int len = 0;
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccbimEfi.s 			page 4
+
+
+ 130              		.loc 1 46 18 is_stmt 0 view .LVU26
+ 131 0002 0020     		movs	r0, #0
+ 132              	.LVL7:
+ 133              		.loc 1 48 11 view .LVU27
+ 134 0004 01E0     		b	.L6
+ 135              	.LVL8:
+ 136              	.L7:
+  49:./UserSrc/Libs/uShell/ush_slist.c ****     {
+  50:./UserSrc/Libs/uShell/ush_slist.c ****         list = list->next;
+ 137              		.loc 1 50 9 is_stmt 1 view .LVU28
+ 138              		.loc 1 50 14 is_stmt 0 view .LVU29
+ 139 0006 1B68     		ldr	r3, [r3]
+ 140              	.LVL9:
+  51:./UserSrc/Libs/uShell/ush_slist.c ****         len ++;
+ 141              		.loc 1 51 9 is_stmt 1 view .LVU30
+ 142              		.loc 1 51 13 is_stmt 0 view .LVU31
+ 143 0008 0130     		adds	r0, r0, #1
+ 144              	.LVL10:
+ 145              	.L6:
+  48:./UserSrc/Libs/uShell/ush_slist.c ****     while (list != NULL)
+ 146              		.loc 1 48 17 is_stmt 1 view .LVU32
+ 147 000a 002B     		cmp	r3, #0
+ 148 000c FBD1     		bne	.L7
+  52:./UserSrc/Libs/uShell/ush_slist.c ****     }
+  53:./UserSrc/Libs/uShell/ush_slist.c **** 
+  54:./UserSrc/Libs/uShell/ush_slist.c ****     return len;
+ 149              		.loc 1 54 5 view .LVU33
+  55:./UserSrc/Libs/uShell/ush_slist.c **** }
+ 150              		.loc 1 55 1 is_stmt 0 view .LVU34
+ 151 000e 7047     		bx	lr
+ 152              		.cfi_endproc
+ 153              	.LFE3:
+ 155              		.section	.text.SList_remove,"ax",%progbits
+ 156              		.align	1
+ 157              		.global	SList_remove
+ 158              		.syntax unified
+ 159              		.thumb
+ 160              		.thumb_func
+ 162              	SList_remove:
+ 163              	.LVL11:
+ 164              	.LFB4:
+  56:./UserSrc/Libs/uShell/ush_slist.c **** 
+  57:./UserSrc/Libs/uShell/ush_slist.c **** SList_t *SList_remove(SList_t *l, SList_t *n)
+  58:./UserSrc/Libs/uShell/ush_slist.c **** {
+ 165              		.loc 1 58 1 is_stmt 1 view -0
+ 166              		.cfi_startproc
+ 167              		@ args = 0, pretend = 0, frame = 0
+ 168              		@ frame_needed = 0, uses_anonymous_args = 0
+ 169              		@ link register save eliminated.
+  59:./UserSrc/Libs/uShell/ush_slist.c ****     /* remove slist head */
+  60:./UserSrc/Libs/uShell/ush_slist.c ****     SList_t *node = l;
+ 170              		.loc 1 60 5 view .LVU36
+  61:./UserSrc/Libs/uShell/ush_slist.c ****     while (node->next && node->next != n) node = node->next;
+ 171              		.loc 1 61 5 view .LVU37
+  60:./UserSrc/Libs/uShell/ush_slist.c ****     while (node->next && node->next != n) node = node->next;
+ 172              		.loc 1 60 14 is_stmt 0 view .LVU38
+ 173 0000 0346     		mov	r3, r0
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccbimEfi.s 			page 5
+
+
+ 174              	.LVL12:
+ 175              	.L10:
+ 176              		.loc 1 61 23 is_stmt 1 discriminator 1 view .LVU39
+ 177 0002 1A46     		mov	r2, r3
+ 178              		.loc 1 61 16 is_stmt 0 discriminator 1 view .LVU40
+ 179 0004 1B68     		ldr	r3, [r3]
+ 180              	.LVL13:
+ 181              		.loc 1 61 23 discriminator 1 view .LVU41
+ 182 0006 0BB1     		cbz	r3, .L9
+ 183              		.loc 1 61 23 discriminator 2 view .LVU42
+ 184 0008 8B42     		cmp	r3, r1
+ 185 000a FAD1     		bne	.L10
+ 186              	.L9:
+  62:./UserSrc/Libs/uShell/ush_slist.c **** 
+  63:./UserSrc/Libs/uShell/ush_slist.c ****     /* remove node */
+  64:./UserSrc/Libs/uShell/ush_slist.c ****     if (node->next != (SList_t *)0) node->next = node->next->next;
+ 187              		.loc 1 64 5 is_stmt 1 view .LVU43
+ 188              		.loc 1 64 8 is_stmt 0 view .LVU44
+ 189 000c 0BB1     		cbz	r3, .L11
+ 190              		.loc 1 64 37 is_stmt 1 discriminator 1 view .LVU45
+ 191              		.loc 1 64 60 is_stmt 0 discriminator 1 view .LVU46
+ 192 000e 1B68     		ldr	r3, [r3]
+ 193              		.loc 1 64 48 discriminator 1 view .LVU47
+ 194 0010 1360     		str	r3, [r2]
+ 195              	.L11:
+  65:./UserSrc/Libs/uShell/ush_slist.c **** 
+  66:./UserSrc/Libs/uShell/ush_slist.c ****     return l;
+ 196              		.loc 1 66 5 is_stmt 1 view .LVU48
+  67:./UserSrc/Libs/uShell/ush_slist.c **** }
+ 197              		.loc 1 67 1 is_stmt 0 view .LVU49
+ 198 0012 7047     		bx	lr
+ 199              		.cfi_endproc
+ 200              	.LFE4:
+ 202              		.section	.text.SList_first,"ax",%progbits
+ 203              		.align	1
+ 204              		.global	SList_first
+ 205              		.syntax unified
+ 206              		.thumb
+ 207              		.thumb_func
+ 209              	SList_first:
+ 210              	.LVL14:
+ 211              	.LFB5:
+  68:./UserSrc/Libs/uShell/ush_slist.c **** 
+  69:./UserSrc/Libs/uShell/ush_slist.c **** SList_t *SList_first(SList_t *l)
+  70:./UserSrc/Libs/uShell/ush_slist.c **** {
+ 212              		.loc 1 70 1 is_stmt 1 view -0
+ 213              		.cfi_startproc
+ 214              		@ args = 0, pretend = 0, frame = 0
+ 215              		@ frame_needed = 0, uses_anonymous_args = 0
+ 216              		@ link register save eliminated.
+  71:./UserSrc/Libs/uShell/ush_slist.c ****     return l->next;
+ 217              		.loc 1 71 5 view .LVU51
+  72:./UserSrc/Libs/uShell/ush_slist.c **** }
+ 218              		.loc 1 72 1 is_stmt 0 view .LVU52
+ 219 0000 0068     		ldr	r0, [r0]
+ 220              	.LVL15:
+ 221              		.loc 1 72 1 view .LVU53
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccbimEfi.s 			page 6
+
+
+ 222 0002 7047     		bx	lr
+ 223              		.cfi_endproc
+ 224              	.LFE5:
+ 226              		.section	.text.SList_tail,"ax",%progbits
+ 227              		.align	1
+ 228              		.global	SList_tail
+ 229              		.syntax unified
+ 230              		.thumb
+ 231              		.thumb_func
+ 233              	SList_tail:
+ 234              	.LVL16:
+ 235              	.LFB6:
+  73:./UserSrc/Libs/uShell/ush_slist.c **** 
+  74:./UserSrc/Libs/uShell/ush_slist.c **** SList_t *SList_tail(SList_t *l)
+  75:./UserSrc/Libs/uShell/ush_slist.c **** {
+ 236              		.loc 1 75 1 is_stmt 1 view -0
+ 237              		.cfi_startproc
+ 238              		@ args = 0, pretend = 0, frame = 0
+ 239              		@ frame_needed = 0, uses_anonymous_args = 0
+ 240              		@ link register save eliminated.
+ 241              		.loc 1 75 1 is_stmt 0 view .LVU55
+ 242 0000 0346     		mov	r3, r0
+  76:./UserSrc/Libs/uShell/ush_slist.c ****     while (l->next) l = l->next;
+ 243              		.loc 1 76 5 is_stmt 1 view .LVU56
+ 244              	.L14:
+ 245              	.LVL17:
+ 246              		.loc 1 76 12 discriminator 1 view .LVU57
+ 247 0002 1846     		mov	r0, r3
+ 248              		.loc 1 76 13 is_stmt 0 discriminator 1 view .LVU58
+ 249 0004 1B68     		ldr	r3, [r3]
+ 250              	.LVL18:
+ 251              		.loc 1 76 12 discriminator 1 view .LVU59
+ 252 0006 002B     		cmp	r3, #0
+ 253 0008 FBD1     		bne	.L14
+  77:./UserSrc/Libs/uShell/ush_slist.c **** 
+  78:./UserSrc/Libs/uShell/ush_slist.c ****     return l;
+ 254              		.loc 1 78 5 is_stmt 1 view .LVU60
+  79:./UserSrc/Libs/uShell/ush_slist.c **** }
+ 255              		.loc 1 79 1 is_stmt 0 view .LVU61
+ 256 000a 7047     		bx	lr
+ 257              		.cfi_endproc
+ 258              	.LFE6:
+ 260              		.section	.text.SList_next,"ax",%progbits
+ 261              		.align	1
+ 262              		.global	SList_next
+ 263              		.syntax unified
+ 264              		.thumb
+ 265              		.thumb_func
+ 267              	SList_next:
+ 268              	.LVL19:
+ 269              	.LFB7:
+  80:./UserSrc/Libs/uShell/ush_slist.c **** 
+  81:./UserSrc/Libs/uShell/ush_slist.c **** SList_t *SList_next(SList_t *n)
+  82:./UserSrc/Libs/uShell/ush_slist.c **** {
+ 270              		.loc 1 82 1 is_stmt 1 view -0
+ 271              		.cfi_startproc
+ 272              		@ args = 0, pretend = 0, frame = 0
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccbimEfi.s 			page 7
+
+
+ 273              		@ frame_needed = 0, uses_anonymous_args = 0
+ 274              		@ link register save eliminated.
+  83:./UserSrc/Libs/uShell/ush_slist.c ****     return n->next;
+ 275              		.loc 1 83 5 view .LVU63
+  84:./UserSrc/Libs/uShell/ush_slist.c **** }
+ 276              		.loc 1 84 1 is_stmt 0 view .LVU64
+ 277 0000 0068     		ldr	r0, [r0]
+ 278              	.LVL20:
+ 279              		.loc 1 84 1 view .LVU65
+ 280 0002 7047     		bx	lr
+ 281              		.cfi_endproc
+ 282              	.LFE7:
+ 284              		.section	.text.SList_isempty,"ax",%progbits
+ 285              		.align	1
+ 286              		.global	SList_isempty
+ 287              		.syntax unified
+ 288              		.thumb
+ 289              		.thumb_func
+ 291              	SList_isempty:
+ 292              	.LVL21:
+ 293              	.LFB8:
+  85:./UserSrc/Libs/uShell/ush_slist.c **** 
+  86:./UserSrc/Libs/uShell/ush_slist.c **** int SList_isempty(SList_t *l)
+  87:./UserSrc/Libs/uShell/ush_slist.c **** {
+ 294              		.loc 1 87 1 is_stmt 1 view -0
+ 295              		.cfi_startproc
+ 296              		@ args = 0, pretend = 0, frame = 0
+ 297              		@ frame_needed = 0, uses_anonymous_args = 0
+ 298              		@ link register save eliminated.
+  88:./UserSrc/Libs/uShell/ush_slist.c ****     return l->next == NULL;
+ 299              		.loc 1 88 5 view .LVU67
+ 300              		.loc 1 88 13 is_stmt 0 view .LVU68
+ 301 0000 0068     		ldr	r0, [r0]
+ 302              	.LVL22:
+  89:./UserSrc/Libs/uShell/ush_slist.c **** }
+ 303              		.loc 1 89 1 view .LVU69
+ 304 0002 B0FA80F0 		clz	r0, r0
+ 305 0006 4009     		lsrs	r0, r0, #5
+ 306 0008 7047     		bx	lr
+ 307              		.cfi_endproc
+ 308              	.LFE8:
+ 310              		.section	.text.SList_empty,"ax",%progbits
+ 311              		.align	1
+ 312              		.global	SList_empty
+ 313              		.syntax unified
+ 314              		.thumb
+ 315              		.thumb_func
+ 317              	SList_empty:
+ 318              	.LVL23:
+ 319              	.LFB9:
+  90:./UserSrc/Libs/uShell/ush_slist.c **** 
+  91:./UserSrc/Libs/uShell/ush_slist.c **** void SList_empty(SList_t *l)
+  92:./UserSrc/Libs/uShell/ush_slist.c **** {
+ 320              		.loc 1 92 1 is_stmt 1 view -0
+ 321              		.cfi_startproc
+ 322              		@ args = 0, pretend = 0, frame = 0
+ 323              		@ frame_needed = 0, uses_anonymous_args = 0
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccbimEfi.s 			page 8
+
+
+ 324              		@ link register save eliminated.
+  93:./UserSrc/Libs/uShell/ush_slist.c ****     SList_t *cur = l;
+ 325              		.loc 1 93 5 view .LVU71
+  94:./UserSrc/Libs/uShell/ush_slist.c ****     SList_t *next;
+ 326              		.loc 1 94 5 view .LVU72
+  95:./UserSrc/Libs/uShell/ush_slist.c ****     // Unlink all nodes in the list
+  96:./UserSrc/Libs/uShell/ush_slist.c ****     while(cur != NULL)
+ 327              		.loc 1 96 5 view .LVU73
+ 328              		.loc 1 96 10 is_stmt 0 view .LVU74
+ 329 0000 03E0     		b	.L18
+ 330              	.LVL24:
+ 331              	.L19:
+  97:./UserSrc/Libs/uShell/ush_slist.c ****     {
+  98:./UserSrc/Libs/uShell/ush_slist.c ****         next = cur->next;
+ 332              		.loc 1 98 9 is_stmt 1 view .LVU75
+ 333              		.loc 1 98 14 is_stmt 0 view .LVU76
+ 334 0002 0368     		ldr	r3, [r0]
+ 335              	.LVL25:
+  99:./UserSrc/Libs/uShell/ush_slist.c ****         cur->next = NULL;
+ 336              		.loc 1 99 9 is_stmt 1 view .LVU77
+ 337              		.loc 1 99 19 is_stmt 0 view .LVU78
+ 338 0004 0022     		movs	r2, #0
+ 339 0006 0260     		str	r2, [r0]
+ 100:./UserSrc/Libs/uShell/ush_slist.c ****         cur = next;
+ 340              		.loc 1 100 9 is_stmt 1 view .LVU79
+ 341              	.LVL26:
+ 342              		.loc 1 100 13 is_stmt 0 view .LVU80
+ 343 0008 1846     		mov	r0, r3
+ 344              	.LVL27:
+ 345              	.L18:
+  96:./UserSrc/Libs/uShell/ush_slist.c ****     {
+ 346              		.loc 1 96 15 is_stmt 1 view .LVU81
+ 347 000a 0028     		cmp	r0, #0
+ 348 000c F9D1     		bne	.L19
+ 101:./UserSrc/Libs/uShell/ush_slist.c ****     }
+ 102:./UserSrc/Libs/uShell/ush_slist.c **** }
+ 349              		.loc 1 102 1 is_stmt 0 view .LVU82
+ 350 000e 7047     		bx	lr
+ 351              		.cfi_endproc
+ 352              	.LFE9:
+ 354              		.text
+ 355              	.Letext0:
+ 356              		.file 2 "./UserSrc/Libs/uShell/ush_slist.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccbimEfi.s 			page 9
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 ush_slist.c
+C:\Users\HP\AppData\Local\Temp\ccbimEfi.s:20     .text.SList_init:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccbimEfi.s:26     .text.SList_init:00000000 SList_init
+C:\Users\HP\AppData\Local\Temp\ccbimEfi.s:44     .text.SList_append:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccbimEfi.s:50     .text.SList_append:00000000 SList_append
+C:\Users\HP\AppData\Local\Temp\ccbimEfi.s:82     .text.SList_insert:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccbimEfi.s:88     .text.SList_insert:00000000 SList_insert
+C:\Users\HP\AppData\Local\Temp\ccbimEfi.s:110    .text.SList_len:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccbimEfi.s:116    .text.SList_len:00000000 SList_len
+C:\Users\HP\AppData\Local\Temp\ccbimEfi.s:156    .text.SList_remove:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccbimEfi.s:162    .text.SList_remove:00000000 SList_remove
+C:\Users\HP\AppData\Local\Temp\ccbimEfi.s:203    .text.SList_first:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccbimEfi.s:209    .text.SList_first:00000000 SList_first
+C:\Users\HP\AppData\Local\Temp\ccbimEfi.s:227    .text.SList_tail:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccbimEfi.s:233    .text.SList_tail:00000000 SList_tail
+C:\Users\HP\AppData\Local\Temp\ccbimEfi.s:261    .text.SList_next:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccbimEfi.s:267    .text.SList_next:00000000 SList_next
+C:\Users\HP\AppData\Local\Temp\ccbimEfi.s:285    .text.SList_isempty:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccbimEfi.s:291    .text.SList_isempty:00000000 SList_isempty
+C:\Users\HP\AppData\Local\Temp\ccbimEfi.s:311    .text.SList_empty:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccbimEfi.s:317    .text.SList_empty:00000000 SList_empty
+
+NO UNDEFINED SYMBOLS

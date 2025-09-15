@@ -1,0 +1,90 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccagB5He.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"drv_iwdg.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/BSP/drv_iwdg.c"
+  19              		.section	.text.BSP_IWDG_Reload,"ax",%progbits
+  20              		.align	1
+  21              		.global	BSP_IWDG_Reload
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	BSP_IWDG_Reload:
+  27              	.LFB144:
+   1:./UserSrc/BSP/drv_iwdg.c **** #include "bsp.h"
+   2:./UserSrc/BSP/drv_iwdg.c **** #include "stm32h7xx_hal_iwdg.h"
+   3:./UserSrc/BSP/drv_iwdg.c **** extern IWDG_HandleTypeDef hiwdg1;
+   4:./UserSrc/BSP/drv_iwdg.c **** 
+   5:./UserSrc/BSP/drv_iwdg.c **** /*
+   6:./UserSrc/BSP/drv_iwdg.c **** Setup:
+   7:./UserSrc/BSP/drv_iwdg.c ****     hiwdg.Init.Prescaler = IWDG_PRESCALER_64;
+   8:./UserSrc/BSP/drv_iwdg.c ****     hiwdg.Init.Reload = 3125;
+   9:./UserSrc/BSP/drv_iwdg.c **** 
+  10:./UserSrc/BSP/drv_iwdg.c **** Clock source for IWDG from LSI (40KHz)
+  11:./UserSrc/BSP/drv_iwdg.c **** -> Wdg counter clock freq: 40000 / 64 = 625
+  12:./UserSrc/BSP/drv_iwdg.c **** -> Reload value for 5s: 625 * 5 = 3125
+  13:./UserSrc/BSP/drv_iwdg.c **** */
+  14:./UserSrc/BSP/drv_iwdg.c **** 
+  15:./UserSrc/BSP/drv_iwdg.c **** void BSP_IWDG_Reload(void)
+  16:./UserSrc/BSP/drv_iwdg.c **** {
+  28              		.loc 1 16 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32 0000 08B5     		push	{r3, lr}
+  33              	.LCFI0:
+  34              		.cfi_def_cfa_offset 8
+  35              		.cfi_offset 3, -8
+  36              		.cfi_offset 14, -4
+  17:./UserSrc/BSP/drv_iwdg.c ****     HAL_IWDG_Refresh(&hiwdg1);
+  37              		.loc 1 17 5 view .LVU1
+  38 0002 0248     		ldr	r0, .L3
+  39 0004 FFF7FEFF 		bl	HAL_IWDG_Refresh
+  40              	.LVL0:
+  18:./UserSrc/BSP/drv_iwdg.c **** }
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccagB5He.s 			page 2
+
+
+  41              		.loc 1 18 1 is_stmt 0 view .LVU2
+  42 0008 08BD     		pop	{r3, pc}
+  43              	.L4:
+  44 000a 00BF     		.align	2
+  45              	.L3:
+  46 000c 00000000 		.word	hiwdg1
+  47              		.cfi_endproc
+  48              	.LFE144:
+  50              		.text
+  51              	.Letext0:
+  52              		.file 2 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/ma
+  53              		.file 3 "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/arm-none-eabi/include/sy
+  54              		.file 4 "Drivers/CMSIS/Device/ST/STM32H7xx/Include/stm32h723xx.h"
+  55              		.file 5 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h"
+  56              		.file 6 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_iwdg.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccagB5He.s 			page 3
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 drv_iwdg.c
+C:\Users\HP\AppData\Local\Temp\ccagB5He.s:20     .text.BSP_IWDG_Reload:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccagB5He.s:26     .text.BSP_IWDG_Reload:00000000 BSP_IWDG_Reload
+C:\Users\HP\AppData\Local\Temp\ccagB5He.s:46     .text.BSP_IWDG_Reload:0000000c $d
+
+UNDEFINED SYMBOLS
+HAL_IWDG_Refresh
+hiwdg1

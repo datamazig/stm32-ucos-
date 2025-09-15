@@ -1,0 +1,711 @@
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccceIIEA.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"os_app_hooks.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c"
+  19              		.section	.text.App_OS_IdleTaskHook,"ax",%progbits
+  20              		.align	1
+  21              		.global	App_OS_IdleTaskHook
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	App_OS_IdleTaskHook:
+  27              	.LFB2:
+   1:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** /*
+   2:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** ***************************************************************************************************
+   3:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *                                                      uC/OS-III
+   4:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *                                                 The Real-Time Kernel
+   5:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+   6:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *                                  (c) Copyright 2009-2017; Micrium, Inc.; Weston, FL
+   7:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *                           All rights reserved.  Protected by international copyright laws.
+   8:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+   9:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *                                                  APPLICATION HOOKS
+  10:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+  11:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * File    : OS_APP_HOOKS.C
+  12:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * By      : JJL
+  13:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Version : V3.06.02
+  14:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+  15:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * LICENSING TERMS:
+  16:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * ---------------
+  17:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *           uC/OS-III is provided in source form for FREE short-term evaluation, for educational us
+  18:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *           for peaceful research.  If you plan or intend to use uC/OS-III in a commercial applicat
+  19:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *           product then, you need to contact Micrium to properly license uC/OS-III for its use in 
+  20:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *           application/product.   We provide ALL the source code for your convenience and to help 
+  21:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *           experience uC/OS-III.  The fact that the source is provided does NOT mean that you can 
+  22:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *           it commercially without paying a licensing fee.
+  23:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+  24:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *           Knowledge of the source code may NOT be used to develop a similar product.
+  25:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+  26:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *           Please help us continue to provide the embedded community with the finest software avai
+  27:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *           Your honesty is greatly appreciated.
+  28:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+  29:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *           You can find our product's user manual, API reference, release notes and
+  30:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *           more information at doc.micrium.com.
+  31:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *           You can contact us at www.micrium.com.
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccceIIEA.s 			page 2
+
+
+  32:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** ***************************************************************************************************
+  33:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** */
+  34:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+  35:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #define   MICRIUM_SOURCE
+  36:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #include  <os.h>
+  37:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #include  "os_app_hooks.h"
+  38:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+  39:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+  40:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** /*
+  41:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** ***************************************************************************************************
+  42:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *                                              SET ALL APPLICATION HOOKS
+  43:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+  44:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Description: Set ALL application hooks.
+  45:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+  46:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Arguments  : none.
+  47:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+  48:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Note(s)    : none
+  49:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** ***************************************************************************************************
+  50:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** */
+  51:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+  52:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** void  App_OS_SetAllHooks (void)
+  53:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** {
+  54:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #if OS_CFG_APP_HOOKS_EN > 0u
+  55:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     CPU_SR_ALLOC();
+  56:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+  57:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+  58:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     CPU_CRITICAL_ENTER();
+  59:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppIdleTaskHookPtr   = App_OS_IdleTaskHook;
+  60:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+  61:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #if (OS_CFG_TASK_STK_REDZONE_EN == DEF_ENABLED)
+  62:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppRedzoneHitHookPtr = App_OS_RedzoneHitHook;
+  63:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #endif
+  64:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+  65:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppStatTaskHookPtr   = App_OS_StatTaskHook;
+  66:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+  67:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppTaskCreateHookPtr = App_OS_TaskCreateHook;
+  68:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+  69:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppTaskDelHookPtr    = App_OS_TaskDelHook;
+  70:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+  71:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppTaskReturnHookPtr = App_OS_TaskReturnHook;
+  72:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+  73:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppTaskSwHookPtr     = App_OS_TaskSwHook;
+  74:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+  75:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppTimeTickHookPtr   = App_OS_TimeTickHook;
+  76:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     CPU_CRITICAL_EXIT();
+  77:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #endif
+  78:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** }
+  79:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+  80:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+  81:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** /*
+  82:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** ***************************************************************************************************
+  83:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *                                             CLEAR ALL APPLICATION HOOKS
+  84:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+  85:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Description: Clear ALL application hooks.
+  86:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+  87:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Arguments  : none.
+  88:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccceIIEA.s 			page 3
+
+
+  89:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Note(s)    : none
+  90:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** ***************************************************************************************************
+  91:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** */
+  92:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+  93:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** void  App_OS_ClrAllHooks (void)
+  94:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** {
+  95:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #if OS_CFG_APP_HOOKS_EN > 0u
+  96:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     CPU_SR_ALLOC();
+  97:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+  98:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+  99:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     CPU_CRITICAL_ENTER();
+ 100:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppIdleTaskHookPtr   = (OS_APP_HOOK_VOID)0;
+ 101:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 102:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #if (OS_CFG_TASK_STK_REDZONE_EN == DEF_ENABLED)
+ 103:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppRedzoneHitHookPtr = (OS_APP_HOOK_TCB)0;
+ 104:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #endif
+ 105:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 106:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppStatTaskHookPtr   = (OS_APP_HOOK_VOID)0;
+ 107:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 108:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppTaskCreateHookPtr = (OS_APP_HOOK_TCB)0;
+ 109:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 110:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppTaskDelHookPtr    = (OS_APP_HOOK_TCB)0;
+ 111:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 112:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppTaskReturnHookPtr = (OS_APP_HOOK_TCB)0;
+ 113:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 114:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppTaskSwHookPtr     = (OS_APP_HOOK_VOID)0;
+ 115:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 116:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppTimeTickHookPtr   = (OS_APP_HOOK_VOID)0;
+ 117:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     CPU_CRITICAL_EXIT();
+ 118:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #endif
+ 119:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** }
+ 120:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 121:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** /*
+ 122:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** ***************************************************************************************************
+ 123:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *                                              APPLICATION IDLE TASK HOOK
+ 124:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 125:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Description: This function is called by the idle task.  This hook has been added to allow you to 
+ 126:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *              STOP the CPU to conserve power.
+ 127:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 128:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Arguments  : none
+ 129:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 130:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Note(s)    : none
+ 131:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** ***************************************************************************************************
+ 132:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** */
+ 133:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 134:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** void  App_OS_IdleTaskHook (void)
+ 135:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** {
+  28              		.loc 1 135 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32              		@ link register save eliminated.
+ 136:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 137:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** }
+  33              		.loc 1 137 1 view .LVU1
+  34 0000 7047     		bx	lr
+  35              		.cfi_endproc
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccceIIEA.s 			page 4
+
+
+  36              	.LFE2:
+  38              		.section	.text.App_OS_StatTaskHook,"ax",%progbits
+  39              		.align	1
+  40              		.global	App_OS_StatTaskHook
+  41              		.syntax unified
+  42              		.thumb
+  43              		.thumb_func
+  45              	App_OS_StatTaskHook:
+  46              	.LFB3:
+ 138:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 139:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** /*
+ 140:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** ***************************************************************************************************
+ 141:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *                                             APPLICATION REDZONE HIT HOOK
+ 142:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 143:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Description: This function is called when a task's stack overflowed.
+ 144:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 145:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Arguments  : p_tcb   is a pointer to the task control block of the offending task. NULL if ISR.
+ 146:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 147:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Note(s)    : None.
+ 148:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** ***************************************************************************************************
+ 149:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** */
+ 150:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #if (OS_CFG_TASK_STK_REDZONE_EN == DEF_ENABLED)
+ 151:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** void  App_OS_RedzoneHitHook (OS_TCB  *p_tcb)
+ 152:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** {
+ 153:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     (void)&p_tcb;
+ 154:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     CPU_SW_EXCEPTION(;);
+ 155:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** }
+ 156:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #endif
+ 157:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 158:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 159:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** /*
+ 160:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** ***************************************************************************************************
+ 161:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *                                           APPLICATION STATISTIC TASK HOOK
+ 162:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 163:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Description: This function is called every second by uC/OS-III's statistics task.  This allows yo
+ 164:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *              functionality to the statistics task.
+ 165:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 166:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Arguments  : none
+ 167:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 168:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Note(s)    : none
+ 169:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** ***************************************************************************************************
+ 170:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** */
+ 171:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 172:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** void  App_OS_StatTaskHook (void)
+ 173:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** {
+  47              		.loc 1 173 1 view -0
+  48              		.cfi_startproc
+  49              		@ args = 0, pretend = 0, frame = 0
+  50              		@ frame_needed = 0, uses_anonymous_args = 0
+  51              		@ link register save eliminated.
+ 174:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 175:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** }
+  52              		.loc 1 175 1 view .LVU3
+  53 0000 7047     		bx	lr
+  54              		.cfi_endproc
+  55              	.LFE3:
+  57              		.section	.text.App_OS_TaskCreateHook,"ax",%progbits
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccceIIEA.s 			page 5
+
+
+  58              		.align	1
+  59              		.global	App_OS_TaskCreateHook
+  60              		.syntax unified
+  61              		.thumb
+  62              		.thumb_func
+  64              	App_OS_TaskCreateHook:
+  65              	.LVL0:
+  66              	.LFB4:
+ 176:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 177:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 178:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** /*
+ 179:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** ***************************************************************************************************
+ 180:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *                                            APPLICATION TASK CREATION HOOK
+ 181:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 182:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Description: This function is called when a task is created.
+ 183:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 184:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Arguments  : p_tcb   is a pointer to the task control block of the task being created.
+ 185:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 186:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Note(s)    : none
+ 187:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** ***************************************************************************************************
+ 188:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** */
+ 189:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 190:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** void  App_OS_TaskCreateHook (OS_TCB  *p_tcb)
+ 191:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** {
+  67              		.loc 1 191 1 view -0
+  68              		.cfi_startproc
+  69              		@ args = 0, pretend = 0, frame = 0
+  70              		@ frame_needed = 0, uses_anonymous_args = 0
+  71              		@ link register save eliminated.
+ 192:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     (void)p_tcb;
+  72              		.loc 1 192 5 view .LVU5
+ 193:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** }
+  73              		.loc 1 193 1 is_stmt 0 view .LVU6
+  74 0000 7047     		bx	lr
+  75              		.cfi_endproc
+  76              	.LFE4:
+  78              		.section	.text.App_OS_TaskDelHook,"ax",%progbits
+  79              		.align	1
+  80              		.global	App_OS_TaskDelHook
+  81              		.syntax unified
+  82              		.thumb
+  83              		.thumb_func
+  85              	App_OS_TaskDelHook:
+  86              	.LVL1:
+  87              	.LFB5:
+ 194:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 195:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 196:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** /*
+ 197:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** ***************************************************************************************************
+ 198:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *                                            APPLICATION TASK DELETION HOOK
+ 199:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 200:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Description: This function is called when a task is deleted.
+ 201:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 202:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Arguments  : p_tcb   is a pointer to the task control block of the task being deleted.
+ 203:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 204:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Note(s)    : none
+ 205:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** ***************************************************************************************************
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccceIIEA.s 			page 6
+
+
+ 206:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** */
+ 207:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 208:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** void  App_OS_TaskDelHook (OS_TCB  *p_tcb)
+ 209:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** {
+  88              		.loc 1 209 1 is_stmt 1 view -0
+  89              		.cfi_startproc
+  90              		@ args = 0, pretend = 0, frame = 0
+  91              		@ frame_needed = 0, uses_anonymous_args = 0
+  92              		@ link register save eliminated.
+ 210:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     (void)p_tcb;
+  93              		.loc 1 210 5 view .LVU8
+ 211:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** }
+  94              		.loc 1 211 1 is_stmt 0 view .LVU9
+  95 0000 7047     		bx	lr
+  96              		.cfi_endproc
+  97              	.LFE5:
+  99              		.section	.text.App_OS_TaskReturnHook,"ax",%progbits
+ 100              		.align	1
+ 101              		.global	App_OS_TaskReturnHook
+ 102              		.syntax unified
+ 103              		.thumb
+ 104              		.thumb_func
+ 106              	App_OS_TaskReturnHook:
+ 107              	.LVL2:
+ 108              	.LFB6:
+ 212:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 213:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 214:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** /*
+ 215:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** ***************************************************************************************************
+ 216:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *                                             APPLICATION TASK RETURN HOOK
+ 217:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 218:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Description: This function is called if a task accidentally returns.  In other words, a task shou
+ 219:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *              infinite loop or delete itself when done.
+ 220:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 221:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Arguments  : p_tcb     is a pointer to the OS_TCB of the task that is returning.
+ 222:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 223:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Note(s)    : none
+ 224:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** ***************************************************************************************************
+ 225:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** */
+ 226:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 227:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** void  App_OS_TaskReturnHook (OS_TCB  *p_tcb)
+ 228:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** {
+ 109              		.loc 1 228 1 is_stmt 1 view -0
+ 110              		.cfi_startproc
+ 111              		@ args = 0, pretend = 0, frame = 0
+ 112              		@ frame_needed = 0, uses_anonymous_args = 0
+ 113              		@ link register save eliminated.
+ 229:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     (void)p_tcb;
+ 114              		.loc 1 229 5 view .LVU11
+ 230:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** }
+ 115              		.loc 1 230 1 is_stmt 0 view .LVU12
+ 116 0000 7047     		bx	lr
+ 117              		.cfi_endproc
+ 118              	.LFE6:
+ 120              		.section	.text.App_OS_TaskSwHook,"ax",%progbits
+ 121              		.align	1
+ 122              		.global	App_OS_TaskSwHook
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccceIIEA.s 			page 7
+
+
+ 123              		.syntax unified
+ 124              		.thumb
+ 125              		.thumb_func
+ 127              	App_OS_TaskSwHook:
+ 128              	.LFB7:
+ 231:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 232:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 233:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** /*
+ 234:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** ***************************************************************************************************
+ 235:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *                                             APPLICATION TASK SWITCH HOOK
+ 236:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 237:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Description: This function is called when a task switch is performed.  This allows you to perform
+ 238:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *              during a context switch.
+ 239:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 240:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Arguments  : none
+ 241:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 242:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Note(s)    : 1) Interrupts are disabled during this call.
+ 243:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *              2) It is assumed that the global pointer 'OSTCBHighRdyPtr' points to the TCB of the 
+ 244:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *                 'switched in' (i.e. the highest priority task) and, 'OSTCBCurPtr' points to the t
+ 245:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *                 (i.e. the preempted task).
+ 246:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** ***************************************************************************************************
+ 247:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** */
+ 248:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 249:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** void  App_OS_TaskSwHook (void)
+ 250:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** {
+ 129              		.loc 1 250 1 is_stmt 1 view -0
+ 130              		.cfi_startproc
+ 131              		@ args = 0, pretend = 0, frame = 0
+ 132              		@ frame_needed = 0, uses_anonymous_args = 0
+ 133              		@ link register save eliminated.
+ 251:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 252:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** }
+ 134              		.loc 1 252 1 view .LVU14
+ 135 0000 7047     		bx	lr
+ 136              		.cfi_endproc
+ 137              	.LFE7:
+ 139              		.section	.text.App_OS_TimeTickHook,"ax",%progbits
+ 140              		.align	1
+ 141              		.global	App_OS_TimeTickHook
+ 142              		.syntax unified
+ 143              		.thumb
+ 144              		.thumb_func
+ 146              	App_OS_TimeTickHook:
+ 147              	.LFB8:
+ 253:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 254:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 255:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** /*
+ 256:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** ***************************************************************************************************
+ 257:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *                                                APPLICATION TICK HOOK
+ 258:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 259:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Description: This function is called every tick.
+ 260:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 261:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Arguments  : none
+ 262:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** *
+ 263:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** * Note(s)    : 1) This function is assumed to be called from the Tick ISR.
+ 264:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** ***************************************************************************************************
+ 265:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** */
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccceIIEA.s 			page 8
+
+
+ 266:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 267:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** void  App_OS_TimeTickHook (void)
+ 268:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** {
+ 148              		.loc 1 268 1 view -0
+ 149              		.cfi_startproc
+ 150              		@ args = 0, pretend = 0, frame = 0
+ 151              		@ frame_needed = 0, uses_anonymous_args = 0
+ 152              		@ link register save eliminated.
+ 269:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 270:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** }
+ 153              		.loc 1 270 1 view .LVU16
+ 154 0000 7047     		bx	lr
+ 155              		.cfi_endproc
+ 156              	.LFE8:
+ 158              		.section	.text.App_OS_SetAllHooks,"ax",%progbits
+ 159              		.align	1
+ 160              		.global	App_OS_SetAllHooks
+ 161              		.syntax unified
+ 162              		.thumb
+ 163              		.thumb_func
+ 165              	App_OS_SetAllHooks:
+ 166              	.LFB0:
+  53:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #if OS_CFG_APP_HOOKS_EN > 0u
+ 167              		.loc 1 53 1 view -0
+ 168              		.cfi_startproc
+ 169              		@ args = 0, pretend = 0, frame = 0
+ 170              		@ frame_needed = 0, uses_anonymous_args = 0
+ 171 0000 08B5     		push	{r3, lr}
+ 172              	.LCFI0:
+ 173              		.cfi_def_cfa_offset 8
+ 174              		.cfi_offset 3, -8
+ 175              		.cfi_offset 14, -4
+  55:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 176              		.loc 1 55 5 view .LVU18
+ 177              	.LVL3:
+  58:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppIdleTaskHookPtr   = App_OS_IdleTaskHook;
+ 178              		.loc 1 58 5 view .LVU19
+  58:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppIdleTaskHookPtr   = App_OS_IdleTaskHook;
+ 179              		.loc 1 58 5 view .LVU20
+  58:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppIdleTaskHookPtr   = App_OS_IdleTaskHook;
+ 180              		.loc 1 58 5 view .LVU21
+ 181 0002 4020     		movs	r0, #64
+ 182 0004 FFF7FEFF 		bl	CPU_SR_Save
+ 183              	.LVL4:
+  58:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppIdleTaskHookPtr   = App_OS_IdleTaskHook;
+ 184              		.loc 1 58 5 discriminator 1 view .LVU22
+  58:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppIdleTaskHookPtr   = App_OS_IdleTaskHook;
+ 185              		.loc 1 58 5 discriminator 1 view .LVU23
+  59:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 186              		.loc 1 59 5 view .LVU24
+  59:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 187              		.loc 1 59 29 is_stmt 0 view .LVU25
+ 188 0008 0B4B     		ldr	r3, .L10
+ 189 000a 0C4A     		ldr	r2, .L10+4
+ 190 000c 1A60     		str	r2, [r3]
+  65:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 191              		.loc 1 65 5 is_stmt 1 view .LVU26
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccceIIEA.s 			page 9
+
+
+  65:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 192              		.loc 1 65 29 is_stmt 0 view .LVU27
+ 193 000e 0C4B     		ldr	r3, .L10+8
+ 194 0010 0C4A     		ldr	r2, .L10+12
+ 195 0012 1A60     		str	r2, [r3]
+  67:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 196              		.loc 1 67 5 is_stmt 1 view .LVU28
+  67:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 197              		.loc 1 67 29 is_stmt 0 view .LVU29
+ 198 0014 0C4B     		ldr	r3, .L10+16
+ 199 0016 0D4A     		ldr	r2, .L10+20
+ 200 0018 1A60     		str	r2, [r3]
+  69:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 201              		.loc 1 69 5 is_stmt 1 view .LVU30
+  69:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 202              		.loc 1 69 29 is_stmt 0 view .LVU31
+ 203 001a 0D4B     		ldr	r3, .L10+24
+ 204 001c 0D4A     		ldr	r2, .L10+28
+ 205 001e 1A60     		str	r2, [r3]
+  71:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 206              		.loc 1 71 5 is_stmt 1 view .LVU32
+  71:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 207              		.loc 1 71 29 is_stmt 0 view .LVU33
+ 208 0020 0D4B     		ldr	r3, .L10+32
+ 209 0022 0E4A     		ldr	r2, .L10+36
+ 210 0024 1A60     		str	r2, [r3]
+  73:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 211              		.loc 1 73 5 is_stmt 1 view .LVU34
+  73:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 212              		.loc 1 73 29 is_stmt 0 view .LVU35
+ 213 0026 0E4B     		ldr	r3, .L10+40
+ 214 0028 0E4A     		ldr	r2, .L10+44
+ 215 002a 1A60     		str	r2, [r3]
+  75:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     CPU_CRITICAL_EXIT();
+ 216              		.loc 1 75 5 is_stmt 1 view .LVU36
+  75:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     CPU_CRITICAL_EXIT();
+ 217              		.loc 1 75 29 is_stmt 0 view .LVU37
+ 218 002c 0E4B     		ldr	r3, .L10+48
+ 219 002e 0F4A     		ldr	r2, .L10+52
+ 220 0030 1A60     		str	r2, [r3]
+  76:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #endif
+ 221              		.loc 1 76 5 is_stmt 1 view .LVU38
+  76:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #endif
+ 222              		.loc 1 76 5 view .LVU39
+  76:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #endif
+ 223              		.loc 1 76 5 view .LVU40
+ 224 0032 FFF7FEFF 		bl	CPU_SR_Restore
+ 225              	.LVL5:
+  76:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #endif
+ 226              		.loc 1 76 5 discriminator 1 view .LVU41
+  76:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #endif
+ 227              		.loc 1 76 5 discriminator 1 view .LVU42
+  78:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 228              		.loc 1 78 1 is_stmt 0 view .LVU43
+ 229 0036 08BD     		pop	{r3, pc}
+ 230              	.L11:
+ 231              		.align	2
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccceIIEA.s 			page 10
+
+
+ 232              	.L10:
+ 233 0038 00000000 		.word	OS_AppIdleTaskHookPtr
+ 234 003c 00000000 		.word	App_OS_IdleTaskHook
+ 235 0040 00000000 		.word	OS_AppStatTaskHookPtr
+ 236 0044 00000000 		.word	App_OS_StatTaskHook
+ 237 0048 00000000 		.word	OS_AppTaskCreateHookPtr
+ 238 004c 00000000 		.word	App_OS_TaskCreateHook
+ 239 0050 00000000 		.word	OS_AppTaskDelHookPtr
+ 240 0054 00000000 		.word	App_OS_TaskDelHook
+ 241 0058 00000000 		.word	OS_AppTaskReturnHookPtr
+ 242 005c 00000000 		.word	App_OS_TaskReturnHook
+ 243 0060 00000000 		.word	OS_AppTaskSwHookPtr
+ 244 0064 00000000 		.word	App_OS_TaskSwHook
+ 245 0068 00000000 		.word	OS_AppTimeTickHookPtr
+ 246 006c 00000000 		.word	App_OS_TimeTickHook
+ 247              		.cfi_endproc
+ 248              	.LFE0:
+ 250              		.section	.text.App_OS_ClrAllHooks,"ax",%progbits
+ 251              		.align	1
+ 252              		.global	App_OS_ClrAllHooks
+ 253              		.syntax unified
+ 254              		.thumb
+ 255              		.thumb_func
+ 257              	App_OS_ClrAllHooks:
+ 258              	.LFB1:
+  94:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #if OS_CFG_APP_HOOKS_EN > 0u
+ 259              		.loc 1 94 1 is_stmt 1 view -0
+ 260              		.cfi_startproc
+ 261              		@ args = 0, pretend = 0, frame = 0
+ 262              		@ frame_needed = 0, uses_anonymous_args = 0
+ 263 0000 08B5     		push	{r3, lr}
+ 264              	.LCFI1:
+ 265              		.cfi_def_cfa_offset 8
+ 266              		.cfi_offset 3, -8
+ 267              		.cfi_offset 14, -4
+  96:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 268              		.loc 1 96 5 view .LVU45
+ 269              	.LVL6:
+  99:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppIdleTaskHookPtr   = (OS_APP_HOOK_VOID)0;
+ 270              		.loc 1 99 5 view .LVU46
+  99:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppIdleTaskHookPtr   = (OS_APP_HOOK_VOID)0;
+ 271              		.loc 1 99 5 view .LVU47
+  99:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppIdleTaskHookPtr   = (OS_APP_HOOK_VOID)0;
+ 272              		.loc 1 99 5 view .LVU48
+ 273 0002 4020     		movs	r0, #64
+ 274 0004 FFF7FEFF 		bl	CPU_SR_Save
+ 275              	.LVL7:
+  99:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppIdleTaskHookPtr   = (OS_APP_HOOK_VOID)0;
+ 276              		.loc 1 99 5 discriminator 1 view .LVU49
+  99:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     OS_AppIdleTaskHookPtr   = (OS_APP_HOOK_VOID)0;
+ 277              		.loc 1 99 5 discriminator 1 view .LVU50
+ 100:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 278              		.loc 1 100 5 view .LVU51
+ 100:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 279              		.loc 1 100 29 is_stmt 0 view .LVU52
+ 280 0008 0023     		movs	r3, #0
+ 281 000a 084A     		ldr	r2, .L14
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccceIIEA.s 			page 11
+
+
+ 282 000c 1360     		str	r3, [r2]
+ 106:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 283              		.loc 1 106 5 is_stmt 1 view .LVU53
+ 106:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 284              		.loc 1 106 29 is_stmt 0 view .LVU54
+ 285 000e 084A     		ldr	r2, .L14+4
+ 286 0010 1360     		str	r3, [r2]
+ 108:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 287              		.loc 1 108 5 is_stmt 1 view .LVU55
+ 108:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 288              		.loc 1 108 29 is_stmt 0 view .LVU56
+ 289 0012 084A     		ldr	r2, .L14+8
+ 290 0014 1360     		str	r3, [r2]
+ 110:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 291              		.loc 1 110 5 is_stmt 1 view .LVU57
+ 110:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 292              		.loc 1 110 29 is_stmt 0 view .LVU58
+ 293 0016 084A     		ldr	r2, .L14+12
+ 294 0018 1360     		str	r3, [r2]
+ 112:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 295              		.loc 1 112 5 is_stmt 1 view .LVU59
+ 112:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 296              		.loc 1 112 29 is_stmt 0 view .LVU60
+ 297 001a 084A     		ldr	r2, .L14+16
+ 298 001c 1360     		str	r3, [r2]
+ 114:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 299              		.loc 1 114 5 is_stmt 1 view .LVU61
+ 114:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 300              		.loc 1 114 29 is_stmt 0 view .LVU62
+ 301 001e 084A     		ldr	r2, .L14+20
+ 302 0020 1360     		str	r3, [r2]
+ 116:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     CPU_CRITICAL_EXIT();
+ 303              		.loc 1 116 5 is_stmt 1 view .LVU63
+ 116:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c ****     CPU_CRITICAL_EXIT();
+ 304              		.loc 1 116 29 is_stmt 0 view .LVU64
+ 305 0022 084A     		ldr	r2, .L14+24
+ 306 0024 1360     		str	r3, [r2]
+ 117:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #endif
+ 307              		.loc 1 117 5 is_stmt 1 view .LVU65
+ 117:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #endif
+ 308              		.loc 1 117 5 view .LVU66
+ 117:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #endif
+ 309              		.loc 1 117 5 view .LVU67
+ 310 0026 FFF7FEFF 		bl	CPU_SR_Restore
+ 311              	.LVL8:
+ 117:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #endif
+ 312              		.loc 1 117 5 discriminator 1 view .LVU68
+ 117:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** #endif
+ 313              		.loc 1 117 5 discriminator 1 view .LVU69
+ 119:./UserSrc/uCOS_v3.08/uC_CONFIG/os_app_hooks.c **** 
+ 314              		.loc 1 119 1 is_stmt 0 view .LVU70
+ 315 002a 08BD     		pop	{r3, pc}
+ 316              	.L15:
+ 317              		.align	2
+ 318              	.L14:
+ 319 002c 00000000 		.word	OS_AppIdleTaskHookPtr
+ 320 0030 00000000 		.word	OS_AppStatTaskHookPtr
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccceIIEA.s 			page 12
+
+
+ 321 0034 00000000 		.word	OS_AppTaskCreateHookPtr
+ 322 0038 00000000 		.word	OS_AppTaskDelHookPtr
+ 323 003c 00000000 		.word	OS_AppTaskReturnHookPtr
+ 324 0040 00000000 		.word	OS_AppTaskSwHookPtr
+ 325 0044 00000000 		.word	OS_AppTimeTickHookPtr
+ 326              		.cfi_endproc
+ 327              	.LFE1:
+ 329              		.text
+ 330              	.Letext0:
+ 331              		.file 2 "./UserSrc/uCOS_v3.08/uC-CPU/ARM-Cortex-M/ARMv7-M/GNU/cpu.h"
+ 332              		.file 3 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os_type.h"
+ 333              		.file 4 "./UserSrc/uCOS_v3.08/uCOS-III/Source/os.h"
+ARM GAS  C:\Users\HP\AppData\Local\Temp\ccceIIEA.s 			page 13
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 os_app_hooks.c
+C:\Users\HP\AppData\Local\Temp\ccceIIEA.s:20     .text.App_OS_IdleTaskHook:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccceIIEA.s:26     .text.App_OS_IdleTaskHook:00000000 App_OS_IdleTaskHook
+C:\Users\HP\AppData\Local\Temp\ccceIIEA.s:39     .text.App_OS_StatTaskHook:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccceIIEA.s:45     .text.App_OS_StatTaskHook:00000000 App_OS_StatTaskHook
+C:\Users\HP\AppData\Local\Temp\ccceIIEA.s:58     .text.App_OS_TaskCreateHook:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccceIIEA.s:64     .text.App_OS_TaskCreateHook:00000000 App_OS_TaskCreateHook
+C:\Users\HP\AppData\Local\Temp\ccceIIEA.s:79     .text.App_OS_TaskDelHook:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccceIIEA.s:85     .text.App_OS_TaskDelHook:00000000 App_OS_TaskDelHook
+C:\Users\HP\AppData\Local\Temp\ccceIIEA.s:100    .text.App_OS_TaskReturnHook:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccceIIEA.s:106    .text.App_OS_TaskReturnHook:00000000 App_OS_TaskReturnHook
+C:\Users\HP\AppData\Local\Temp\ccceIIEA.s:121    .text.App_OS_TaskSwHook:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccceIIEA.s:127    .text.App_OS_TaskSwHook:00000000 App_OS_TaskSwHook
+C:\Users\HP\AppData\Local\Temp\ccceIIEA.s:140    .text.App_OS_TimeTickHook:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccceIIEA.s:146    .text.App_OS_TimeTickHook:00000000 App_OS_TimeTickHook
+C:\Users\HP\AppData\Local\Temp\ccceIIEA.s:159    .text.App_OS_SetAllHooks:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccceIIEA.s:165    .text.App_OS_SetAllHooks:00000000 App_OS_SetAllHooks
+C:\Users\HP\AppData\Local\Temp\ccceIIEA.s:233    .text.App_OS_SetAllHooks:00000038 $d
+C:\Users\HP\AppData\Local\Temp\ccceIIEA.s:251    .text.App_OS_ClrAllHooks:00000000 $t
+C:\Users\HP\AppData\Local\Temp\ccceIIEA.s:257    .text.App_OS_ClrAllHooks:00000000 App_OS_ClrAllHooks
+C:\Users\HP\AppData\Local\Temp\ccceIIEA.s:319    .text.App_OS_ClrAllHooks:0000002c $d
+
+UNDEFINED SYMBOLS
+CPU_SR_Save
+CPU_SR_Restore
+OS_AppIdleTaskHookPtr
+OS_AppStatTaskHookPtr
+OS_AppTaskCreateHookPtr
+OS_AppTaskDelHookPtr
+OS_AppTaskReturnHookPtr
+OS_AppTaskSwHookPtr
+OS_AppTimeTickHookPtr
